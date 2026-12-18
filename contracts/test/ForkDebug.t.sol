@@ -20,7 +20,12 @@ contract ForkDebug is Test {
     address constant USER = 0xF6D01cE0Cd8F5F49bF2F362EF1cA9bc9cA87CbFC;
 
     function test_replayTransferAndCall() public {
-        vm.createSelectFork(vm.envString("BSC_RPC"));
+        string memory rpc = vm.envOr("BSC_RPC", string(""));
+        if (bytes(rpc).length == 0) {
+            vm.skip(true);
+            return;
+        }
+        vm.createSelectFork(rpc);
         EnvelAuction auction = new EnvelAuction(
             IERC7984Minimal(CUSDC),
             0x000000000000000000000000000000000000bEEF,

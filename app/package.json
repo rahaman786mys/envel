@@ -1,0 +1,28 @@
+{
+  "name": "envel-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@zama-fhe/sdk": "3.9.2",
+    "next": "15.5.6",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "viem": "2.58.14",
+    "wagmi": "2.19.5",
+    "@tanstack/react-query": "5.90.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.8",
+    "@types/react": "18.3.26",
+    "@types/react-dom": "18.3.7",
+    "typescript": "5.9.3"
+  }
+}
