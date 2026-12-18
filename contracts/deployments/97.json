@@ -1,38 +1,47 @@
 ﻿{
   "chainId": 97,
   "network": "BSC testnet",
-  "status": "spike-live",
+  "status": "live-spike-settled",
   "deployer": "0xFAe501de460a3e4E9fa69af3301f42b279494f14",
   "cUSDC": "0xbD875FBC6048461f703691793049Da082CeF9e78",
   "USDCMock": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
   "contracts": {
-    "EnvelAuction_v1_bytes4_callback": {
-      "address": "0x279245b442f3187314a5d4Ba077F900Ed8c67d84",
-      "deployTx": "0x4d869bc6b8056e13116741ddd510e5077ca15a8a8bf55805e19ff7259538f1c4",
-      "runtimeBytes": 9115,
-      "note": "superseded: callback returned bytes4; deployed cUSDCMock expects an encrypted accept flag"
-    },
     "EnvelAuction": {
-      "address": "0xc606dA46C84BDb4887044901e38dBDB6465de667",
-      "deployTx": "0xe48848de3abc0b14fba25d413b36d3604eb646a38a...",
+      "address": "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39",
       "seller": "0xFAe501de460a3e4E9fa69af3301f42b279494f14",
       "reservePrice": "5000000",
-      "closeTime": "1797609141",
+      "closeTime": "1797605593",
       "auditor": "0x0000000000000000000000000000000000000000",
       "emergencyDelay": "600",
       "restricted": false,
-      "verified": false,
-      "note": "callback semantics proven on a chain-97 fork: real cUSDCMock accepted the bid and returned the encrypted accept flag"
+      "verified": "sourcify (creation + runtime match, chain 97)",
+      "settled": true,
+      "failed": false,
+      "clearingPrice": "7100000",
+      "requestRevealTx": "0xa4738733e3878b037f2e5ed15964fe6f45d37c11ac1c656eff1e85825a4f33bd",
+      "b3Handle": "0x6d1c0ea0fee5d75c67417f5811570a08b9fe7132e1ff00000000000000610500",
+      "settleTx": "0xa8f6a708e86b271ec58c2ac9cfb6c10160ba8774970f08b35c8233957435a81d",
+      "sealedBids": {
+        "0xA4e489a028136667B0571f48468EcA9C4E74E476": { "clear": "12.40", "tx": "0xb6679644d298ae0b40390f7a28a37e669b55fa0514350dcd46dd0fbd31568b82", "claimTx": "0x7ebea45d69a9e8169bd75c1457cbbdbbf48819de09900e226d0f25a43395ad50", "refund": "5.30", "allocation": 1 },
+        "0x256583f4693e7a110D69BcA6b8Ab72d19946f1E6": { "clear": "9.80", "tx": "0x5ff72005de5ce3f63542a0bda64a79fa678f89a9d3cb9108bed449163d034388", "claimTx": "0xaa83075b0a55532152f79673df1aacb39be827f00dbee0ed6029ef982ba27b26", "refund": "2.70", "allocation": 1 },
+        "0xb9BB354E7371914F49907b7Aa051E0e961670641": { "clear": "7.10", "tx": "0x27fbb79cef47e9eaaa0874f52a14430a365b023bbae9fdd82de6f81a9275a5db", "claimTx": "0x080439e172e39c3573794cef5986b8f20f3f2ce8decdb3a09a230f38b8fa4c0e", "refund": "0", "allocation": 1 },
+        "0xc25E4aACdd6987FF647506f0e3775b11Dc975BfF": { "clear": "6.40", "tx": "0xc102140f1402971de06930c93d5290386ca291de542753932bd3117b48e761e1", "claimTx": "0x6111d47f9cb8cefc468711a3bb0e2a4d1f4e7acd3f86a230abd523d1d5406252", "refund": "6.40", "allocation": 0 },
+        "0x8Db24bC6f494301A21b6d5c1e118aB7d63f27286": { "clear": "5.20", "tx": "0xcc483b67dc5f53062fbadad016bad975d25d0bd80a09194bc9f356a945243a6c", "claimTx": "0xd69ac4050233fe97105969e169215300d1752becb005b526a6c16b7be7c5f730", "refund": "5.20", "allocation": 0 }
+      }
+    },
+    "EnvelAuction_earlier_5bid_4h_window": {
+      "address": "0x1C650811de08388c75d88Aa0dBD4865793110Add",
+      "note": "5 sealed bids (9.80 / 5.20 / 12.40 / 7.10 / 6.40); open at record time; settles at its closeTime via scripts/settle.js"
+    },
+    "EnvelAuction_first_bid": {
+      "address": "0xc606dA46C84BDb4887044901e38dBDB6465de667",
+      "note": "first live sealed bid on chain 97: tx 0x923c05ceba647630f104194d86778be104de494ac42ac4221914590edf94556e"
     }
   },
-  "spikeTxs": {
-    "usdcMint25_deployer": "0xc4fe9a7d5787c0db8057d250f23dea7ac17166cd8f2cb83e1f781894fd0b00c7",
-    "usdcApproveWrapper25_deployer": "0xe817059b3bcdeb8b266309d43d7c820cde220fcdf4871de6bf4146d6b491558c",
-    "wrap25ToCUSDC_deployer": "0xb6fe2d3ce5443f593d2c490864a6b75a85602dd0dc261c043b3e096843f3688e",
-    "usdcMint25_test": "0x99536a16a1a375b312d1cdfa6a53b4ab5437d8456e00303560768cb35c31af6d",
-    "usdcApproveWrapper25_test": "0xd019c2225e418dbc325fb4f14150a668c63d60f0050036cc632050c9bcc127da",
-    "wrap25ToCUSDC_test": "0xe64c6899130d6b96d0a2fa236dd922b69ce3bc74f7d2f7ed7d76c52794e31401",
-    "fundTestWithTBNB": "0xe3a9dfdf32e82d6bd2531a1b6e2f1ba4e3276b11fee07199201e651cb97e910e"
+  "faucet": {
+    "tBNB": "BNB Chain Support Telegram bot @bnbchain_official_bot (0.1 tBNB/day)",
+    "usdc": "USDCMock.mint is public (max 1,000,000 per call)",
+    "wrap": "USDCMock.approve(cUSDC, x) then cUSDCMock.wrap(you, x)"
   },
-  "notes": "First live sealed bid submitted to EnvelAuction 0xc606... by burner-test via Zama SDK v3.9.2 encryption. Not verified on BscScan yet (needs API key)."
+  "notes": "First complete live sealed-bid auction on BSC testnet: 5 encrypted bids accepted by real cUSDCMock, only b3 publicly decrypted (7.10), KMS proof verified on-chain, seller paid 3 x 7.10. Claims by 5 bidders in progress."
 }

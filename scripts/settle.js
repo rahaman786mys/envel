@@ -1,4 +1,4 @@
-// ENVEL keeper: close → requestReveal → public decrypt (b3 only) → settle with KMS proof.
+﻿// ENVEL keeper: close â†’ requestReveal â†’ public decrypt (b3 only) â†’ settle with KMS proof.
 // Usage: AUCTION=0x... [KEEPER_KEY_FILE=...] node settle.js
 import { createPublicClient, createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -43,19 +43,19 @@ const auctionAbi = [
   },
 ];
 
-const phase = await publicClient.readContract({ address: AUCTION, abi: auctionAbi, functionName: "phase" });
-console.log("phase", phase.toString(), "(0 open, 1 closed, 2 revealed, 3 settled, 4 failed, 5 cancelled)");
+const phase = Number(await publicClient.readContract({ address: AUCTION, abi: auctionAbi, functionName: "phase" }));
+console.log("phase", phase, "(0 open, 1 closed, 2 revealed, 3 settled, 4 failed, 5 cancelled)");
 
-if (phase === 0n) {
+if (phase === 0) {
   console.log("auction still open; nothing to do");
   process.exit(0);
 }
-if (phase === 1n) {
+if (phase === 1) {
   const hash = await walletClient.writeContract({ address: AUCTION, abi: auctionAbi, functionName: "requestReveal" });
   await publicClient.waitForTransactionReceipt({ hash });
   console.log("requestReveal tx", hash);
 }
-if (phase <= 2n) {
+if (phase <= 2) {
   const handle = await publicClient.readContract({ address: AUCTION, abi: auctionAbi, functionName: "b3Handle" });
   console.log("b3 handle", handle);
   const { clearValues, abiEncodedClearValues, decryptionProof } = await sdk.decryption.decryptPublicValues([handle]);
@@ -73,3 +73,4 @@ if (phase <= 2n) {
 }
 sdk.terminate?.();
 process.exit(0);
+

@@ -12,14 +12,20 @@ Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finan
 
 | Gate | Target | Status |
 |---|---|---|
-| G0 repo + CI + accounts | Dec 18 | In progress |
-| G1 FHEVM chain-97 spike + Zama workshop | Dec 22 | Pending |
-| G2 `EnvelAuction` + allocation token + local tests | Dec 24 | Pending |
-| G2b live 5-bid settled lifecycle on BSC testnet 97 | Dec 28 | Pending |
-| G3 public app + two-wallet + mobile E2E | Jan 5 | Pending |
-| G4 docs + docs-verify CI + Judge Auction | Jan 9 | Pending |
-| G5 real 2:55 product film + X thread | Jan 10–11 | Pending |
-| Main Show (7 testers) + submit | Jan 11–12 | Pending |
+| G0 repo + CI + accounts | Dec 18 | ✅ repo + CI green, X profile, HackQuest profile, workshop RSVP |
+| G1 FHEVM chain-97 spike + Zama workshop | Dec 22 | 🟡 in progress: live sealed bids accepted on chain 97; single-handle reveal/settle/claim next |
+| G2 `EnvelAuction` + allocation token + local tests | Dec 24 | 🟡 contract + 22 local tests passing; live deploy verified (Sourcify) |
+| G2b live 5-bid settled lifecycle on BSC testnet 97 | Dec 28 | 🟡 5 sealed bids live on auction `0x1C65…Add` and `0x9F6b…a39`; settle/claims in progress |
+| G3 public app + two-wallet + mobile E2E | Jan 5 | 🟡 Next.js app builds + static export; GitHub Pages deploy in progress |
+| G4 docs + docs-verify CI + Judge Auction | Jan 9 | 🟡 docs written (architecture, confidentiality, mechanism, testing, runbook) |
+| G5 real 2:55 product film + X thread | Jan 10–11 | ⬜ |
+| Main Show (7 testers) + submit | Jan 11–12 | ⬜ |
+
+Live on BSC testnet 97:
+- `EnvelAuction` (verified via Sourcify): [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39)
+- earlier auctions: `0xc606dA46C84BDb4887044901e38dBDB6465de667`, `0x1C650811de08388c75d88Aa0dBD4865793110Add`
+- cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78` · USDCMock `0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc`
+- all tx hashes: `contracts/deployments/97.json`
 
 ## How it works (design)
 
