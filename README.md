@@ -1,0 +1,89 @@
+# ENVEL — Sealed-bid allocation auctions for token sales
+
+> **Testnet prototype — not audited, not legal- or mainnet-ready. No real tokens, funds, or value. Mock assets only. Nothing here is an offer, solicitation, or investment advice. ENVEL is not a VASP/CASP or registered intermediary.**
+
+**5 bids in. 1 price out. Winners never named.**
+
+ENVEL is a sealed-bid allocation auction for token sales on BNB Chain, powered by Zama FHE. A seller offers three strategic allocation blocks to an allowlisted set of bidders. Bidders submit one encrypted bid each in a single transaction. FHE ranks the encrypted top three on-chain. At close, **only one number ever leaves the envelope — the clearing price (`b3`)**. Winners are never named: each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation token.
+
+Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finance, Season 6)**.
+
+## Status — in active build (Dec 18 → Jan 15, 2027)
+
+| Gate | Target | Status |
+|---|---|---|
+| G0 repo + CI + accounts | Dec 18 | In progress |
+| G1 FHEVM chain-97 spike + Zama workshop | Dec 22 | Pending |
+| G2 `EnvelAuction` + allocation token + local tests | Dec 24 | Pending |
+| G2b live 5-bid settled lifecycle on BSC testnet 97 | Dec 28 | Pending |
+| G3 public app + two-wallet + mobile E2E | Jan 5 | Pending |
+| G4 docs + docs-verify CI + Judge Auction | Jan 9 | Pending |
+| G5 real 2:55 product film + X thread | Jan 10–11 | Pending |
+| Main Show (7 testers) + submit | Jan 11–12 | Pending |
+
+## How it works (design)
+
+1. **Deploy** an immutable `EnvelAuction`: 3 blocks, reserve `R ≥ 1`, `closeTime`, fixed allowlist (empty = open demo), optional independent `auditor` (not seller, not a bidder), configurable `emergencyDelay`. No owner, admin, pause, proxy, withdraw or cancel.
+2. **Bid** with cUSDC (ERC-7984 mock): bidder wraps mock USDC → cUSDC and calls `confidentialTransferAndCall` — one transaction. The auction receives the **actually transferred encrypted handle** in `onConfidentialTransferReceived` and inserts it into the encrypted top-3 via `FHE.gt` + `FHE.select` (3 comparisons, 10 selects; encrypted leader **indices**, not addresses). Bids below `R` never beat the initialized slots; strict `>` means earliest bid keeps ties.
+3. **Close:** permissionless `requestReveal()` calls `FHE.makePubliclyDecryptable(b3)` on **one handle only** and stores its `bytes32` handle.
+4. **Settle:** anyone submits the raw SDK `abiEncodedClearValues` + KMS proof to `settle(bytes clearValues, bytes proof)`. `FHE.checkSignatures` verifies against the **stored** handle (never caller-supplied handles); `p = b3`; if `p < R` the auction fails; else seller is paid `3 × p` in cUSDC and `clearingPrice = p`.
+5. **Claim (winner-blind):** bidder calls `claim()`. FHE computes `won = eq(myIndex,l1) | eq(myIndex,l2) | eq(myIndex,l3)`, `pay = select(won,p,0)`, `refund = bid - pay`, `alloc = select(won,1,0)`. The same call and events apply to every claimer; `refundOf` + `allocationOf` (and the encrypted allocation token amount 1/0) are readable only by the bidder. Losing bids stay sealed forever.
+6. **Seller fulfillment:** `claim()` grants `FHE.allow(allocation, seller)` so the seller privately decrypts only the winning allocations for delivery — never bid amounts. Optional independent auditor sees bids/refunds/allocations for reconciliation.
+7. **Emergency:** after `closeTime + emergencyDelay` with `!settled`, `emergencyRefund()` cancels settlement and lets each bidder pull their full bid without KMS.
+
+**Confidentiality summary**
+
+| Data | Public | Bidder | Auction + FHEVM | Auditor (optional) | Seller |
+|---|---|---|---|---|---|
+| Params, bidder address/time/count, wrap amounts | Yes | Yes | Yes | Yes | Yes |
+| Bid amount | Handle only | Own | Compute only | All (if enabled) | Never |
+| Running top-3 + leader indices | Handle only | No | `allowThis` only | No | Never |
+| Clearing price `b3` | After settle (KMS-signed) | Yes | Yes | Yes | Yes |
+| Winner identity | **Never named** | Own outcome only | Computes in FHE | Inferable if enabled | Private after claim (delivery) |
+| Refund & allocation | Encrypted transfer | Own after claim | Computes | Yes (if enabled) | Allocation only |
+
+Honest leaks: wallet address, timing, bid count, wrap amounts (shield ahead in uniform chunks; unwrap after claim is public), claim timing, KMS threshold trust. **Not anonymity / not a mixer.**
+
+## Repository layout
+
+```
+envel/
+├── contracts/          Foundry + @fhevm/forge + Zama FHEVM v0.14.9 (solc 0.8.27, cancun)
+│   ├── src/            EnvelAuction.sol, EnvelAllocationToken.sol
+│   ├── test/           unit, acl, adversarial, fuzz, invariant, fork, proof replay
+│   ├── script/         Deploy, SeedDemo, keeper helpers
+│   └── deployments/    97.json (BSC testnet addresses + tx hashes)
+├── app/                Next.js 15 + core @zama-fhe/sdk + wagmi/viem (Public view / My view)
+├── docs/               ARCHITECTURE, CONFIDENTIALITY+THREAT-MODEL, TESTING, MECHANISM
+├── .github/workflows/  ci.yml, fork.yml, pages.yml
+├── brand/              theme tokens + final key art (copied as needed)
+└── README.md
+```
+
+## Quickstart (contracts)
+
+Requires Foundry 1.5+ (tested 1.7.1), Node 22+ for the app.
+
+```bash
+cd contracts
+forge soldeer install
+forge test -vv
+```
+
+Contracts live on **BSC testnet (chain ID 97)**. cUSDCMock: `0xbD875FBC6048461f703691793049Da082CeF9e78` · USDCMock: `0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc` · FHEVM stack addresses via `ZamaMultiChainConfig` (`@fhevm/solidity/config/ZamaConfig.sol`). All addresses will be verified and recorded in `contracts/deployments/97.json` once deployed.
+
+## Links
+
+- X: [@envel_xyz](https://x.com/envel_xyz)
+- Live site / demo video / contract addresses: **coming by Dec 30 / Jan 11** (will be added here with tx hashes)
+- Zama FHEVM docs: https://docs.zama.org/protocol
+
+## Disclosures
+
+- **Pre-work:** a 68-second concept animation (Dec 2026, labeled CONCEPT DEMO) predated the build and guided the narrative; all contracts, tests, frontend, on-chain activity, and the final video are produced Dec 18, 2026 – Jan 14, 2027. The concept animation is **not** used as product proof and contradicts the final design on several claims (old reveal set, BNB/cUSDC mix, HCU estimate).
+- **Mechanism honesty:** `b3` is a **stop-out uniform price** (all winners pay the lowest winning bid), *not* Vickrey. Unit-demand bidders can shade toward the expected cutoff; we do not claim truth-telling is dominant. Ties are FIFO. Fixed 3 blocks. Allowlist is per-address, not personhood. Vickrey `b4`, N-lot and pro-rata are roadmap only.
+- **Testnet only:** no real tokens, funds, or value; mock cUSDC; not an offering; not audited; not legal- or mainnet-ready. Production deployment would require token classification, VASP/CASP/FIU-IND registration, KYC/AML/sanctions, Travel Rule, independent audit.
+
+## License
+
+MIT

@@ -1,0 +1,23 @@
+# secrets & local env
+.secrets/
+.env
+.env.*
+!.env.example
+
+# solidity
+contracts/out/
+contracts/cache/
+contracts/dependencies/
+contracts/broadcast/*/dry-run/
+
+# node / next
+node_modules/
+app/.next/
+app/out/
+app/.vercel/
+*.tsbuildinfo
+
+# logs / misc
+*.log
+.DS_Store
+Thumbs.db

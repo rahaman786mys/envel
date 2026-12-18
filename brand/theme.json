@@ -1,0 +1,37 @@
+{
+  "name": "ENVEL theme tokens v1",
+  "source": "envel-keyart-final + ENVEL-FINAL-PLAN deck",
+  "colors": {
+    "bg": "#04060c",
+    "bg2": "#05070d",
+    "panel": "#0b1019",
+    "panel2": "#0e1522",
+    "line": "#1e2939",
+    "line2": "#2a384e",
+    "amber": "#ffb224",
+    "amberLight": "#ffd67a",
+    "amberDeep": "#d9860a",
+    "cyan": "#4fe3ff",
+    "green": "#57e6a4",
+    "red": "#ff6b6b",
+    "text": "#eef1f6",
+    "muted": "#aab3c4",
+    "dim": "#7d8798"
+  },
+  "fonts": {
+    "ui": "\"Segoe UI\", Arial, sans-serif",
+    "mono": "\"Cascadia Mono\", Consolas, monospace"
+  },
+  "radii": { "sm": 10, "md": 16, "lg": 22, "pill": 999 },
+  "surfaces": {
+    "card": "rgba(11,16,26,0.86) + 1px solid #1e2939 + blur(10px)",
+    "cardAmber": "border rgba(255,178,36,0.38) + glow 0 0 44px rgba(255,178,36,0.16)",
+    "cardCyan": "border rgba(79,227,255,0.34) + glow 0 0 44px rgba(79,227,255,0.14)"
+  },
+  "copy": {
+    "oneLiner": "5 bids in. 1 price out. Winners never named.",
+    "subline": "Only one number ever leaves the envelope.",
+    "tagline": "Sealed-bid allocation auctions for token sales.",
+    "legal": "ENVEL is a research prototype on BSC testnet. No real tokens, funds, or value. Nothing here is an offer, solicitation, or investment advice. ENVEL is not a VASP/CASP or registered intermediary. Mock assets only."
+  }
+}
