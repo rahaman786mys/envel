@@ -14,11 +14,11 @@ interface IERC7984Minimal {
         bytes calldata data
     ) external returns (euint64);
 
-    /// @notice Transfer an already-encrypted amount held by the caller (contract-held escrow → recipient).
+    /// @notice Transfer an already-encrypted amount held by the caller (contract-held escrow â†’ recipient).
     function confidentialTransfer(address to, euint64 amount) external returns (euint64);
 }
 
-/// @title ENVEL — sealed-bid allocation auction (3 blocks, stop-out uniform price, winner-blind claim)
+/// @title ENVEL â€” sealed-bid allocation auction (3 blocks, stop-out uniform price, winner-blind claim)
 /// @notice Testnet prototype. Mock cUSDC only. Not audited; not mainnet-ready.
 /// @dev One immutable auction per deployment. No owner, admin, pause, proxy, cancel or withdraw.
 ///      Only `b3` (3rd-highest bid = clearing price) is ever publicly decryptable.
@@ -51,9 +51,8 @@ contract EnvelAuction is ZamaMultiChainConfig {
     event EmergencyCancelled();
     event EmergencyRefunded(address indexed bidder);
 
-    // ERC-7984 receiver callback selector:
-    // onConfidentialTransferReceived(address,address,euint64,bytes) -> bytes4
-    bytes4 private constant _RECEIVER_SELECTOR = 0x46083bfd;
+    // cUSDCMock (BSC testnet) expects the receiver callback to return an euint64 handle
+    // that the receiver is allowed on; see EnvelAuction.onConfidentialTransferReceived.
 
     uint64 public constant LOTS = 3;
 
@@ -156,14 +155,16 @@ contract EnvelAuction is ZamaMultiChainConfig {
     }
 
     // ---------------------------------------------------------------------
-    // Bid path — primary: ERC-7984 confidentialTransferAndCall
+    // Bid path â€” primary: ERC-7984 confidentialTransferAndCall
     // ---------------------------------------------------------------------
     /// @notice ERC-7984 receiver callback. The token calls this after moving the actual received amount.
     /// @dev `amount` is the ACTUAL transferred handle (the token clamps to available balance).
     ///      Only cUSDC can call. Uses encrypted bid index = ++bidCount.
+    ///      The deployed cUSDCMock expects this callback to return an `euint64` handle the receiver is
+    ///      allowed on (verified empirically on BSC testnet 97); we accept the full amount.
     function onConfidentialTransferReceived(address, address from, euint64 amount, bytes calldata)
         external
-        returns (bytes4)
+        returns (ebool)
     {
         if (msg.sender != address(cUSDC)) revert NotToken();
         if (block.timestamp >= closeTime || revealRequested || settled || cancelled) revert AuctionClosed();
@@ -184,11 +185,14 @@ contract EnvelAuction is ZamaMultiChainConfig {
         _insert(amount, FHE.asEuint64(idx));
 
         emit BidSubmitted(from, idx);
-        return _RECEIVER_SELECTOR;
+        ebool accept = FHE.asEbool(true);
+        FHE.allowThis(accept);
+        FHE.allow(accept, address(cUSDC)); // the token evaluates select(accept, 0, received) for refunds
+        return accept;
     }
 
     /// @dev Branchless top-3 insertion. 3 gt + 5 value selects + 5 index selects (~1.04M HCU).
-    ///      Strict gt → equal bids keep the earlier slot (FIFO).
+    ///      Strict gt â†’ equal bids keep the earlier slot (FIFO).
     function _insert(euint64 v, euint64 idx) internal {
         ebool c1 = FHE.gt(v, _b1);
         euint64 nb1 = FHE.select(c1, v, _b1);
@@ -272,11 +276,11 @@ contract EnvelAuction is ZamaMultiChainConfig {
     }
 
     // ---------------------------------------------------------------------
-    // Claim — winner-blind
+    // Claim â€” winner-blind
     // ---------------------------------------------------------------------
     /// @notice Every bidder calls the same claim(). FHE decides winner status from encrypted leader indices.
     /// @dev Winners pay `clearingPrice` (deducted from escrow) and get allocation=1; losers/failed get full refund.
-    ///      Seller gets private ACL on allocation only (for delivery) — never on bid amounts.
+    ///      Seller gets private ACL on allocation only (for delivery) â€” never on bid amounts.
     function claim() external nonReentrant {
         if (!settled) revert NotSettled();
         if (!hasBid[msg.sender]) revert NothingToClaim();
@@ -341,7 +345,7 @@ contract EnvelAuction is ZamaMultiChainConfig {
     }
 
     // ---------------------------------------------------------------------
-    // Views (handles only — decryption via Zama SDK user-decrypt with ACL)
+    // Views (handles only â€” decryption via Zama SDK user-decrypt with ACL)
     // ---------------------------------------------------------------------
     function bidOf(address bidder) external view returns (euint64) {
         return _bidOf[bidder];
@@ -376,3 +380,4 @@ contract EnvelAuction is ZamaMultiChainConfig {
         return 0;
     }
 }
+

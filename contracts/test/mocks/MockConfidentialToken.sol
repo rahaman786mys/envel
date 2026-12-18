@@ -7,14 +7,16 @@ import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 interface IMockConfidentialReceiver {
     function onConfidentialTransferReceived(address operator, address from, euint64 amount, bytes calldata data)
         external
-        returns (bytes4);
+        returns (ebool);
 }
 
 /// @title MockConfidentialToken — TEST ONLY
 /// @notice Minimal ERC-7984-like confidential token used for local TestFhevm tests.
-///         Not for production. Mirrors cUSDCMock's relevant semantics:
-///         - confidentialTransferAndCall moves min(balance, requested) and calls receiver callback
-///         - handle-based confidentialTransfer(to, euint64) for contract-held escrow transfers
+///         Not for production. Mirrors the deployed cUSDCMock semantics observed on BSC testnet 97:
+///         - confidentialTransferAndCall moves min(balance, requested) and calls the receiver callback
+///         - the callback returns an encrypted accept flag that the receiver must be allowed on
+///         - rejected amounts are sent back to the sender
+///         - handle-based confidentialTransfer(to, euint64) moves contract-held escrow
 contract MockConfidentialToken is ZamaMultiChainConfig {
     mapping(address => euint64) private _balances;
 
@@ -60,12 +62,26 @@ contract MockConfidentialToken is ZamaMultiChainConfig {
         FHE.allow(transferred, to);
 
         if (to.code.length > 0) {
-            bytes4 ret =
+            ebool accept =
                 IMockConfidentialReceiver(to).onConfidentialTransferReceived(msg.sender, msg.sender, transferred, data);
-            require(ret == 0x46083bfd, "bad receiver");
+            require(FHE.isAllowed(accept, to), "unauthorized use of encrypted amount");
+            _settleCallback(to, transferred, accept);
         }
         emit ConfidentialTransfer(msg.sender, to, transferred);
         return transferred;
+    }
+
+    /// @dev Mirrors deployed cUSDCMock: rejected amounts go back to the sender.
+    function _settleCallback(address to, euint64 transferred, ebool accept) internal {
+        euint64 refund = FHE.select(accept, FHE.asEuint64(0), transferred);
+        euint64 senderBal = FHE.add(_balances[msg.sender], refund);
+        _balances[msg.sender] = senderBal;
+        FHE.allowThis(senderBal);
+        FHE.allow(senderBal, msg.sender);
+        euint64 receiverBal = FHE.sub(_balances[to], refund);
+        _balances[to] = receiverBal;
+        FHE.allowThis(receiverBal);
+        FHE.allow(receiverBal, to);
     }
 
     /// @notice Handle-based transfer from caller's own escrow (contract-held funds), e.g. auction → bidder/seller.
