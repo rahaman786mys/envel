@@ -34,7 +34,7 @@ export default function Home() {
         <CipherRain />
         <div className="stage-art" aria-hidden="true">
           <div className="stage-glow" />
-          <TiltArt src={asset("/brand/envelope.webp")} alt="" />
+          <TiltArt src={asset("/brand/envelope-alpha.png")} alt="" />
           <div className="stage-ring r-a" />
           <div className="stage-ring r-b" />
           <div className="stage-ring r-c" />
@@ -212,3 +212,4 @@ export default function Home() {
     </main>
   );
 }
+

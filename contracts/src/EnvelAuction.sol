@@ -18,7 +18,7 @@ interface IERC7984Minimal {
     function confidentialTransfer(address to, euint64 amount) external returns (euint64);
 }
 
-/// @title ENVEL â€” sealed-bid allocation auction (3 blocks, stop-out uniform price, winner-blind claim)
+/// @title ENVEL — sealed-bid allocation auction (3 blocks, stop-out uniform price, winner-blind claim)
 /// @notice Testnet prototype. Mock cUSDC only. Not audited; not mainnet-ready.
 /// @dev One immutable auction per deployment. No owner, admin, pause, proxy, cancel or withdraw.
 ///      Only `b3` (3rd-highest bid = clearing price) is ever publicly decryptable.
@@ -155,7 +155,7 @@ contract EnvelAuction is ZamaMultiChainConfig {
     }
 
     // ---------------------------------------------------------------------
-    // Bid path â€” primary: ERC-7984 confidentialTransferAndCall
+    // Bid path — primary: ERC-7984 confidentialTransferAndCall
     // ---------------------------------------------------------------------
     /// @notice ERC-7984 receiver callback. The token calls this after moving the actual received amount.
     /// @dev `amount` is the ACTUAL transferred handle (the token clamps to available balance).
@@ -276,11 +276,11 @@ contract EnvelAuction is ZamaMultiChainConfig {
     }
 
     // ---------------------------------------------------------------------
-    // Claim â€” winner-blind
+    // Claim — winner-blind
     // ---------------------------------------------------------------------
     /// @notice Every bidder calls the same claim(). FHE decides winner status from encrypted leader indices.
     /// @dev Winners pay `clearingPrice` (deducted from escrow) and get allocation=1; losers/failed get full refund.
-    ///      Seller gets private ACL on allocation only (for delivery) â€” never on bid amounts.
+    ///      Seller gets private ACL on allocation only (for delivery) — never on bid amounts.
     function claim() external nonReentrant {
         if (!settled) revert NotSettled();
         if (!hasBid[msg.sender]) revert NothingToClaim();
@@ -345,7 +345,7 @@ contract EnvelAuction is ZamaMultiChainConfig {
     }
 
     // ---------------------------------------------------------------------
-    // Views (handles only â€” decryption via Zama SDK user-decrypt with ACL)
+    // Views (handles only — decryption via Zama SDK user-decrypt with ACL)
     // ---------------------------------------------------------------------
     function bidOf(address bidder) external view returns (euint64) {
         return _bidOf[bidder];
