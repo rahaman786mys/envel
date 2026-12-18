@@ -40,7 +40,7 @@ const CUSDC = "0xbD875FBC6048461f703691793049Da082CeF9e78";
 const token = sdk.createToken(CUSDC);
 
 // 1) encrypt a bid amount bound to the cUSDC contract + this user
-const bid = 600_0000n; // 6.00 cUSDC (6 decimals)
+const bid = BigInt(process.env.BID_AMOUNT || "6000000"); // 6 decimals
 const enc = await sdk.encrypt({
   values: [{ type: "euint64", value: bid }],
   contractAddress: CUSDC,
@@ -53,4 +53,7 @@ const AUCTION = process.env.AUCTION || "0x279245b442f3187314a5d4Ba077F900Ed8c67d
 const res = await token.confidentialTransferAndCall(AUCTION, bid, "0x");
 console.log("transferAndCall result", res);
 sdk.terminate?.();
+process.exit(0);
+
+
 
