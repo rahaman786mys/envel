@@ -25,6 +25,6 @@ jobs:
       - name: Format check
         run: forge fmt --check
       - name: Build
-        run: forge build --sizes
+        run: forge build --sizes --skip 'test/**'
       - name: Test (offline FHEVM)
         run: forge test -vv
