@@ -33,6 +33,10 @@
       "address": "0x1C650811de08388c75d88Aa0dBD4865793110Add",
       "note": "5 sealed bids (9.80 / 5.20 / 12.40 / 7.10 / 6.40); open at record time; settles at its closeTime via scripts/settle.js"
     },
+    "EnvelAuction_JudgeAuction": {
+      "address": "0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815",
+      "note": "open Judge Auction: reserve 1 cUSDC, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19 via scripts/settle.js. Seeded test bids: 1.50 cUSDC (tx 0x4cfa74803d4898d2b0574c04a1f652824af3567f0e1a1a831edd6f3d50f7aec0), 2.00 cUSDC (tx 0x0e84f56048dd02e23385bc8dde8de501f2e60a5df60561d4060d6a16c16de542). Anyone can mint mock USDC, wrap, and bid."
+    },
     "EnvelAuction_first_bid": {
       "address": "0xc606dA46C84BDb4887044901e38dBDB6465de667",
       "note": "first live sealed bid on chain 97: tx 0x923c05ceba647630f104194d86778be104de494ac42ac4221914590edf94556e"

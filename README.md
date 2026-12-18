@@ -81,8 +81,10 @@ Contracts live on **BSC testnet (chain ID 97)**. cUSDCMock: `0xbD875FBC6048461f7
 ## Links
 
 - X: [@envel_xyz](https://x.com/envel_xyz)
-- Live site / demo video / contract addresses: **coming by Dec 30 / Jan 11** (will be added here with tx hashes)
-- Zama FHEVM docs: https://docs.zama.org/protocol
+- Live app (GitHub Pages): https://rahaman786mys.github.io/envel/
+- Judge Auction (open until Jan 18 2027 12:00 UTC): [`0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815`](https://testnet.bscscan.com/address/0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815) · view at `?a=0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815`
+- Settled 5-bid demo auction: [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39) · view at `?a=0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`
+- 2:55 pitch film: coming by Jan 11
 
 ## Disclosures
 

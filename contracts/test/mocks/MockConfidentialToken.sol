@@ -45,7 +45,8 @@ contract MockConfidentialToken is ZamaMultiChainConfig {
         euint64 fromBal = _balances[msg.sender];
 
         ebool ok = FHE.ge(fromBal, requested);
-        euint64 transferred = FHE.select(ok, requested, FHE.asEuint64(0));
+        // clamp to available balance: min(requested, fromBal) mirrors the deployed cUSDCMock
+        euint64 transferred = FHE.select(ok, requested, fromBal);
 
         euint64 newFrom = FHE.sub(fromBal, transferred);
         _balances[msg.sender] = newFrom;
