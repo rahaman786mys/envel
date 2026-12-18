@@ -1,1 +1,29 @@
-﻿{"chainId":97,"status":"not-deployed","contracts":{}}
+﻿{
+  "chainId": 97,
+  "network": "BSC testnet",
+  "status": "spike-deployed",
+  "deployer": "0xFAe501de460a3e4E9fa69af3301f42b279494f14",
+  "cUSDC": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "USDCMock": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+  "contracts": {
+    "EnvelAuction": {
+      "address": "0x279245b442f3187314a5d4Ba077F900Ed8c67d84",
+      "deployTx": "0x4d869bc6b8056e13116741ddd510e5077ca15a8a8bf55805e19ff7259538f1c4",
+      "runtimeBytes": 9115,
+      "seller": "0xFAe501de460a3e4E9fa69af3301f42b279494f14",
+      "reservePrice": "5000000",
+      "closeTime": "1797608142",
+      "auditor": "0x0000000000000000000000000000000000000000",
+      "emergencyDelay": "600",
+      "restricted": false,
+      "verified": false
+    }
+  },
+  "spikeTxs": {
+    "usdcMint25": "0xc4fe9a7d5787c0db8057d250f23dea7ac17166cd8f2cb83e1f781894fd0b00c7",
+    "usdcApproveWrapper25": "0xe817059b3bcdeb8b266309d43d7c820cde220fcdf4871de6bf4146d6b491558c",
+    "wrap25ToCUSDC": "0xb6fe2d3ce5443f593d2c490864a6b75a85602dd0dc261c043b3e096843f3688e",
+    "cUSDCBalanceHandle": "0x531646234efd58c3edae7b75b2fb5db0817e4dd7a8ff00000000000000610500"
+  },
+  "notes": "Spike auction only (zero bids so far). Not verified on BscScan yet. Real encrypted-bid test pending Zama SDK input proof."
+}
