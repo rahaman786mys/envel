@@ -80,7 +80,7 @@ export function AuctionRoom() {
     args: address ? [address] : undefined,
     query: { enabled: !!address },
   });
-  const { refetch: refetchCusdc } = useReadContract({
+  const { data: cusdcBalance, refetch: refetchCusdc } = useReadContract({
     address: CUSDC_ADDRESS,
     abi: cusdcAbi,
     functionName: "confidentialBalanceOf",
@@ -94,16 +94,20 @@ export function AuctionRoom() {
     return () => clearInterval(t);
   }, []);
   const remaining = closeTime ? Math.max(0, Number(closeTime) - now) : 0;
-  const countdown = `${Math.floor(remaining / 3600)}h ${Math.floor((remaining % 3600) / 60)}m ${remaining % 60}s`;
+  const countdown = `${Math.floor(remaining / 86400)}d ${Math.floor((remaining % 86400) / 3600)}h ${Math.floor((remaining % 3600) / 60)}m ${remaining % 60}s`;
 
   const [amount, setAmount] = useState("6.00");
   const [status, setStatus] = useState<string>("");
   const [busy, setBusy] = useState(false);
+  const [minted, setMinted] = useState(false);
+  const [wrapped, setWrapped] = useState(false);
   const [myBidClear, setMyBidClear] = useState<string>("");
   const [myOutcome, setMyOutcome] = useState<{ refund?: bigint; alloc?: bigint }>({});
   const [publicClear, setPublicClear] = useState<string>("");
 
-  const phaseName = phase !== undefined ? PHASES[Number(phase)] ?? "?" : "…";
+  const phaseNum = phase !== undefined ? Number(phase) : undefined;
+  const phaseName = phaseNum !== undefined ? PHASES[phaseNum] ?? "?" : "…";
+  const phaseClass = phaseNum === 0 ? "open" : phaseNum !== undefined && phaseNum >= 3 ? "settled" : "closed";
   const amountWei = useMemo(() => {
     try {
       const [i, f = ""] = amount.split(".");
@@ -127,6 +131,7 @@ export function AuctionRoom() {
       const h = await writeContractAsync({ address: USDCMOCK_ADDRESS, abi: usdcMockAbi, functionName: "mint", args: [address, 25_000_000n] });
       await publicClient?.waitForTransactionReceipt({ hash: h });
       await refetchUsdc();
+      setMinted(true);
       setStatus("Minted 25 mock USDC");
     } catch (e: any) {
       setStatus(e.shortMessage || e.message);
@@ -146,6 +151,7 @@ export function AuctionRoom() {
       await publicClient?.waitForTransactionReceipt({ hash: h2 });
       await refetchUsdc();
       await refetchCusdc();
+      setWrapped(true);
       setStatus("Wrapped 25 USDC to cUSDC");
     } catch (e: any) {
       setStatus(e.shortMessage || e.message);
@@ -254,101 +260,139 @@ export function AuctionRoom() {
   }
 
   const [tab, setTab] = useState<"public" | "mine">("public");
+  const step1Done = minted || (usdcBalance !== undefined && usdcBalance > 0n);
+  const step2Done = wrapped;
+  const step3Done = !!hasBid;
 
   return (
-    <div className="envel-card" style={{ padding: 26 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
+    <div className="room">
+      <div className="room-head">
         <div>
           <div className="envel-kicker">Sealed-bid allocation · 3 blocks</div>
-          <h2 style={{ margin: "8px 0 4px", fontSize: 34, letterSpacing: "-.02em" }}>ENVEL Auction</h2>
-          <div style={{ fontFamily: "var(--envel-font-mono)", fontSize: 12, color: "var(--envel-dim)" }}>
-            {auctionAddr.slice(0, 10)}…{auctionAddr.slice(-6)} · BSC testnet 97
+          <div className="room-title">ENVEL Auction</div>
+          <div className="room-addr">
+            {auctionAddr.slice(0, 10)}…{auctionAddr.slice(-6)} · BSC testnet 97 ·{" "}
+            <a href={`https://testnet.bscscan.com/address/${auctionAddr}`} target="_blank" rel="noreferrer">BscScan ↗</a>
           </div>
         </div>
-        <div style={{ textAlign: "right" }}>
-          <span className="envel-chip envel-chip--amber">{phaseName}</span>
-          <div style={{ marginTop: 8, fontFamily: "var(--envel-font-mono)", fontSize: 13, color: "var(--envel-muted)" }}>
-            {Number(phase) === 0 ? `closes in ${countdown}` : "closed"}
-          </div>
+        <div className="room-phase">
+          <span className={`phase-pill ${phaseClass}`}><span className="dot" />{phaseName}</span>
+          <span className="room-count">{phaseNum === 0 ? `closes in ${countdown}` : "closed"}</span>
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginTop: 20 }}>
-        <div className="envel-card" style={{ padding: 14 }}>
-          <div className="envel-kicker" style={{ fontSize: 10 }}>Sealed bids</div>
-          <div style={{ fontSize: 30, fontWeight: 800, marginTop: 4 }}>{bidCount?.toString() ?? "…"}</div>
+      <div className="stat-grid">
+        <div className="stat">
+          <div className="stat-k">Sealed bids</div>
+          <div className="stat-v">{bidCount?.toString() ?? "…"}</div>
+          <div className="stat-s">one bid per wallet</div>
         </div>
-        <div className="envel-card" style={{ padding: 14 }}>
-          <div className="envel-kicker" style={{ fontSize: 10 }}>Reserve</div>
-          <div style={{ fontSize: 30, fontWeight: 800, marginTop: 4 }}>{fmt(reservePrice)} <span style={{ fontSize: 13, color: "var(--envel-dim)" }}>cUSDC</span></div>
+        <div className="stat">
+          <div className="stat-k">Reserve</div>
+          <div className="stat-v">{fmt(reservePrice)}<small>cUSDC</small></div>
+          <div className="stat-s">minimum valid bid</div>
         </div>
-        <div className="envel-card envel-card--amber" style={{ padding: 14 }}>
-          <div className="envel-kicker" style={{ fontSize: 10 }}>Clearing price (b3)</div>
-          <div style={{ fontSize: 30, fontWeight: 800, marginTop: 4, color: "var(--envel-amber)" }}>
-            {Number(phase) >= 3 && !failed ? `${fmt(clearingPrice)}` : "🔒 sealed"} <span style={{ fontSize: 13, color: "var(--envel-dim)" }}>cUSDC</span>
-          </div>
+        <div className="stat amber">
+          <div className="stat-k">Clearing price (b3)</div>
+          <div className="stat-v">{phaseNum !== undefined && phaseNum >= 3 && !failed ? fmt(clearingPrice) : "🔒 sealed"}<small>cUSDC</small></div>
+          <div className="stat-s">the only revealed number</div>
         </div>
-        <div className="envel-card" style={{ padding: 14 }}>
-          <div className="envel-kicker" style={{ fontSize: 10 }}>Winners</div>
-          <div style={{ fontSize: 30, fontWeight: 800, marginTop: 4, color: "var(--envel-cyan)" }}>never named</div>
+        <div className="stat cyan">
+          <div className="stat-k">Winners</div>
+          <div className="stat-v">never named</div>
+          <div className="stat-s">claim is winner-blind</div>
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginTop: 20 }}>
-        <button className={`envel-btn ${tab === "public" ? "envel-btn--primary" : "envel-btn--ghost"}`} onClick={() => setTab("public")}>Public view</button>
-        <button className={`envel-btn ${tab === "mine" ? "envel-btn--cyan" : "envel-btn--ghost"}`} onClick={() => setTab("mine")}>My view</button>
+      <div className="seg">
+        <button className={tab === "public" ? "on" : ""} onClick={() => setTab("public")}>Public view</button>
+        <button className={`${tab === "mine" ? "on cyan" : ""}`} onClick={() => setTab("mine")}>My view</button>
       </div>
 
       {tab === "public" ? (
-        <div style={{ marginTop: 16, fontFamily: "var(--envel-font-mono)", fontSize: 13, color: "var(--envel-muted)", lineHeight: 1.9 }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}><span>every bid amount</span><span className="envel-encrypted">encrypted handle</span></div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}><span>running top-3 + leader indices</span><span className="envel-encrypted">encrypted handle</span></div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}><span>winner identities</span><span style={{ color: "var(--envel-cyan)" }}>never named</span></div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}><span>clearing price b3</span><span style={{ color: "var(--envel-amber)" }}>{Number(phase) >= 2 ? "publicly decryptable (KMS)" : "sealed until close"}</span></div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}><span>bidder addresses / count / timing</span><span>public</span></div>
-          {publicClear && <div style={{ marginTop: 8, color: "var(--envel-green)" }}>KMS proof verified on-chain → clearing {publicClear} cUSDC</div>}
+        <div className="panel">
+          <div className="obs-row"><span>every bid amount</span><span className="envel-encrypted">encrypted handle</span></div>
+          <div className="obs-row"><span>running top-3 + leader indices</span><span className="envel-encrypted">encrypted handle</span></div>
+          <div className="obs-row"><span>winner identities</span><b style={{ color: "var(--envel-cyan)" }}>never named</b></div>
+          <div className="obs-row"><span>clearing price b3</span><b style={{ color: "var(--envel-amber)" }}>{phaseNum !== undefined && phaseNum >= 2 ? "publicly decryptable (KMS)" : "sealed until close"}</b></div>
+          <div className="obs-row"><span>bidder addresses / count / timing</span><b>public</b></div>
+          {publicClear && <div className="obs-row"><span>KMS proof verified on-chain</span><b style={{ color: "var(--envel-green)" }}>clearing {publicClear} cUSDC</b></div>}
         </div>
       ) : (
-        <div style={{ marginTop: 16 }}>
+        <div className="panel">
           {!address ? (
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              {connectors.map((c) => (
-                <button key={c.uid} className="envel-btn envel-btn--primary" onClick={() => connect({ connector: c })}>Connect {c.name}</button>
-              ))}
-            </div>
+            <>
+              <div className="connect-grid">
+                {connectors.map((c) => (
+                  <button key={c.uid} className="envel-btn envel-btn--primary" onClick={() => connect({ connector: c })}>Connect {c.name}</button>
+                ))}
+              </div>
+              <div className="wallet-note">Use a throwaway testnet wallet with a little tBNB. Never a wallet holding real funds.</div>
+            </>
           ) : (
             <>
               {!onChain && (
                 <button className="envel-btn envel-btn--ghost" onClick={() => switchChain({ chainId: BSC_TESTNET.id })}>Switch to BSC testnet (97)</button>
               )}
-              <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-                <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={mintMock}>1 · Mint mock USDC ({usdcBalance !== undefined ? formatUnits(usdcBalance, 6) : "…"})</button>
-                <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={wrapMock}>2 · Wrap to cUSDC</button>
+
+              <div className="steps">
+                <div className={`step ${step1Done ? "done" : ""}`}>
+                  <div className="sn">Step 1 {step1Done ? "✓" : ""}</div>
+                  <div className="st">Mint mock USDC</div>
+                  <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={mintMock}>
+                    {usdcBalance !== undefined ? `${formatUnits(usdcBalance, 6)} USDC` : "Mint 25"}
+                  </button>
+                </div>
+                <div className={`step ${step2Done ? "done" : ""}`}>
+                  <div className="sn">Step 2 {step2Done ? "✓" : ""}</div>
+                  <div className="st">Wrap to cUSDC</div>
+                  <button className="envel-btn envel-btn--ghost" disabled={busy || !step1Done} onClick={wrapMock}>
+                    {cusdcBalance ? "Wrapped ✓" : "Wrap 25"}
+                  </button>
+                </div>
+                <div className={`step ${step3Done ? "done" : ""}`}>
+                  <div className="sn">Step 3 {step3Done ? "✓" : ""}</div>
+                  <div className="st">Seal your bid</div>
+                  <button className="envel-btn envel-btn--primary" disabled={busy || (phaseNum !== undefined && phaseNum !== 0) || step3Done} onClick={sealBid}>
+                    {step3Done ? "Sealed" : "Seal"}
+                  </button>
+                </div>
               </div>
-              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <input className="envel-input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" />
-                <button className="envel-btn envel-btn--primary" disabled={busy || Number(phase) !== 0 || hasBid} onClick={sealBid}>
-                  {hasBid ? "Already sealed" : "3 · Seal my bid"}
+
+              <div className="bid-row">
+                <input className="envel-input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="Bid amount in cUSDC" />
+                <button className="envel-btn envel-btn--primary" disabled={busy || (phaseNum !== undefined && phaseNum !== 0) || step3Done} onClick={sealBid}>
+                  {step3Done ? "Already sealed" : `Seal ${amount || "0"} cUSDC`}
                 </button>
               </div>
-              <div className="envel-footer-legal" style={{ marginTop: 8 }}>Public sees: that you bid. If you wrap right before bidding, the wrap amount is public — wrap ahead in uniform chunks when possible.</div>
-
-              <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
-                {hasBid && <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={decryptMine}>Decrypt my bid (free signature)</button>}
-                {Number(phase) >= 1 && Number(phase) <= 2 && (
-                  <>
-                    {Number(phase) === 1 && <button className="envel-btn envel-btn--cyan" disabled={busy} onClick={requestRevealNow}>Request reveal (1 handle)</button>}
-                    {Number(phase) === 2 && <button className="envel-btn envel-btn--cyan" disabled={busy} onClick={settleNow}>Fetch KMS proof and settle</button>}
-                  </>
-                )}
-                {Number(phase) >= 3 && hasBid && !claimed && <button className="envel-btn envel-btn--primary" disabled={busy} onClick={claimNow}>Claim and reveal my result</button>}
+              <div className="bid-hint">
+                Public sees: that you bid. If you wrap right before bidding, the wrap amount is public — wrap ahead in uniform chunks when possible.
               </div>
 
-              {myBidClear && <div style={{ marginTop: 12, fontFamily: "var(--envel-font-mono)", fontSize: 13 }}>Your sealed bid: <b style={{ color: "var(--envel-amber)" }}>{myBidClear} cUSDC</b> (only you see this)</div>}
+              <div className="actions">
+                {step3Done && <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={decryptMine}>Decrypt my bid (free signature)</button>}
+                {phaseNum === 1 && <button className="envel-btn envel-btn--cyan" disabled={busy} onClick={requestRevealNow}>Request reveal (1 handle)</button>}
+                {phaseNum === 2 && <button className="envel-btn envel-btn--cyan" disabled={busy} onClick={settleNow}>Fetch KMS proof and settle</button>}
+                {phaseNum !== undefined && phaseNum >= 3 && hasBid && !claimed && (
+                  <button className="envel-btn envel-btn--primary" disabled={busy} onClick={claimNow}>Claim and reveal my result</button>
+                )}
+              </div>
+
+              {myBidClear && (
+                <div className="result-card">
+                  Your sealed bid: <b style={{ color: "var(--envel-amber)" }}>{myBidClear} cUSDC</b>
+                  <div style={{ color: "var(--envel-dim)" }}>Only your wallet can decrypt this.</div>
+                </div>
+              )}
               {(myOutcome.refund !== undefined || myOutcome.alloc !== undefined) && (
-                <div style={{ marginTop: 10, padding: 12, borderRadius: 10, border: "1px solid var(--envel-line)", fontFamily: "var(--envel-font-mono)", fontSize: 13 }}>
-                  Your result: {myOutcome.alloc === 1n ? "WON 1 allocation block" : "NOT SELECTED"} · refund {myOutcome.refund !== undefined ? formatUnits(myOutcome.refund, 6) : "…"} cUSDC
-                  <div style={{ color: "var(--envel-dim)", marginTop: 4 }}>Same claim call and events as everyone else; only your wallet decrypts this.</div>
+                <div className={`result-card ${myOutcome.alloc === 1n ? "win" : "lose"}`}>
+                  <div className="big" style={{ color: myOutcome.alloc === 1n ? "var(--envel-green)" : "var(--envel-amber)" }}>
+                    {myOutcome.alloc === 1n ? "You won 1 allocation block" : "Not selected"}
+                  </div>
+                  Refund: {myOutcome.refund !== undefined ? formatUnits(myOutcome.refund, 6) : "…"} cUSDC
+                  <div style={{ color: "var(--envel-dim)", marginTop: 4 }}>
+                    Same claim call and events as everyone else; only your wallet decrypts this.
+                  </div>
                 </div>
               )}
             </>
@@ -356,13 +400,9 @@ export function AuctionRoom() {
         </div>
       )}
 
-      {status && (
-        <div style={{ marginTop: 16, padding: "10px 12px", borderRadius: 10, border: "1px solid var(--envel-line)", fontFamily: "var(--envel-font-mono)", fontSize: 12, color: "var(--envel-muted)" }}>
-          {status}
-        </div>
-      )}
+      {status && <div className="status-line">{status}</div>}
 
-      <div style={{ marginTop: 18, display: "flex", gap: 14, flexWrap: "wrap", fontFamily: "var(--envel-font-mono)", fontSize: 11, color: "var(--envel-dim)" }}>
+      <div className="room-links">
         <a href={`?a=${DEMO_SETTLED_AUCTION}`}>View settled 5-bid demo →</a>
         <a href={`?a=${AUCTION_ADDRESS}`}>Judge Auction →</a>
         <Link href="/proof/">Proof page →</Link>
@@ -371,4 +411,3 @@ export function AuctionRoom() {
     </div>
   );
 }
-

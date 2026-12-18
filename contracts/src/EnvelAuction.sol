@@ -14,7 +14,7 @@ interface IERC7984Minimal {
         bytes calldata data
     ) external returns (euint64);
 
-    /// @notice Transfer an already-encrypted amount held by the caller (contract-held escrow â†’ recipient).
+    /// @notice Transfer an already-encrypted amount held by the caller (contract-held escrow ↗ recipient).
     function confidentialTransfer(address to, euint64 amount) external returns (euint64);
 }
 
@@ -192,7 +192,7 @@ contract EnvelAuction is ZamaMultiChainConfig {
     }
 
     /// @dev Branchless top-3 insertion. 3 gt + 5 value selects + 5 index selects (~1.04M HCU).
-    ///      Strict gt â†’ equal bids keep the earlier slot (FIFO).
+    ///      Strict gt ↗ equal bids keep the earlier slot (FIFO).
     function _insert(euint64 v, euint64 idx) internal {
         ebool c1 = FHE.gt(v, _b1);
         euint64 nb1 = FHE.select(c1, v, _b1);

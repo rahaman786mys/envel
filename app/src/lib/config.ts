@@ -1,6 +1,8 @@
 // Single source of truth for ENVEL addresses: contracts/deployments/97.json
 // (Client bundles must not import fs/path: keep this file server-only.)
 export const CHAIN_ID = 97 as const;
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+export const asset = (p: string) => `${BASE_PATH}${p}`;
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://bsc-testnet-rpc.publicnode.com";
 export const BSC_TESTNET = {
   id: 97,

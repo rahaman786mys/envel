@@ -1,10 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
 :root {
-  /* ENVEL core palette — matches envel-keyart-final + deck */
+  /* ENVEL core palette - matches the key art + deck */
   --envel-bg: #04060c;
   --envel-bg-2: #05070d;
   --envel-panel: #0b1019;
   --envel-panel-2: #0e1522;
-  --envel-panel-glass: rgba(11, 16, 26, 0.86);
+  --envel-panel-glass: rgba(11, 16, 26, 0.72);
   --envel-line: #1e2939;
   --envel-line-2: #2a384e;
 
@@ -19,8 +21,9 @@
   --envel-muted: #aab3c4;
   --envel-dim: #7d8798;
 
-  --envel-font-ui: "Segoe UI", Arial, sans-serif;
-  --envel-font-mono: "Cascadia Mono", Consolas, monospace;
+  --envel-font-ui: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+  --envel-font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --envel-font-serif: "Fraunces", Georgia, "Times New Roman", serif;
 
   --envel-radius-sm: 10px;
   --envel-radius: 16px;
@@ -29,29 +32,18 @@
   --envel-glow-amber: 0 0 44px rgba(255, 178, 36, 0.16);
   --envel-glow-cyan: 0 0 44px rgba(79, 227, 255, 0.14);
 
-  /* gradients used on key art / deck */
   --envel-grad-heading: linear-gradient(180deg, #ffffff 0%, #fff6e6 36%, #ffe0a3 62%, #ffb224 88%, #ffc85c 100%);
   --envel-grad-bg:
-    radial-gradient(1000px 640px at 82% -8%, rgba(255, 170, 32, 0.10), transparent 62%),
-    radial-gradient(900px 600px at -6% 110%, rgba(79, 227, 255, 0.08), transparent 62%),
+    radial-gradient(1100px 700px at 82% -8%, rgba(255, 170, 32, 0.11), transparent 62%),
+    radial-gradient(1000px 640px at -6% 110%, rgba(79, 227, 255, 0.08), transparent 62%),
     #04060c;
 }
 
-html, body {
-  background: var(--envel-bg);
-  color: var(--envel-text);
-  font-family: var(--envel-font-ui);
-  -webkit-font-smoothing: antialiased;
-}
+html, body { background: var(--envel-bg); color: var(--envel-text); font-family: var(--envel-font-ui); -webkit-font-smoothing: antialiased; }
 
 .envel-mono { font-family: var(--envel-font-mono); }
 
-.envel-heading-gradient {
-  background: var(--envel-grad-heading);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.envel-heading-gradient { background: var(--envel-grad-heading); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .envel-bg { background: var(--envel-grad-bg); }
 
@@ -66,28 +58,13 @@ html, body {
 .envel-card--cyan { border-color: rgba(79, 227, 255, 0.34); box-shadow: var(--envel-glow-cyan); }
 .envel-card--green { border-color: rgba(87, 230, 164, 0.34); }
 
-.envel-kicker {
-  font-family: var(--envel-font-mono);
-  font-size: 12px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--envel-amber);
-}
+.envel-kicker { font-family: var(--envel-font-mono); font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--envel-amber); }
 
 .envel-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--envel-font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--envel-line-2);
-  background: rgba(8, 12, 20, 0.72);
-  color: #cfd6e4;
-  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--envel-font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--envel-line-2);
+  background: rgba(8, 12, 20, 0.72); color: #cfd6e4; white-space: nowrap;
 }
 .envel-chip--amber { color: var(--envel-amber); border-color: rgba(255, 178, 36, 0.48); background: rgba(255, 178, 36, 0.07); }
 .envel-chip--cyan { color: var(--envel-cyan); border-color: rgba(79, 227, 255, 0.42); background: rgba(79, 227, 255, 0.055); }
@@ -97,54 +74,28 @@ html, body {
 .envel-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   font-weight: 700; font-size: 15px; border-radius: 12px; padding: 12px 18px;
-  border: 1px solid transparent; cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease;
+  border: 1px solid transparent; cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+  font-family: var(--envel-font-ui);
 }
 .envel-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
 .envel-btn:active { transform: translateY(0); }
-.envel-btn--primary {
-  color: #2a1600;
-  background: linear-gradient(180deg, #ffd67a 0%, #ffb224 100%);
-  box-shadow: 0 10px 30px rgba(255, 178, 36, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-.envel-btn--cyan {
-  color: #04222b;
-  background: linear-gradient(180deg, #9df2ff 0%, #4fe3ff 100%);
-  box-shadow: 0 10px 30px rgba(79, 227, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-.envel-btn--ghost {
-  color: var(--envel-text);
-  background: rgba(10, 15, 24, 0.8);
-  border-color: var(--envel-line-2);
-}
+.envel-btn--primary { color: #2a1600; background: linear-gradient(180deg, #ffd67a 0%, #ffb224 100%); box-shadow: 0 10px 30px rgba(255, 178, 36, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.envel-btn--cyan { color: #04222b; background: linear-gradient(180deg, #9df2ff 0%, #4fe3ff 100%); box-shadow: 0 10px 30px rgba(79, 227, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.envel-btn--ghost { color: var(--envel-text); background: rgba(10, 15, 24, 0.8); border-color: var(--envel-line-2); }
 .envel-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
 .envel-input {
-  width: 100%;
-  background: rgba(6, 10, 17, 0.92);
-  border: 1px solid var(--envel-line-2);
-  border-radius: 12px;
-  color: var(--envel-text);
-  font-family: var(--envel-font-mono);
-  font-size: 18px;
-  padding: 13px 14px;
-  outline: none;
+  width: 100%; background: rgba(6, 10, 17, 0.92); border: 1px solid var(--envel-line-2); border-radius: 12px;
+  color: var(--envel-text); font-family: var(--envel-font-mono); font-size: 18px; padding: 13px 14px; outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 .envel-input:focus { border-color: rgba(255, 178, 36, 0.65); box-shadow: 0 0 0 3px rgba(255, 178, 36, 0.12); }
 
 .envel-encrypted {
-  font-family: var(--envel-font-mono);
-  color: var(--envel-amber);
-  background: rgba(255, 178, 36, 0.10);
-  border: 1px dashed rgba(255, 178, 36, 0.45);
-  border-radius: 8px;
-  padding: 2px 10px;
-  font-size: 12px;
+  font-family: var(--envel-font-mono); color: var(--envel-amber); background: rgba(255, 178, 36, 0.1);
+  border: 1px dashed rgba(255, 178, 36, 0.45); border-radius: 8px; padding: 2px 10px; font-size: 12px;
 }
 
 .envel-divider { height: 1px; background: var(--envel-line); }
 
-.envel-footer-legal {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--envel-dim);
-}
+.envel-footer-legal { font-size: 12px; line-height: 1.6; color: var(--envel-dim); }
