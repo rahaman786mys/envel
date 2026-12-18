@@ -1,7 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
-
 // Single source of truth for ENVEL addresses: contracts/deployments/97.json
+// (Client bundles must not import fs/path: keep this file server-only.)
 export const CHAIN_ID = 97 as const;
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://bsc-testnet-rpc.publicnode.com";
 export const BSC_TESTNET = {
@@ -18,18 +16,7 @@ export const CUSDC_ADDRESS = (process.env.NEXT_PUBLIC_CUSDC_ADDRESS ||
 export const USDCMOCK_ADDRESS = (process.env.NEXT_PUBLIC_USDCMOCK_ADDRESS ||
   "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc") as `0x${string}`;
 
-function readDeployment(): { EnvelAuction?: `0x${string}` } {
-  try {
-    const p = path.resolve(process.cwd(), "..", "contracts", "deployments", "97.json");
-    const j = JSON.parse(fs.readFileSync(p, "utf8"));
-    return { EnvelAuction: j.contracts?.EnvelAuction?.address };
-  } catch {
-    return {};
-  }
-}
-const deployment = readDeployment();
 export const AUCTION_ADDRESS = (process.env.NEXT_PUBLIC_AUCTION_ADDRESS ||
-  deployment.EnvelAuction ||
   "0x0000000000000000000000000000000000000000") as `0x${string}`;
 
 export const auctionAbi = [
