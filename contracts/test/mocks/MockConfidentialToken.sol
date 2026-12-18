@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.27;
+
+import {FHE, euint64, externalEuint64, ebool} from "@fhevm/solidity/lib/FHE.sol";
+import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
+
+interface IMockConfidentialReceiver {
+    function onConfidentialTransferReceived(address operator, address from, euint64 amount, bytes calldata data)
+        external
+        returns (bytes4);
+}
+
+/// @title MockConfidentialToken — TEST ONLY
+/// @notice Minimal ERC-7984-like confidential token used for local TestFhevm tests.
+///         Not for production. Mirrors cUSDCMock's relevant semantics:
+///         - confidentialTransferAndCall moves min(balance, requested) and calls receiver callback
+///         - handle-based confidentialTransfer(to, euint64) for contract-held escrow transfers
+contract MockConfidentialToken is ZamaMultiChainConfig {
+    mapping(address => euint64) private _balances;
+
+    event ConfidentialTransfer(address indexed from, address indexed to, euint64 amount);
+
+    function mint(address to, uint64 clearAmount) external {
+        euint64 amount = FHE.asEuint64(clearAmount);
+        euint64 newBal = FHE.add(_balances[to], amount);
+        _balances[to] = newBal;
+        FHE.allowThis(newBal);
+        FHE.allow(newBal, to);
+    }
+
+    function balanceHandle(address account) external view returns (euint64) {
+        return _balances[account];
+    }
+
+    /// @notice Direct external transfer with callback. Amount is clamped to available balance (actual received).
+    function confidentialTransferAndCall(
+        address to,
+        externalEuint64 encryptedAmount,
+        bytes calldata inputProof,
+        bytes calldata data
+    ) external returns (euint64) {
+        euint64 requested = FHE.fromExternal(encryptedAmount, inputProof);
+        euint64 fromBal = _balances[msg.sender];
+
+        ebool ok = FHE.ge(fromBal, requested);
+        euint64 transferred = FHE.select(ok, requested, FHE.asEuint64(0));
+
+        euint64 newFrom = FHE.sub(fromBal, transferred);
+        _balances[msg.sender] = newFrom;
+        FHE.allowThis(newFrom);
+        FHE.allow(newFrom, msg.sender);
+
+        euint64 newTo = FHE.add(_balances[to], transferred);
+        _balances[to] = newTo;
+        FHE.allowThis(newTo);
+        FHE.allow(newTo, to);
+
+        FHE.allowThis(transferred);
+        FHE.allow(transferred, msg.sender);
+        FHE.allow(transferred, to);
+
+        if (to.code.length > 0) {
+            bytes4 ret =
+                IMockConfidentialReceiver(to).onConfidentialTransferReceived(msg.sender, msg.sender, transferred, data);
+            require(ret == 0x46083bfd, "bad receiver");
+        }
+        emit ConfidentialTransfer(msg.sender, to, transferred);
+        return transferred;
+    }
+
+    /// @notice Handle-based transfer from caller's own escrow (contract-held funds), e.g. auction → bidder/seller.
+    function confidentialTransfer(address to, euint64 amount) external returns (euint64) {
+        require(FHE.isSenderAllowed(amount), "handle not allowed to sender");
+        euint64 fromBal = _balances[msg.sender];
+        ebool ok = FHE.ge(fromBal, amount);
+        euint64 transferred = FHE.select(ok, amount, FHE.asEuint64(0));
+
+        euint64 newFrom = FHE.sub(fromBal, transferred);
+        _balances[msg.sender] = newFrom;
+        FHE.allowThis(newFrom);
+        FHE.allow(newFrom, msg.sender);
+
+        euint64 newTo = FHE.add(_balances[to], transferred);
+        _balances[to] = newTo;
+        FHE.allowThis(newTo);
+        FHE.allow(newTo, to);
+
+        FHE.allowThis(transferred);
+        FHE.allow(transferred, msg.sender);
+        FHE.allow(transferred, to);
+        emit ConfidentialTransfer(msg.sender, to, transferred);
+        return transferred;
+    }
+}
