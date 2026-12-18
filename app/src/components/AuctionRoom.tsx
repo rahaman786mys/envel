@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useAccount, useConnect, useSwitchChain, useWalletClient, useWriteContract, useReadContract, usePublicClient } from "wagmi";
 import { formatUnits } from "viem";
 import {
@@ -364,9 +365,10 @@ export function AuctionRoom() {
       <div style={{ marginTop: 18, display: "flex", gap: 14, flexWrap: "wrap", fontFamily: "var(--envel-font-mono)", fontSize: 11, color: "var(--envel-dim)" }}>
         <a href={`?a=${DEMO_SETTLED_AUCTION}`}>View settled 5-bid demo →</a>
         <a href={`?a=${AUCTION_ADDRESS}`}>Judge Auction →</a>
-        <a href="/proof/">Proof page →</a>
+        <Link href="/proof/">Proof page →</Link>
         <a href={`https://testnet.bscscan.com/address/${auctionAddr}`} target="_blank" rel="noreferrer">BscScan ↗</a>
       </div>
     </div>
   );
 }
+
