@@ -1,10 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useAccount, useConnect, useSwitchChain, useWalletClient, useWriteContract, useReadContract, usePublicClient } from "wagmi";
 import { formatUnits } from "viem";
 import {
   AUCTION_ADDRESS,
+  DEMO_SETTLED_AUCTION,
   BSC_TESTNET,
   CUSDC_ADDRESS,
   USDCMOCK_ADDRESS,
@@ -25,8 +26,15 @@ export function AuctionRoom() {
   const { writeContractAsync } = useWriteContract();
   const publicClient = usePublicClient();
 
+  // Any auction can be viewed with ?a=0x... (static site, no server routing)
+  const [auctionAddr, setAuctionAddr] = useState<`0x${string}`>(AUCTION_ADDRESS);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("a");
+    if (q && /^0x[0-9a-fA-F]{40}$/.test(q)) setAuctionAddr(q as `0x${string}`);
+  }, []);
+
   const onChain = chainId === BSC_TESTNET.id;
-  const auction = { address: AUCTION_ADDRESS, abi: auctionAbi } as const;
+  const auction = { address: auctionAddr, abi: auctionAbi } as const;
 
   const { data: phase, refetch: refetchPhase } = useReadContract({ ...auction, functionName: "phase" });
   const { data: bidCount, refetch: refetchCount } = useReadContract({ ...auction, functionName: "bidCount" });
@@ -71,7 +79,7 @@ export function AuctionRoom() {
     args: address ? [address] : undefined,
     query: { enabled: !!address },
   });
-  const { data: cusdcBalanceHandle, refetch: refetchCusdc } = useReadContract({
+  const { refetch: refetchCusdc } = useReadContract({
     address: CUSDC_ADDRESS,
     abi: cusdcAbi,
     functionName: "confidentialBalanceOf",
@@ -98,11 +106,13 @@ export function AuctionRoom() {
   const amountWei = useMemo(() => {
     try {
       const [i, f = ""] = amount.split(".");
-      return BigInt(i) * 1_000_000n + BigInt((f + "000000").slice(0, 6));
+      return BigInt(i || "0") * 1_000_000n + BigInt((f + "000000").slice(0, 6));
     } catch {
       return 0n;
     }
   }, [amount]);
+
+  const ethereum = () => (connector as any)?.getProvider?.() ?? (window as any).ethereum;
 
   async function ensureChain() {
     if (!onChain) await switchChain({ chainId: BSC_TESTNET.id });
@@ -135,7 +145,7 @@ export function AuctionRoom() {
       await publicClient?.waitForTransactionReceipt({ hash: h2 });
       await refetchUsdc();
       await refetchCusdc();
-      setStatus("Wrapped 25 USDC → cUSDC");
+      setStatus("Wrapped 25 USDC to cUSDC");
     } catch (e: any) {
       setStatus(e.shortMessage || e.message);
     } finally {
@@ -148,7 +158,7 @@ export function AuctionRoom() {
     setBusy(true);
     try {
       await ensureChain();
-      const sdk = await getZamaSdk({ account: address, ethereum: (connector as any)?.getProvider?.() ?? (window as any).ethereum });
+      const sdk = await getZamaSdk({ account: address, ethereum: ethereum() });
       setStatus("Encrypting in your browser…");
       const { handle, proof } = await sdk.encryptBid(amountWei);
       setStatus("Waiting for wallet signature…");
@@ -156,7 +166,7 @@ export function AuctionRoom() {
         address: CUSDC_ADDRESS,
         abi: cusdcAbi,
         functionName: "confidentialTransferAndCall",
-        args: [AUCTION_ADDRESS, handle, proof, "0x"],
+        args: [auctionAddr, handle, proof, "0x"],
       });
       await publicClient?.waitForTransactionReceipt({ hash: h });
       setStatus(`Sealed ✓ (${h.slice(0, 10)}…)`);
@@ -173,7 +183,7 @@ export function AuctionRoom() {
     if (!address || !myBidHandle || !connector) return;
     setBusy(true);
     try {
-      const sdk = await getZamaSdk({ account: address, ethereum: (connector as any)?.getProvider?.() ?? (window as any).ethereum });
+      const sdk = await getZamaSdk({ account: address, ethereum: ethereum() });
       const vals = await sdk.decryptOwn([myBidHandle as `0x${string}`]);
       setMyBidClear(formatUnits(vals[myBidHandle as string], 6));
       setStatus("Decrypted your own bid (no transaction)");
@@ -204,7 +214,7 @@ export function AuctionRoom() {
     setBusy(true);
     try {
       await ensureChain();
-      const sdk = await getZamaSdk({ account: address, ethereum: (connector as any)?.getProvider?.() ?? (window as any).ethereum });
+      const sdk = await getZamaSdk({ account: address, ethereum: ethereum() });
       setStatus("Reading the clearing price from the KMS…");
       const handle = await publicClient?.readContract({ ...auction, functionName: "b3Handle" });
       const { clear, abiEncodedClearValues, decryptionProof } = await sdk.decryptPublic(handle as `0x${string}`);
@@ -227,7 +237,7 @@ export function AuctionRoom() {
       await ensureChain();
       const h = await writeContractAsync({ ...auction, functionName: "claim" });
       await publicClient?.waitForTransactionReceipt({ hash: h });
-      const sdk = await getZamaSdk({ account: address, ethereum: (connector as any)?.getProvider?.() ?? (window as any).ethereum });
+      const sdk = await getZamaSdk({ account: address, ethereum: ethereum() });
       const handles = [myRefundHandle, myAllocHandle].filter(Boolean) as `0x${string}`[];
       const vals = await sdk.decryptOwn(handles);
       setMyOutcome({
@@ -251,7 +261,7 @@ export function AuctionRoom() {
           <div className="envel-kicker">Sealed-bid allocation · 3 blocks</div>
           <h2 style={{ margin: "8px 0 4px", fontSize: 34, letterSpacing: "-.02em" }}>ENVEL Auction</h2>
           <div style={{ fontFamily: "var(--envel-font-mono)", fontSize: 12, color: "var(--envel-dim)" }}>
-            {AUCTION_ADDRESS.slice(0, 10)}…{AUCTION_ADDRESS.slice(-6)} · BSC testnet 97
+            {auctionAddr.slice(0, 10)}…{auctionAddr.slice(-6)} · BSC testnet 97
           </div>
         </div>
         <div style={{ textAlign: "right" }}>
@@ -312,7 +322,7 @@ export function AuctionRoom() {
               )}
               <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
                 <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={mintMock}>1 · Mint mock USDC ({usdcBalance !== undefined ? formatUnits(usdcBalance, 6) : "…"})</button>
-                <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={wrapMock}>2 · Wrap → cUSDC</button>
+                <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={wrapMock}>2 · Wrap to cUSDC</button>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
                 <input className="envel-input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" />
@@ -320,20 +330,20 @@ export function AuctionRoom() {
                   {hasBid ? "Already sealed" : "3 · Seal my bid"}
                 </button>
               </div>
-              <div className="envel-footer-legal" style={{ marginTop: 8 }}>Public sees: that you bid — if you wrap right before bidding, the wrap amount is public. Wrap ahead in uniform chunks when possible.</div>
+              <div className="envel-footer-legal" style={{ marginTop: 8 }}>Public sees: that you bid. If you wrap right before bidding, the wrap amount is public — wrap ahead in uniform chunks when possible.</div>
 
               <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
                 {hasBid && <button className="envel-btn envel-btn--ghost" disabled={busy} onClick={decryptMine}>Decrypt my bid (free signature)</button>}
                 {Number(phase) >= 1 && Number(phase) <= 2 && (
                   <>
                     {Number(phase) === 1 && <button className="envel-btn envel-btn--cyan" disabled={busy} onClick={requestRevealNow}>Request reveal (1 handle)</button>}
-                    {Number(phase) === 2 && <button className="envel-btn envel-btn--cyan" disabled={busy} onClick={settleNow}>Fetch KMS proof & settle</button>}
+                    {Number(phase) === 2 && <button className="envel-btn envel-btn--cyan" disabled={busy} onClick={settleNow}>Fetch KMS proof and settle</button>}
                   </>
                 )}
-                {Number(phase) >= 3 && hasBid && !claimed && <button className="envel-btn envel-btn--primary" disabled={busy} onClick={claimNow}>Claim & reveal my result</button>}
+                {Number(phase) >= 3 && hasBid && !claimed && <button className="envel-btn envel-btn--primary" disabled={busy} onClick={claimNow}>Claim and reveal my result</button>}
               </div>
 
-              {myBidClear && <div style={{ marginTop: 12, fontFamily: "var(--envel-font-mono)", fontSize: 13 }}>Your sealed bid: <b className="envel-amber" style={{ color: "var(--envel-amber)" }}>{myBidClear} cUSDC</b> (only you see this)</div>}
+              {myBidClear && <div style={{ marginTop: 12, fontFamily: "var(--envel-font-mono)", fontSize: 13 }}>Your sealed bid: <b style={{ color: "var(--envel-amber)" }}>{myBidClear} cUSDC</b> (only you see this)</div>}
               {(myOutcome.refund !== undefined || myOutcome.alloc !== undefined) && (
                 <div style={{ marginTop: 10, padding: 12, borderRadius: 10, border: "1px solid var(--envel-line)", fontFamily: "var(--envel-font-mono)", fontSize: 13 }}>
                   Your result: {myOutcome.alloc === 1n ? "WON 1 allocation block" : "NOT SELECTED"} · refund {myOutcome.refund !== undefined ? formatUnits(myOutcome.refund, 6) : "…"} cUSDC
@@ -350,6 +360,12 @@ export function AuctionRoom() {
           {status}
         </div>
       )}
+
+      <div style={{ marginTop: 18, display: "flex", gap: 14, flexWrap: "wrap", fontFamily: "var(--envel-font-mono)", fontSize: 11, color: "var(--envel-dim)" }}>
+        <a href={`?a=${DEMO_SETTLED_AUCTION}`}>View settled 5-bid demo →</a>
+        <a href={`?a=${AUCTION_ADDRESS}`}>Judge Auction →</a>
+        <a href={`https://testnet.bscscan.com/address/${auctionAddr}`} target="_blank" rel="noreferrer">BscScan ↗</a>
+      </div>
     </div>
   );
 }

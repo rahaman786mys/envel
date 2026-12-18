@@ -17,7 +17,8 @@ export const USDCMOCK_ADDRESS = (process.env.NEXT_PUBLIC_USDCMOCK_ADDRESS ||
   "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc") as `0x${string}`;
 
 export const AUCTION_ADDRESS = (process.env.NEXT_PUBLIC_AUCTION_ADDRESS ||
-  "0x0000000000000000000000000000000000000000") as `0x${string}`;
+  "0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815") as `0x${string}`; // Judge Auction (open until Jan 18 2027 12:00 UTC)
+export const DEMO_SETTLED_AUCTION = "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39" as `0x${string}`; // settled 5-bid demo
 
 export const auctionAbi = [
   { type: "function", name: "phase", inputs: [], outputs: [{ type: "uint8" }], stateMutability: "view" },
