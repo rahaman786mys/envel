@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Section } from "@/components/blocks";
 import { ProofCards, PrivacyTable, Limitations } from "@/components/sections";
+import { AUCTION_ADDRESS } from "@/lib/config";
 
 const DIMENSIONS = [
   {
@@ -35,7 +36,12 @@ export default function ProofPage() {
       <Section
         kick="Proof"
         title={<>Every claim has a <span className="italic">transaction.</span></>}
-        lead="Three deployed versions on BSC testnet 97. The repository deployment record is the source of truth for addresses and hashes."
+        lead={
+          <>
+            Three deployed versions on BSC testnet 97. The repository deployment record is the source of truth for
+            addresses and hashes. Live Judge Auction v3: <span className="mono">{AUCTION_ADDRESS}</span>
+          </>
+        }
       >
         <ProofCards />
       </Section>

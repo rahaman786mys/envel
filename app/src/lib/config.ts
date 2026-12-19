@@ -3,6 +3,9 @@
 export const CHAIN_ID = 97 as const;
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const asset = (p: string) => `${BASE_PATH}${p}`;
+
+// Single source of truth: src/config/97.json (mirror of contracts/deployments/97.json)
+import deployment from "@/config/97.json";
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://bsc-testnet-rpc.publicnode.com";
 export const BSC_TESTNET = {
   id: 97,
@@ -19,7 +22,7 @@ export const USDCMOCK_ADDRESS = (process.env.NEXT_PUBLIC_USDCMOCK_ADDRESS ||
   "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc") as `0x${string}`;
 
 export const AUCTION_ADDRESS = (process.env.NEXT_PUBLIC_AUCTION_ADDRESS ||
-  "0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f") as `0x${string}`; // Judge Auction v3 (open until Jan 18 2027 12:00 UTC, vesting enabled)
+  deployment.judgeAuction) as `0x${string}`; // Judge Auction v3, sourced from config/97.json
 export const DEMO_SETTLED_AUCTION = "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39" as `0x${string}`; // settled 5-bid demo (v1)
 
 export const auctionAbi = [

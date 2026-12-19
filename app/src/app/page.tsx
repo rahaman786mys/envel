@@ -39,7 +39,7 @@ export default function Home() {
       </Section>
 
       <Section
-        kick="One protocol, three private surfaces"
+        kick="One protocol, four private surfaces"
         title="Issuer tooling, investor tooling, settlement."
         lead="Launch Studio, the Confidential Sale Engine, the Investor Cockpit and the Settlement Room are different views of the same encrypted auction."
       >

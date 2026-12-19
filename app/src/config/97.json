@@ -1,0 +1,180 @@
+﻿{
+    "chainId":  97,
+    "network":  "BSC testnet",
+    "status":  "live-spike-settled",
+    "deployer":  "0xFAe501de460a3e4E9fa69af3301f42b279494f14",
+    "cUSDC":  "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "USDCMock":  "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+    "contracts":  {
+                      "EnvelAuction":  {
+                                           "address":  "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39",
+                                           "seller":  "0xFAe501de460a3e4E9fa69af3301f42b279494f14",
+                                           "reservePrice":  "5000000",
+                                           "closeTime":  "1797605593",
+                                           "auditor":  "0x0000000000000000000000000000000000000000",
+                                           "emergencyDelay":  "600",
+                                           "restricted":  false,
+                                           "verified":  "sourcify (creation + runtime match, chain 97)",
+                                           "settled":  true,
+                                           "failed":  false,
+                                           "clearingPrice":  "7100000",
+                                           "requestRevealTx":  "0xa4738733e3878b037f2e5ed15964fe6f45d37c11ac1c656eff1e85825a4f33bd",
+                                           "b3Handle":  "0x6d1c0ea0fee5d75c67417f5811570a08b9fe7132e1ff00000000000000610500",
+                                           "settleTx":  "0xa8f6a708e86b271ec58c2ac9cfb6c10160ba8774970f08b35c8233957435a81d",
+                                           "sealedBids":  {
+                                                              "0xA4e489a028136667B0571f48468EcA9C4E74E476":  {
+                                                                                                                 "clear":  "12.40",
+                                                                                                                 "tx":  "0xb6679644d298ae0b40390f7a28a37e669b55fa0514350dcd46dd0fbd31568b82",
+                                                                                                                 "claimTx":  "0x7ebea45d69a9e8169bd75c1457cbbdbbf48819de09900e226d0f25a43395ad50",
+                                                                                                                 "refund":  "5.30",
+                                                                                                                 "allocation":  1
+                                                                                                             },
+                                                              "0x256583f4693e7a110D69BcA6b8Ab72d19946f1E6":  {
+                                                                                                                 "clear":  "9.80",
+                                                                                                                 "tx":  "0x5ff72005de5ce3f63542a0bda64a79fa678f89a9d3cb9108bed449163d034388",
+                                                                                                                 "claimTx":  "0xaa83075b0a55532152f79673df1aacb39be827f00dbee0ed6029ef982ba27b26",
+                                                                                                                 "refund":  "2.70",
+                                                                                                                 "allocation":  1
+                                                                                                             },
+                                                              "0xb9BB354E7371914F49907b7Aa051E0e961670641":  {
+                                                                                                                 "clear":  "7.10",
+                                                                                                                 "tx":  "0x27fbb79cef47e9eaaa0874f52a14430a365b023bbae9fdd82de6f81a9275a5db",
+                                                                                                                 "claimTx":  "0x080439e172e39c3573794cef5986b8f20f3f2ce8decdb3a09a230f38b8fa4c0e",
+                                                                                                                 "refund":  "0",
+                                                                                                                 "allocation":  1
+                                                                                                             },
+                                                              "0xc25E4aACdd6987FF647506f0e3775b11Dc975BfF":  {
+                                                                                                                 "clear":  "6.40",
+                                                                                                                 "tx":  "0xc102140f1402971de06930c93d5290386ca291de542753932bd3117b48e761e1",
+                                                                                                                 "claimTx":  "0x6111d47f9cb8cefc468711a3bb0e2a4d1f4e7acd3f86a230abd523d1d5406252",
+                                                                                                                 "refund":  "6.40",
+                                                                                                                 "allocation":  0
+                                                                                                             },
+                                                              "0x8Db24bC6f494301A21b6d5c1e118aB7d63f27286":  {
+                                                                                                                 "clear":  "5.20",
+                                                                                                                 "tx":  "0xcc483b67dc5f53062fbadad016bad975d25d0bd80a09194bc9f356a945243a6c",
+                                                                                                                 "claimTx":  "0xd69ac4050233fe97105969e169215300d1752becb005b526a6c16b7be7c5f730",
+                                                                                                                 "refund":  "5.20",
+                                                                                                                 "allocation":  0
+                                                                                                             }
+                                                          }
+                                       },
+                      "EnvelAuction_earlier_5bid_4h_window":  {
+                                                                  "address":  "0x1C650811de08388c75d88Aa0dBD4865793110Add",
+                                                                  "note":  "5 sealed bids (9.80 / 5.20 / 12.40 / 7.10 / 6.40); open at record time; settles at its closeTime via scripts/settle.js"
+                                                              },
+                      "EnvelAuction_v2_quantity_cap_demo":  {
+                                                                "address":  "0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889",
+                                                                "verified":  false,
+                                                                "settled":  true,
+                                                                "failed":  false,
+                                                                "clearingPrice":  "6000000",
+                                                                "walletCap":  "25",
+                                                                "requestRevealTx":  "0x2a88512d2c3baee8290dbe97f959f9ec795c9780b88ef0ad6e79d310529a9138",
+                                                                "b3Handle":  "0x791b2ac49c6bfe2a81028788ec58ab2e2e66c84224ff00000000000000610500",
+                                                                "settleTx":  "0xb21e11e7f87c7ca4a803341f5b618031851bd2df9a5fbd8c65f2b2bd19eb2ed0",
+                                                                "claims":  {
+                                                                               "w1":  {
+                                                                                          "bid":  "6.00",
+                                                                                          "qty":  "50",
+                                                                                          "refund":  "0",
+                                                                                          "allocation":  "25",
+                                                                                          "claimTx":  "0xb4b7e4b12d19411a038935855f8c0f998a67bd114296c47ad35374445c6fc914"
+                                                                                      },
+                                                                               "w3":  {
+                                                                                          "bid":  "8.00",
+                                                                                          "qty":  "20",
+                                                                                          "refund":  "2.00",
+                                                                                          "allocation":  "20",
+                                                                                          "claimTx":  "0x030afbc5ae9f89c540bd5dd159a396744e7401bce4fb7d919a697ab942fddbcc"
+                                                                                      },
+                                                                               "w5":  {
+                                                                                          "bid":  "10.00",
+                                                                                          "qty":  "10",
+                                                                                          "refund":  "4.00",
+                                                                                          "allocation":  "10",
+                                                                                          "claimTx":  "0x5cc315a0dc5c5cb7a6892e5230413f9d66b67eede92c6140e112a87c7bf41284"
+                                                                                      }
+                                                                           },
+                                                                "note":  "v2: encrypted requested quantity + FHE wallet cap. Allocation = min(qty, cap) for winners, proven on chain: w1 asked 50 and got 25 (cap), w3 asked 20 got 20, w5 asked 10 got 10. Only b3 (6.00) was publicly decrypted."
+                                                            },
+                      "EnvelAuction_v3_vesting_demo":  {
+                                                           "address":  "0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E",
+                                                           "settled":  true,
+                                                           "failed":  false,
+                                                           "clearingPrice":  "6000000",
+                                                           "walletCap":  "25",
+                                                           "vesting":  {
+                                                                           "start":  "closeTime",
+                                                                           "cliff":  "120s",
+                                                                           "duration":  "600s"
+                                                                       },
+                                                           "requestRevealTx":  "0x395b0c0e47456ebb124b809a4c1f32da6a06830d2f225a7110fc7555d3bcecad",
+                                                           "settleTx":  "0xaa30daccf271d82b0c9e5c080a80e858baf1d51e6a5bf29c0fa8923e2f540706",
+                                                           "bids":  {
+                                                                        "w5":  {
+                                                                                   "bid":  "10.00",
+                                                                                   "qty":  "10",
+                                                                                   "tx":  "0xf0a513eb5a3a78a65978eb359c50da55d7f6ba66752e9a4b7a8b05e554632c5e",
+                                                                                   "claimTx":  "0xb9b3d8a7c91a6d124e23c32e27143653372d100c5c4dbac8aec70e8b3afdb644",
+                                                                                   "refund":  "4.00",
+                                                                                   "allocation":  "10"
+                                                                               },
+                                                                        "w2":  {
+                                                                                   "bid":  "7.00",
+                                                                                   "qty":  "15",
+                                                                                   "tx":  "0x512a01bd79ae3448f2194160873e3824ecc25e9a3bdaa17eec4e636fbfcf5e64",
+                                                                                   "claimTx":  "0xc592be069c4c3ccb9ac09a6f62a8803b8b6333bc2436be4528167a2435cc4f28",
+                                                                                   "refund":  "1.00",
+                                                                                   "allocation":  "15"
+                                                                               },
+                                                                        "w1":  {
+                                                                                   "bid":  "6.00",
+                                                                                   "qty":  "50",
+                                                                                   "tx":  "0x7787e62d14b372017ca7ddbd2bf987d5efa1df287a4475829f504b7d0c4bdc27",
+                                                                                   "claimTx":  "0x17ded2f492dc7ad248da35531892394433425671ba3f52a5f828aa072fa0e88a",
+                                                                                   "refund":  "0",
+                                                                                   "allocation":  "25"
+                                                                               }
+                                                                    },
+                                                           "vestingClaims":  {
+                                                                                 "w1":  {
+                                                                                            "tx":  "0xc651a52d3396660e07823a349f0900b6418434ae63cb6e6532fcfe8a1eeb53fc",
+                                                                                            "claimable":  "25",
+                                                                                            "claimed":  "25",
+                                                                                            "fullyClaimed":  true
+                                                                                        },
+                                                                                 "w2":  {
+                                                                                            "tx":  "0xe180512c5729ebdf818200f3212357ea075b79de575aa4596e88a1bd2d131898",
+                                                                                            "claimable":  "15",
+                                                                                            "claimed":  "15",
+                                                                                            "fullyClaimed":  true
+                                                                                        }
+                                                                             },
+                                                           "note":  "v3: encrypted quantity + FHE wallet cap + confidential vesting, full live lifecycle. w1 asked 50 and got 25 (cap); vesting fully claimed after the 600s schedule."
+                                                       },
+                      "EnvelAuction_JudgeAuction_v3":  {
+                                                           "address":  "0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f",
+                                                           "note":  "open Judge Auction v3: reserve 1 cUSDC, wallet cap 100, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19, vesting from close for 30 days. Anyone can mint mock USDC, wrap and seal a bid. Seeded sealed test bids: w1 quantity 0x7cbdf3ddd6df5a8cf213baa3e6ccf676931f23c8d0c17334b344f5b15d54240b + bid 0x11aa1d6e4a303f286176cadd863c96efb3a2f4d80201d61503bcb083abcf9413; w3 quantity 0xe279b2290f6b29fb076cb4f73d111a1db420581f230f00bf694f794c0e167382 + bid 0x97c899fa6729df617976a3de850e5eaf4047480c8682b33aed6ae70c86d335d1."
+                                                       },
+                      "EnvelAuction_JudgeAuction_v2":  {
+                                                           "address":  "0x6B72fEfD21E2Fa8ec78b0498956A12398be45851",
+                                                           "note":  "superseded Judge Auction (no vesting)"
+                                                       },
+                      "EnvelAuction_JudgeAuction_v1_archived":  {
+                                                                    "address":  "0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815",
+                                                                    "note":  "first Judge Auction (v1, no quantity/cap); superseded by v2"
+                                                                },
+                      "EnvelAuction_first_bid":  {
+                                                     "address":  "0xc606dA46C84BDb4887044901e38dBDB6465de667",
+                                                     "note":  "first live sealed bid on chain 97: tx 0x923c05ceba647630f104194d86778be104de494ac42ac4221914590edf94556e"
+                                                 }
+                  },
+    "faucet":  {
+                   "tBNB":  "BNB Chain Support Telegram bot @bnbchain_official_bot (0.1 tBNB/day)",
+                   "usdc":  "USDCMock.mint is public (max 1,000,000 per call)",
+                   "wrap":  "USDCMock.approve(cUSDC, x) then cUSDCMock.wrap(you, x)"
+               },
+    "notes":  "First complete live sealed-bid auction on BSC testnet: 5 encrypted bids accepted by real cUSDCMock, only b3 publicly decrypted (7.10), KMS proof verified on-chain, seller paid 3 x 7.10. Claims by 5 bidders in progress.",
+    "judgeAuction":  "0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f"
+}
