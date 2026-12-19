@@ -14,7 +14,7 @@ Deadline: Jan 15 2027 23:59 UTC · target submit: Jan 12
 
 ## Project profile (hackquest.io/projects/setup)
 - Name: `ENVEL`
-- Intro (≤200): `Sealed-bid allocation auctions for token sales on BNB Chain. Encrypted bids + quantities; Zama FHE ranks the top 3, applies the wallet cap and vests allocations. Only the clearing price decrypts; no winner list is published.`
+- Intro (≤200): `Sealed-bid token sales on BNB Chain. Encrypted bids and quantities; Zama FHE ranks demand, applies the wallet cap and vests allocations. Only the clearing price decrypts; no winner list is published.` (199 characters)
 - Sector: `DeFi`, `Infra`
 - Tech tags: `React`, `Next`, `Web3`, `Node`, `Solidity`, plus `FHEVM`, `Foundry`, `Zama`
 - X(Twitter) link: `envel_xyz`

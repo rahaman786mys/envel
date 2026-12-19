@@ -204,11 +204,11 @@ export function PrivacyTable() {
         <tbody>
           {rows.map((r) => (
             <tr key={r[0]}>
-              <td>{r[0]}</td>
-              <td className={r[1] === "Yes" ? "pub" : "enc"}>{r[1]}</td>
-              <td className={r[2].startsWith("Own") ? "own" : "enc"}>{r[2]}</td>
-              <td className={r[3] === "Yes" ? "pub" : "enc"}>{r[3]}</td>
-              <td className="enc">{r[4]}</td>
+              <td data-label="Data type">{r[0]}</td>
+              <td data-label="Public" className={r[1] === "Yes" ? "pub" : "enc"}>{r[1]}</td>
+              <td data-label="Bidder" className={r[2].startsWith("Own") ? "own" : "enc"}>{r[2]}</td>
+              <td data-label="Seller" className={r[3] === "Yes" ? "pub" : "enc"}>{r[3]}</td>
+              <td data-label="Auditor" className="enc">{r[4]}</td>
             </tr>
           ))}
         </tbody>
