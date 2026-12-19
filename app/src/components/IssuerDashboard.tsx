@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useAccount, useReadContract } from "wagmi";
 import { formatUnits } from "viem";
 import { AUCTION_ADDRESS, auctionAbi } from "@/lib/config";
-import { addressUrl, formatUnits6, liveAuction } from "@/lib/evidence";
+import { addressUrl, formatUnits6, liveAuction, phaseLabel } from "@/lib/evidence";
 import { formatUtcDate } from "@/lib/format";
 
 const fmt = (v?: bigint) => (v === undefined ? "…" : formatUnits(v, 6));
@@ -27,7 +27,7 @@ export function IssuerDashboard() {
   const { data: failed } = useReadContract({ ...a, functionName: "failed" });
   const { data: closeTime } = useReadContract({ ...a, functionName: "closeTime" });
 
-  const phaseName = phase === undefined ? "…" : ["Open", "Closed", "Revealed", "Settled", "Failed", "Cancelled"][Number(phase)] ?? "?";
+  const phaseName = phaseLabel(phase) ?? "…";
   const proceeds = settled && !failed && clearing !== undefined ? `${formatUnits(clearing * 3n, 6)} cUSDC` : "—";
   const revealCount = phase !== undefined && Number(phase) >= 2 ? 1 : 0;
 

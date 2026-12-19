@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useReadContract } from "wagmi";
 import { formatUnits } from "viem";
 import { auctionAbi } from "@/lib/config";
-import { CATEGORY_META, addressUrl, completedAuctions, formatUnits6, liveAuction, txUrl } from "@/lib/evidence";
+import { AUCTION_STATE_META, CATEGORY_META, addressUrl, auctionState, completedAuctions, formatUnits6, liveAuction, phaseLabel, txUrl } from "@/lib/evidence";
 import { PrivacyTable } from "./sections";
 
 export function SettlementRoom() {
@@ -20,7 +20,7 @@ export function SettlementRoom() {
 
   const loading = phase === undefined && !isError;
   const unavailable = isError;
-  const phaseName = phase === undefined ? undefined : ["Open", "Closed", "Revealed", "Settled", "Failed", "Cancelled"][Number(phase)] ?? "?";
+  const phaseName = phaseLabel(phase);
   const liveMeta = CATEGORY_META.LIVE_AUCTION;
 
   const show = (v?: bigint, dp = 6) => (v === undefined ? (unavailable ? "unavailable" : "loading…") : formatUnits(v, dp));
@@ -115,7 +115,7 @@ export function SettlementRoom() {
             </div>
 
             <div className="rrow"><span>Contract</span><b style={{ wordBreak: "break-all" }}>{p.address}</b></div>
-            <div className="rrow"><span>Settled</span><b>{p.settlement.settled ? "yes" : "no"}</b></div>
+            <div className="rrow"><span>State</span><b>{AUCTION_STATE_META[auctionState(p)].label}</b></div>
             <div className="rrow"><span>Source verification</span><b>{p.sourceVerification === "verified" ? "Sourcify ✓ (creation + runtime)" : "not yet verified"}</b></div>
             <div className="rrow"><span>Evidence last checked</span><b>{p.lastChecked ?? "UNKNOWN"}</b></div>
 

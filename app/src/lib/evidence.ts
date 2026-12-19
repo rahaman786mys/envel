@@ -89,6 +89,26 @@ export function formatUnits6(raw?: string, decimals = 2): string | undefined {
   return formatTokenAmount(raw, 6, decimals);
 }
 
+/** Canonical on-chain phase labels (contract enum order). */
+export const PHASE_LABELS = ["Open", "Closed", "Revealed", "Settled", "Failed", "Cancelled"] as const;
+export function phaseLabel(phase?: bigint | number): string | undefined {
+  if (phase === undefined) return undefined;
+  return PHASE_LABELS[Number(phase)] ?? "Unknown";
+}
+
+/** Lifecycle state of a recorded auction, as presented in the UI. */
+export type AuctionState = "OPEN" | "SETTLED" | "FAILED";
+export const AUCTION_STATE_META: Record<AuctionState, { label: string; tone: string; description: string }> = {
+  OPEN: { label: "Open", tone: "pchip--green", description: "Accepting sealed bids." },
+  SETTLED: { label: "Settled", tone: "pchip--gold", description: "Clearing price fixed and KMS-verified on chain." },
+  FAILED: { label: "Failed", tone: "pchip--wax", description: "No valid sale; every bidder is fully refunded." },
+};
+export function auctionState(a: AuctionEvidence): AuctionState {
+  if (a.settlement.failed) return "FAILED";
+  if (a.settlement.settled) return "SETTLED";
+  return "OPEN";
+}
+
 export const CATEGORY_META: Record<DemoCategory, { label: string; description: string; tone: string }> = {
   LIVE_AUCTION: {
     label: "Live auction",

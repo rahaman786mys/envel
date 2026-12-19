@@ -7,7 +7,7 @@ This is an honest engineering view, not an audit.
 |---|---|---|
 | Testnet end-to-end lifecycle | **COMPLETE** | v1/v2/v3 auctions settled on chain 97; claims and vesting claims recorded in `contracts/deployments/97.json` |
 | Contract test suite | **COMPLETE** | 33 Foundry tests (`forge test --no-match-contract ForkDebug`), incl. differential fuzz and ACL denial |
-| Frontend data tests | **PARTIAL** | 21 Vitest tests for formatting and evidence integrity; no browser/UI E2E |
+| Frontend data tests | **PARTIAL** | 24 Vitest tests for formatting, input validation and evidence integrity; no browser/UI E2E in CI (a 113-check Playwright interaction regression was run manually during the final review) |
 | CI | **COMPLETE** | `.github/workflows/ci.yml` (contracts + app), Pages deploy workflow |
 | Source verification (Sourcify) | **PARTIAL** | v1 `0x9F6b…` and Judge `0xB9B1…` match; v2/v3/E2E return 404 (not verified) |
 | Measured gas | **COMPLETE** | `docs/GAS-MEASUREMENTS.md` from public receipts |
