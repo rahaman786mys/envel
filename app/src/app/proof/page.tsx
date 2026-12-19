@@ -22,6 +22,19 @@ const AUCTIONS = [
     ],
   },
   {
+    label: "v2 demo: encrypted quantity + FHE wallet cap",
+    address: "0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889",
+    clearing: "6.00 cUSDC",
+    notes: "3 sealed bids with encrypted quantities · wallet cap 25 · w1 asked 50 and received 25, w3 asked 20 received 20, w5 asked 10 received 10 · only b3 revealed",
+    txs: [
+      ["requestReveal", "0x2a88512d2c3baee8290dbe97f959f9ec795c9780b88ef0ad6e79d310529a9138"],
+      ["settle (KMS proof verified)", "0xb21e11e7f87c7ca4a803341f5b618031851bd2df9a5fbd8c65f2b2bd19eb2ed0"],
+      ["claim w1: cap applied, allocation 25", "0xb4b7e4b12d19411a038935855f8c0f998a67bd114296c47ad35374445c6fc914"],
+      ["claim w3: refund 2.00, allocation 20", "0x030afbc5ae9f89c540bd5dd159a396744e7401bce4fb7d919a697ab942fddbcc"],
+      ["claim w5: refund 4.00, allocation 10", "0x5cc315a0dc5c5cb7a6892e5230413f9d66b67eede92c6140e112a87c7bf41284"],
+    ],
+  },
+  {
     label: "Judge Auction v2 (open)",
     address: "0x6B72fEfD21E2Fa8ec78b0498956A12398be45851",
     clearing: "not settled yet",

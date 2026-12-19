@@ -33,9 +33,30 @@
       "address": "0x1C650811de08388c75d88Aa0dBD4865793110Add",
       "note": "5 sealed bids (9.80 / 5.20 / 12.40 / 7.10 / 6.40); open at record time; settles at its closeTime via scripts/settle.js"
     },
-    "EnvelAuction_JudgeAuction": {
+    "EnvelAuction_v2_quantity_cap_demo": {
+      "address": "0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889",
+      "verified": false,
+      "settled": true,
+      "failed": false,
+      "clearingPrice": "6000000",
+      "walletCap": "25",
+      "requestRevealTx": "0x2a88512d2c3baee8290dbe97f959f9ec795c9780b88ef0ad6e79d310529a9138",
+      "b3Handle": "0x791b2ac49c6bfe2a81028788ec58ab2e2e66c84224ff00000000000000610500",
+      "settleTx": "0xb21e11e7f87c7ca4a803341f5b618031851bd2df9a5fbd8c65f2b2bd19eb2ed0",
+      "claims": {
+        "w1": { "bid": "6.00", "qty": "50", "refund": "0", "allocation": "25", "claimTx": "0xb4b7e4b12d19411a038935855f8c0f998a67bd114296c47ad35374445c6fc914" },
+        "w3": { "bid": "8.00", "qty": "20", "refund": "2.00", "allocation": "20", "claimTx": "0x030afbc5ae9f89c540bd5dd159a396744e7401bce4fb7d919a697ab942fddbcc" },
+        "w5": { "bid": "10.00", "qty": "10", "refund": "4.00", "allocation": "10", "claimTx": "0x5cc315a0dc5c5cb7a6892e5230413f9d66b67eede92c6140e112a87c7bf41284" }
+      },
+      "note": "v2: encrypted requested quantity + FHE wallet cap. Allocation = min(qty, cap) for winners, proven on chain: w1 asked 50 and got 25 (cap), w3 asked 20 got 20, w5 asked 10 got 10. Only b3 (6.00) was publicly decrypted."
+    },
+    "EnvelAuction_JudgeAuction_v2": {
+      "address": "0x6B72fEfD21E2Fa8ec78b0498956A12398be45851",
+      "note": "open Judge Auction v2: reserve 1 cUSDC, wallet cap 100, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19. Seeded: w1 qty 0xfb7e1957… + bid 0x72a9e95f…; w3 qty 0x4d56a3c7… + bid 0x030f315a…"
+    },
+    "EnvelAuction_JudgeAuction_v1_archived": {
       "address": "0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815",
-      "note": "open Judge Auction: reserve 1 cUSDC, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19 via scripts/settle.js. Seeded test bids: 1.50 cUSDC (tx 0x4cfa74803d4898d2b0574c04a1f652824af3567f0e1a1a831edd6f3d50f7aec0), 2.00 cUSDC (tx 0x0e84f56048dd02e23385bc8dde8de501f2e60a5df60561d4060d6a16c16de542). Anyone can mint mock USDC, wrap, and bid."
+      "note": "first Judge Auction (v1, no quantity/cap); superseded by v2"
     },
     "EnvelAuction_first_bid": {
       "address": "0xc606dA46C84BDb4887044901e38dBDB6465de667",
