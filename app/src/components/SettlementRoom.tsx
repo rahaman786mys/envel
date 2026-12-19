@@ -129,6 +129,7 @@ export function SettlementRoom() {
             <div className="rrow"><span>Clearing price</span><b>{p.clearing}</b></div>
             <div className="rrow"><span>Sealed bids</span><b>{p.bids}</b></div>
             <div className="rrow"><span>Winner names</span><b>0</b></div>
+            <div className="rrow"><span>Source verification</span><b>{p.addr.startsWith("0x9F6b") ? "Sourcify ✓ (creation + runtime)" : "not yet verified"}</b></div>
             <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
               <div>
                 <div className="rk" style={{ color: "var(--green)" }}>What this proves</div>

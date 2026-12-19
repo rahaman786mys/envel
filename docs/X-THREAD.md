@@ -37,7 +37,7 @@ Honest leaks: addresses, timing, count, wrap amounts, clearing price. Not anonym
 **8/8**
 Live: https://rahaman786mys.github.io/envel/
 Code: https://github.com/rahaman786mys/envel
-Judge Auction open until Jan 18 → seal a bid yourself.
+Judge Auction open until Jan 18 → seal a bid yourself: 0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f
 Testnet prototype, mock assets, no real value. Built for the Zama track of the BNB Privacy Hackathon.
 
 ---
