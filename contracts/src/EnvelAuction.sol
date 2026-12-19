@@ -435,6 +435,7 @@ contract EnvelAuction is ZamaMultiChainConfig {
         FHE.allowThis(_claimableOf[msg.sender]);
         FHE.allow(_claimableOf[msg.sender], msg.sender);
         FHE.allowThis(_claimedOf[msg.sender]);
+        FHE.allow(_claimedOf[msg.sender], msg.sender);
 
         if (elapsed >= vestingDuration) fullyClaimed[msg.sender] = true;
 
