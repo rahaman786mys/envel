@@ -41,11 +41,18 @@ export function AuctionRoom() {
   const { data: bidCount, refetch: refetchCount } = useReadContract({ ...auction, functionName: "bidCount" });
   const { data: clearingPrice } = useReadContract({ ...auction, functionName: "clearingPrice" });
   const { data: reservePrice } = useReadContract({ ...auction, functionName: "reservePrice" });
+  const { data: walletCap } = useReadContract({ ...auction, functionName: "walletCap" });
   const { data: closeTime } = useReadContract({ ...auction, functionName: "closeTime" });
   const { data: failed } = useReadContract({ ...auction, functionName: "failed" });
   const { data: hasBid, refetch: refetchHasBid } = useReadContract({
     ...auction,
     functionName: "hasBid",
+    args: address ? [address] : undefined,
+    query: { enabled: !!address },
+  });
+  const { data: qtyCommitted, refetch: refetchQty } = useReadContract({
+    ...auction,
+    functionName: "quantityCommitted",
     args: address ? [address] : undefined,
     query: { enabled: !!address },
   });
@@ -97,6 +104,7 @@ export function AuctionRoom() {
   const countdown = `${Math.floor(remaining / 86400)}d ${Math.floor((remaining % 86400) / 3600)}h ${Math.floor((remaining % 3600) / 60)}m ${remaining % 60}s`;
 
   const [amount, setAmount] = useState("6.00");
+  const [qty, setQty] = useState("100");
   const [status, setStatus] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [minted, setMinted] = useState(false);
@@ -153,6 +161,25 @@ export function AuctionRoom() {
       await refetchCusdc();
       setWrapped(true);
       setStatus("Wrapped 25 USDC to cUSDC");
+    } catch (e: any) {
+      setStatus(e.shortMessage || e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function commitQty() {
+    if (!address || !walletClient) return;
+    setBusy(true);
+    try {
+      await ensureChain();
+      const sdk = await getZamaSdk({ account: address, ethereum: ethereum() });
+      setStatus("Encrypting your quantity…");
+      const { handle, proof } = await sdk.encryptQuantity(BigInt(qty || "0"), auctionAddr);
+      const h = await writeContractAsync({ ...auction, functionName: "commitQuantity", args: [handle, proof] });
+      await publicClient?.waitForTransactionReceipt({ hash: h });
+      await refetchQty();
+      setStatus("Quantity sealed ✓ (only you and the contract can read it)");
     } catch (e: any) {
       setStatus(e.shortMessage || e.message);
     } finally {
@@ -262,7 +289,8 @@ export function AuctionRoom() {
   const [tab, setTab] = useState<"public" | "mine">("public");
   const step1Done = minted || (usdcBalance !== undefined && usdcBalance > 0n);
   const step2Done = wrapped;
-  const step3Done = !!hasBid;
+  const step3Done = !!qtyCommitted;
+  const step4Done = !!hasBid;
 
   return (
     <div className="room">
@@ -352,21 +380,35 @@ export function AuctionRoom() {
                 </div>
                 <div className={`step ${step3Done ? "done" : ""}`}>
                   <div className="sn">Step 3 {step3Done ? "✓" : ""}</div>
-                  <div className="st">Seal your bid</div>
-                  <button className="envel-btn envel-btn--primary" disabled={busy || (phaseNum !== undefined && phaseNum !== 0) || step3Done} onClick={sealBid}>
-                    {step3Done ? "Sealed" : "Seal"}
+                  <div className="st">Seal quantity</div>
+                  <button className="envel-btn envel-btn--ghost" disabled={busy || (phaseNum !== undefined && phaseNum !== 0) || step4Done || step3Done} onClick={commitQty}>
+                    {step3Done ? "Sealed ✓" : "Commit"}
+                  </button>
+                </div>
+                <div className={`step ${step4Done ? "done" : ""}`}>
+                  <div className="sn">Step 4 {step4Done ? "✓" : ""}</div>
+                  <div className="st">Seal price</div>
+                  <button className="envel-btn envel-btn--primary" disabled={busy || (phaseNum !== undefined && phaseNum !== 0) || !step3Done || step4Done} onClick={sealBid}>
+                    {step4Done ? "Sealed" : "Seal"}
                   </button>
                 </div>
               </div>
 
               <div className="bid-row">
+                <input className="envel-input" value={qty} onChange={(e) => setQty(e.target.value)} inputMode="numeric" placeholder="Requested quantity (tokens)" />
+                <button className="envel-btn envel-btn--ghost" disabled={busy || (phaseNum !== undefined && phaseNum !== 0) || step3Done} onClick={commitQty}>
+                  Seal quantity
+                </button>
+              </div>
+
+              <div className="bid-row">
                 <input className="envel-input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="Bid amount in cUSDC" />
-                <button className="envel-btn envel-btn--primary" disabled={busy || (phaseNum !== undefined && phaseNum !== 0) || step3Done} onClick={sealBid}>
-                  {step3Done ? "Already sealed" : `Seal ${amount || "0"} cUSDC`}
+                <button className="envel-btn envel-btn--primary" disabled={busy || (phaseNum !== undefined && phaseNum !== 0) || !step3Done || step4Done} onClick={sealBid}>
+                  {step4Done ? "Already sealed" : `Seal ${amount || "0"} cUSDC`}
                 </button>
               </div>
               <div className="bid-hint">
-                Public sees: that you bid. If you wrap right before bidding, the wrap amount is public — wrap ahead in uniform chunks when possible.
+                Public sees: that you bid. If you wrap right before bidding, the wrap amount is public. Wallet cap: {walletCap !== undefined ? walletCap.toString() : "…"} tokens per wallet, applied inside FHE at claim.
               </div>
 
               <div className="actions">

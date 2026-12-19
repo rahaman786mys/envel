@@ -32,6 +32,9 @@ contract ForkDebug is Test {
             5_000_000,
             uint64(block.timestamp + 7200),
             new address[](0),
+            new uint8[](0),
+            0,
+            1000,
             address(0),
             600
         );

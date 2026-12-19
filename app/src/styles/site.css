@@ -144,7 +144,7 @@ code { font-family: var(--envel-font-mono); font-size: .90em; color: var(--envel
 .obs-row:last-child { border-bottom: 0; }
 .obs-row b { color: var(--envel-text); font-weight: 500; }
 
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
 .step { border: 1px solid var(--envel-line); padding: 14px 15px 15px; background: rgba(8, 12, 20, 0.7); }
 .step .sn { font-family: var(--envel-font-mono); font-size: 9px; letter-spacing: .18em; color: var(--envel-dim); text-transform: uppercase; }
 .step .st { margin-top: 5px; font-size: 14px; font-weight: 600; }

@@ -25,6 +25,9 @@ contract EnvelAuctionFuzzTest is TestFhevm {
             R,
             uint64(block.timestamp) + 3600,
             new address[](0),
+            new uint8[](0),
+            0,
+            1000,
             address(0),
             600
         );
@@ -32,6 +35,9 @@ contract EnvelAuctionFuzzTest is TestFhevm {
 
     function _bid(Account memory who, uint64 amount) internal returns (uint64 received) {
         token.mint(who.addr, MINT);
+        (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(1, address(auction), who.addr);
+        vm.prank(who.addr);
+        auction.commitQuantity(encQ, proofQ);
         (externalEuint64 enc, bytes memory proof) = encryptUint64(amount, address(token), who.addr);
         vm.prank(who.addr);
         token.confidentialTransferAndCall(address(auction), enc, proof, "");
@@ -96,6 +102,9 @@ contract EnvelAuctionFuzzTest is TestFhevm {
     function test_maxUint64Bid() public {
         Account memory whale = makeAccount("whale");
         token.mint(whale.addr, type(uint64).max);
+        (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(1, address(auction), whale.addr);
+        vm.prank(whale.addr);
+        auction.commitQuantity(encQ, proofQ);
         (externalEuint64 enc, bytes memory proof) = encryptUint64(type(uint64).max, address(token), whale.addr);
         vm.prank(whale.addr);
         token.confidentialTransferAndCall(address(auction), enc, proof, "");

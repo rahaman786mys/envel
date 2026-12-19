@@ -1,10 +1,11 @@
-# ENVEL mechanism
+﻿# ENVEL mechanism
 
 ## What it is
 
 A fixed **3-block sealed-bid allocation auction** with a **stop-out uniform price** and **winner-blind claims**, for a seller placing strategic allocation blocks to an allowlisted set of bidders.
 
-- Each bidder submits one encrypted bid for one block.
+- Each bidder seals an encrypted bid **and** an encrypted requested quantity (two encrypted inputs, two wallet confirmations).
+- Wallet cap is applied inside FHE at claim: `allocation = won ? min(quantity, cap) : 0`.
 - On-chain FHE maintains the encrypted top-3 values and the encrypted indices of their owners.
 - After close, only the **third-highest bid** (`b3`) is publicly decrypted: it is the clearing price every winner pays.
 - Winners are never named. Each bidder proves their own win inside FHE at claim time.
@@ -16,6 +17,8 @@ A fixed **3-block sealed-bid allocation auction** with a **stop-out uniform pric
 | Blocks | 3 (constant) |
 | Reserve `R` | `>= 1`; public. Initialized slots `R−1` ⇒ bids `< R` can never enter top-3 |
 | Price | `p = b3` (lowest winning bid) if `b3 >= R`; otherwise the auction fails |
+| Wallet cap | public parameter; allocation `min(quantity, cap)` computed in FHE |
+| Eligibility (MVP) | public allowlist + optional public tier `tierOf[addr] >= requiredTier`; encrypted credentials are roadmap |
 | Ties | strict `FHE.gt` ⇒ earliest bid keeps the slot (FIFO) |
 | One bid | per address (`hasBid`), not per person |
 | Seller | cannot bid |
@@ -23,7 +26,24 @@ A fixed **3-block sealed-bid allocation auction** with a **stop-out uniform pric
 | Emergency | `closeTime + emergencyDelay` with no settlement ⇒ bidders pull full refunds |
 | Bids < reserve | accepted and escrowed, never in top-3, fully refunded at claim |
 
-## Worked example (5 bidders)
+## Bid flow (two encrypted inputs)
+
+1. `commitQuantity(externalEuint64 q, proof)` from the bidder: proof bound to `(bidder, EnvelAuction)`; stores `q` encrypted for the bidder (+ auditor if configured).
+2. `cUSDC.confidentialTransferAndCall(auction, externalEuint64 amount, proof, "")`: proof bound to `(bidder, cUSDCMock)`; the token moves the actual amount and calls the auction callback, which inserts the **actual received handle** into the encrypted top-3.
+   Why two transactions: a Zama input proof binds `(msg.sender, verifying contract)`, and inside the token callback `msg.sender` is the token, so a quantity proof cannot be verified there.
+
+## Settlement
+
+1. `requestReveal()` (permissionless after close): only `b3` becomes publicly decryptable; handle stored.
+2. Off-chain: `decryptPublicValues([b3Handle])` → clear value, raw ABI-encoded cleartexts, KMS proof.
+3. `settle(clear, proof)` (anyone): `FHE.checkSignatures(storedHandle, clear, proof)`; `p = b3`; `p < R` ⇒ failed; else seller paid `3 × p` as three encrypted transfers of `p`.
+
+## Claim (winner-blind)
+
+Same call for everyone: `won = eq(idx, l1) | eq(idx, l2) | eq(idx, l3)`, `pay = select(won, p, 0)`, `refund = bid − pay`, `alloc = select(won, min(q, cap), 0)`.
+The contract sends an encrypted cUSDC refund to the claimer and stores bidder-readable `refundOf` / `allocationOf`; the seller gets ACL on `allocationOf` only (delivery), never on bid amounts. An optional independent auditor (never the seller, never a bidder) gets bid/refund/allocation ACL for reconciliation.
+
+## Worked example (v1 demo, 5 bidders)
 
 Reserve 5.00 cUSDC; bids 12.40, 9.80, 7.10, 6.40, 5.20.
 
@@ -31,11 +51,11 @@ Reserve 5.00 cUSDC; bids 12.40, 9.80, 7.10, 6.40, 5.20.
 - Seller receives 3 × 7.10 = **21.30**
 - Winner refunds: 5.30 / 2.70 / 0.00 · Loser refunds: 6.40 / 5.20 (encrypted)
 - Total refunds 19.60; 21.30 + 19.60 = 40.90 = Σ bids ✓
-- Public after settle: clearing price 7.10, bid count 5, 2 losing bids stay sealed forever, no winner names.
+- Public after settle: clearing price 7.10, bid count 5, 2 losing bids sealed forever, no winner names.
 
 ## Economics and honesty
 
 - Stop-out uniform price is **not Vickrey**. With unit demand, bidders may shade toward the expected cutoff; we do not claim truth-telling is dominant.
-- Marginal winner's bid equals the public clearing price by arithmetic (with exactly 3 bidders, all three win by elimination). What stays hidden is the identity of winners and the losing bids.
-- Why keep `b3` for the sprint: **only one number is ever revealed**; reserve check uses the same number; simplest circuit. Vickrey pricing `(p = max(b4, R))` would restore incentive compatibility but requires publicly revealing a losing bid (`b4`), breaking "losing bids stay sealed". Documented as v2.
-- Roadmap: N blocks (parameter), block weights/vesting metadata, partial fill, pro-rata clearing house.
+- The marginal winner's bid equals the public clearing price by arithmetic (with exactly 3 bidders, all three win by elimination). What stays hidden is the identity of winners and the losing bids.
+- Vickrey pricing `(p = max(b4, R))` would restore incentive compatibility but requires publicly revealing a losing bid (`b4`), breaking "losing bids stay sealed". Documented as v2.
+- Vesting, encrypted eligibility credentials and a claimable ERC-7984 allocation asset are roadmap; the MVP stores encrypted allocation and grants the seller allocation-only ACL for delivery.

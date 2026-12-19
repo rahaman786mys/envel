@@ -7,6 +7,7 @@ import { BSC_TESTNET, CUSDC_ADDRESS, RPC_URL } from "./config";
 
 type ZamaHandle = {
   encryptBid: (amount: bigint) => Promise<{ handle: `0x${string}`; proof: `0x${string}` }>;
+  encryptQuantity: (qty: bigint, auction: `0x${string}`) => Promise<{ handle: `0x${string}`; proof: `0x${string}` }>;
   decryptOwn: (handles: `0x${string}`[]) => Promise<Record<string, bigint>>;
   decryptPublic: (handle: `0x${string}`) => Promise<{ clear: bigint; abiEncodedClearValues: `0x${string}`; decryptionProof: `0x${string}` }>;
   terminate: () => void;
@@ -45,6 +46,14 @@ export async function getZamaSdk(params: {
       const enc = await sdk.encrypt({
         values: [{ type: "euint64", value: amount }],
         contractAddress: CUSDC_ADDRESS,
+        userAddress: params.account,
+      });
+      return { handle: enc.encryptedValues[0] as `0x${string}`, proof: enc.inputProof as `0x${string}` };
+    },
+    async encryptQuantity(qty, auction) {
+      const enc = await sdk.encrypt({
+        values: [{ type: "euint64", value: qty }],
+        contractAddress: auction,
         userAddress: params.account,
       });
       return { handle: enc.encryptedValues[0] as `0x${string}`, proof: enc.inputProof as `0x${string}` };

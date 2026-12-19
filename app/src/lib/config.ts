@@ -27,6 +27,18 @@ export const auctionAbi = [
   { type: "function", name: "bidCount", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
   { type: "function", name: "clearingPrice", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
   { type: "function", name: "reservePrice", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
+  { type: "function", name: "walletCap", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
+  { type: "function", name: "quantityCommitted", inputs: [{ type: "address" }], outputs: [{ type: "bool" }], stateMutability: "view" },
+  {
+    type: "function",
+    name: "commitQuantity",
+    inputs: [
+      { name: "encryptedQuantity", type: "bytes32" },
+      { name: "inputProof", type: "bytes" },
+    ],
+    outputs: [],
+    stateMutability: "nonpayable",
+  },
   { type: "function", name: "closeTime", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
   { type: "function", name: "failed", inputs: [], outputs: [{ type: "bool" }], stateMutability: "view" },
   { type: "function", name: "bidderAt", inputs: [{ type: "uint64" }], outputs: [{ type: "address" }], stateMutability: "view" },

@@ -5,9 +5,11 @@ import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {euint64, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 import {EnvelAuction, IERC7984Minimal} from "../src/EnvelAuction.sol";
 import {MockConfidentialToken} from "./mocks/MockConfidentialToken.sol";
+import {AclProbe} from "./mocks/AclProbe.sol";
 
 contract EnvelAuctionTest is TestFhevm {
     MockConfidentialToken token;
+    AclProbe probe;
     EnvelAuction auction;
     Account sellerAcc;
     address seller;
@@ -25,6 +27,7 @@ contract EnvelAuctionTest is TestFhevm {
     function setUp() public override {
         super.setUp();
         token = new MockConfidentialToken();
+        probe = new AclProbe();
         sellerAcc = makeAccount("seller");
         seller = sellerAcc.addr;
         auditor = makeAccount("auditor").addr;
@@ -39,12 +42,16 @@ contract EnvelAuctionTest is TestFhevm {
 
     function _deploy(uint64 emergencyDelay) internal returns (EnvelAuction) {
         address[] memory allowlist = new address[](0);
+        uint8[] memory tiers = new uint8[](0);
         return new EnvelAuction(
             IERC7984Minimal(address(token)),
             seller,
             R,
             uint64(block.timestamp) + CLOSE_DELAY,
             allowlist,
+            tiers,
+            0,
+            1000,
             auditor,
             emergencyDelay == 0 ? EMERGENCY_DELAY : emergencyDelay
         );
@@ -59,6 +66,9 @@ contract EnvelAuctionTest is TestFhevm {
     }
 
     function _bid(Account memory who, uint64 amount) internal {
+        (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(1, address(auction), who.addr);
+        vm.prank(who.addr);
+        auction.commitQuantity(encQ, proofQ);
         (externalEuint64 enc, bytes memory proof) = encryptUint64(amount, address(token), who.addr);
         vm.prank(who.addr);
         token.confidentialTransferAndCall(address(auction), enc, proof, "");
@@ -185,14 +195,81 @@ contract EnvelAuctionTest is TestFhevm {
         token.confidentialTransferAndCall(address(auction), enc, proof, "");
 
         token.mint(seller, 5000);
+        (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(1, address(auction), seller);
+        vm.prank(seller);
+        vm.expectRevert();
+        auction.commitQuantity(encQ, proofQ);
         (externalEuint64 encS, bytes memory proofS) = encryptUint64(900, address(token), seller);
         vm.prank(seller);
         vm.expectRevert();
         token.confidentialTransferAndCall(address(auction), encS, proofS, "");
     }
 
+    function test_bidRequiresCommittedQuantity() public {
+        (externalEuint64 enc, bytes memory proof) = encryptUint64(1000, address(token), alice.addr);
+        vm.prank(alice.addr);
+        vm.expectRevert(EnvelAuction.QuantityMissing.selector);
+        token.confidentialTransferAndCall(address(auction), enc, proof, "");
+    }
+
+    function test_walletCapAppliesInsideFhe() public {
+        // fresh auction with a small cap
+        address[] memory allowlist = new address[](0);
+        uint8[] memory tiers = new uint8[](0);
+        EnvelAuction capped = new EnvelAuction(
+            IERC7984Minimal(address(token)),
+            seller,
+            R,
+            uint64(block.timestamp) + CLOSE_DELAY,
+            allowlist,
+            tiers,
+            0,
+            4,
+            auditor,
+            EMERGENCY_DELAY
+        );
+        // bidder commits quantity 10 but the cap is 4
+        (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(10, address(capped), alice.addr);
+        vm.prank(alice.addr);
+        capped.commitQuantity(encQ, proofQ);
+        (externalEuint64 enc, bytes memory proof) = encryptUint64(1000, address(token), alice.addr);
+        vm.prank(alice.addr);
+        token.confidentialTransferAndCall(address(capped), enc, proof, "");
+
+        // two more bids so the auction can succeed
+        (externalEuint64 encQ2, bytes memory proofQ2) = encryptUint64(10, address(capped), bob.addr);
+        vm.prank(bob.addr);
+        capped.commitQuantity(encQ2, proofQ2);
+        (externalEuint64 enc2, bytes memory proof2) = encryptUint64(900, address(token), bob.addr);
+        vm.prank(bob.addr);
+        token.confidentialTransferAndCall(address(capped), enc2, proof2, "");
+
+        (externalEuint64 encQ3, bytes memory proofQ3) = encryptUint64(10, address(capped), carol.addr);
+        vm.prank(carol.addr);
+        capped.commitQuantity(encQ3, proofQ3);
+        (externalEuint64 enc3, bytes memory proof3) = encryptUint64(800, address(token), carol.addr);
+        vm.prank(carol.addr);
+        token.confidentialTransferAndCall(address(capped), enc3, proof3, "");
+
+        vm.warp(block.timestamp + CLOSE_DELAY + 1);
+        capped.requestReveal();
+        (,, euint64 b3) = capped.topSlots();
+        (uint64 clear, bytes memory p) = decryptPublicWithSignatures(b3);
+        capped.settle(abi.encode(clear), p);
+
+        vm.prank(alice.addr);
+        capped.claim();
+        // allocation = min(10, cap=4) = 4, readable by Alice and the seller (delivery), not by Bob
+        assertEq(decrypt(capped.allocationOf(alice.addr), address(capped), alice.key), 4);
+        assertEq(decrypt(capped.allocationOf(alice.addr), address(capped), sellerAcc.key), 4);
+        assertFalse(probe.allowed(capped.allocationOf(alice.addr), bob.addr));
+    }
+
     function test_unfundedBidRecordsActualZeroAndCannotWin() public {
         Account memory broke = makeAccount("broke");
+        (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(1, address(auction), broke.addr);
+        vm.prank(broke.addr);
+        auction.commitQuantity(encQ, proofQ);
         (externalEuint64 enc, bytes memory proof) = encryptUint64(10_000, address(token), broke.addr);
         vm.prank(broke.addr);
         token.confidentialTransferAndCall(address(auction), enc, proof, "");

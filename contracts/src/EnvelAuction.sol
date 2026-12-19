@@ -43,8 +43,11 @@ contract EnvelAuction is ZamaMultiChainConfig {
     error AlreadyClaimed();
     error TooEarly();
     error Reentrancy();
+    error QuantityMissing();
+    error NotEligible();
 
     event BidSubmitted(address indexed bidder, uint64 indexed index);
+    event QuantityCommitted(address indexed bidder);
     event RevealRequested(bytes32 indexed b3Handle);
     event Settled(uint64 clearingPrice, bool failed);
     event Claimed(address indexed bidder);
@@ -65,6 +68,8 @@ contract EnvelAuction is ZamaMultiChainConfig {
     uint64 public immutable reservePrice;
     uint64 public immutable closeTime;
     uint64 public immutable emergencyDelay;
+    uint64 public immutable walletCap;
+    uint8 public immutable requiredTier;
     bool public immutable restricted;
 
     // ---------------------------------------------------------------------
@@ -80,11 +85,14 @@ contract EnvelAuction is ZamaMultiChainConfig {
     mapping(address => euint64) private _bidOf;
     mapping(address => euint64) private _refundOf;
     mapping(address => euint64) private _allocationOf;
+    mapping(address => euint64) private _qtyOf;
 
     // ---------------------------------------------------------------------
     // Public state
     // ---------------------------------------------------------------------
     mapping(address => bool) public allowed;
+    mapping(address => uint8) public tierOf;
+    mapping(address => bool) public quantityCommitted;
     mapping(address => bool) public hasBid;
     mapping(address => uint64) public indexOf;
     mapping(uint64 => address) public bidderAt;
@@ -115,6 +123,9 @@ contract EnvelAuction is ZamaMultiChainConfig {
         uint64 reservePrice_,
         uint64 closeTime_,
         address[] memory allowlist_,
+        uint8[] memory tiers_,
+        uint8 requiredTier_,
+        uint64 walletCap_,
         address auditor_,
         uint64 emergencyDelay_
     ) {
@@ -122,6 +133,8 @@ contract EnvelAuction is ZamaMultiChainConfig {
         if (reservePrice_ == 0 || reservePrice_ > type(uint64).max - 1) revert BadParams();
         if (closeTime_ <= block.timestamp) revert BadParams();
         if (emergencyDelay_ == 0) revert BadParams();
+        if (walletCap_ == 0) revert BadParams();
+        if (tiers_.length != 0 && tiers_.length != allowlist_.length) revert BadParams();
         if (auditor_ == seller_) revert BadParams();
         if (auditor_ != address(0)) {
             for (uint256 i = 0; i < allowlist_.length; i++) {
@@ -136,10 +149,13 @@ contract EnvelAuction is ZamaMultiChainConfig {
         reservePrice = reservePrice_;
         closeTime = closeTime_;
         emergencyDelay = emergencyDelay_;
+        walletCap = walletCap_;
+        requiredTier = requiredTier_;
 
         restricted = allowlist_.length > 0;
         for (uint256 i = 0; i < allowlist_.length; i++) {
             allowed[allowlist_[i]] = true;
+            tierOf[allowlist_[i]] = tiers_.length == 0 ? 0 : tiers_[i];
         }
 
         // Slots start at R - 1 so bids <= R - 1 never enter the top three (no encrypted ge() gate needed).
@@ -157,6 +173,25 @@ contract EnvelAuction is ZamaMultiChainConfig {
     // ---------------------------------------------------------------------
     // Bid path — primary: ERC-7984 confidentialTransferAndCall
     // ---------------------------------------------------------------------
+    /// @notice Commit your encrypted requested quantity (one-time encrypted input).
+    /// @dev Must be called before bidding. The quantity is only readable by the bidder (+ auditor if set).
+    ///      Allocation at claim is `won ? min(quantity, walletCap) : 0`, computed in FHE.
+    function commitQuantity(externalEuint64 encryptedQuantity, bytes calldata inputProof) external {
+        if (block.timestamp >= closeTime || revealRequested || settled || cancelled) revert AuctionClosed();
+        if (hasBid[msg.sender]) revert AlreadyBid();
+        if (msg.sender == seller) revert BadSender();
+        if (restricted && !allowed[msg.sender]) revert NotAllowed();
+        if (restricted && requiredTier > 0 && tierOf[msg.sender] < requiredTier) revert NotEligible();
+
+        euint64 q = FHE.fromExternal(encryptedQuantity, inputProof);
+        _qtyOf[msg.sender] = q;
+        quantityCommitted[msg.sender] = true;
+        FHE.allowThis(q);
+        FHE.allow(q, msg.sender);
+        if (auditor != address(0)) FHE.allow(q, auditor);
+        emit QuantityCommitted(msg.sender);
+    }
+
     /// @notice ERC-7984 receiver callback. The token calls this after moving the actual received amount.
     /// @dev `amount` is the ACTUAL transferred handle (the token clamps to available balance).
     ///      Only cUSDC can call. Uses encrypted bid index = ++bidCount.
@@ -171,6 +206,8 @@ contract EnvelAuction is ZamaMultiChainConfig {
         if (from == address(0) || from == seller) revert BadSender();
         if (hasBid[from]) revert AlreadyBid();
         if (restricted && !allowed[from]) revert NotAllowed();
+        if (restricted && requiredTier > 0 && tierOf[from] < requiredTier) revert NotEligible();
+        if (!quantityCommitted[from]) revert QuantityMissing();
 
         hasBid[from] = true;
         uint64 idx = ++bidCount;
@@ -302,7 +339,9 @@ contract EnvelAuction is ZamaMultiChainConfig {
             euint64 price = FHE.asEuint64(clearingPrice);
             euint64 pay = FHE.select(won, price, zero);
             refund = FHE.sub(bid, pay);
-            alloc = FHE.select(won, one, zero);
+            // allocation = won ? min(requested quantity, wallet cap) : 0
+            euint64 capped = FHE.min(_qtyOf[msg.sender], FHE.asEuint64(walletCap));
+            alloc = FHE.select(won, capped, zero);
         }
 
         _refundOf[msg.sender] = refund;
@@ -357,6 +396,10 @@ contract EnvelAuction is ZamaMultiChainConfig {
 
     function allocationOf(address bidder) external view returns (euint64) {
         return _allocationOf[bidder];
+    }
+
+    function quantityOf(address bidder) external view returns (euint64) {
+        return _qtyOf[bidder];
     }
 
     function topSlots() external view returns (euint64, euint64, euint64) {

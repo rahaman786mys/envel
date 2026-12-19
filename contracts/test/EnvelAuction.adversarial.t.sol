@@ -43,12 +43,16 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
     }
 
     function _deploy(uint64 emergencyDelay, address[] memory allowlist) internal returns (EnvelAuction) {
+        uint8[] memory tiers = new uint8[](0);
         return new EnvelAuction(
             IERC7984Minimal(address(token)),
             seller,
             R,
             uint64(block.timestamp) + CLOSE_DELAY,
             allowlist,
+            tiers,
+            0,
+            1000,
             auditor,
             emergencyDelay == 0 ? EMERGENCY_DELAY : emergencyDelay
         );
@@ -59,6 +63,9 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
     }
 
     function _bid(Account memory who, uint64 amount) internal {
+        (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(1, address(auction), who.addr);
+        vm.prank(who.addr);
+        auction.commitQuantity(encQ, proofQ);
         (externalEuint64 enc, bytes memory proof) = encryptUint64(amount, address(token), who.addr);
         vm.prank(who.addr);
         token.confidentialTransferAndCall(address(auction), enc, proof, "");
@@ -147,21 +154,25 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
         allow[0] = alice.addr;
         EnvelAuction restrictedAuction = _deploy(0, allow);
 
+        (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(1, address(restrictedAuction), alice.addr);
+        vm.prank(alice.addr);
+        restrictedAuction.commitQuantity(encQ, proofQ);
         (externalEuint64 enc, bytes memory proof) = encryptUint64(1000, address(token), alice.addr);
         vm.prank(alice.addr);
         token.confidentialTransferAndCall(address(restrictedAuction), enc, proof, "");
         assertEq(restrictedAuction.bidCount(), 1);
 
-        (externalEuint64 encB, bytes memory proofB) = encryptUint64(1000, address(token), bob.addr);
+        (externalEuint64 encQB, bytes memory proofQB) = encryptUint64(1, address(restrictedAuction), bob.addr);
         vm.prank(bob.addr);
         vm.expectRevert();
-        token.confidentialTransferAndCall(address(restrictedAuction), encB, proofB, "");
+        restrictedAuction.commitQuantity(encQB, proofQB);
         assertEq(restrictedAuction.bidCount(), 1);
     }
 
     function test_constructorRejectsAuditorAsSellerOrBidder() public {
         address[] memory allow = new address[](1);
         allow[0] = alice.addr;
+        uint8[] memory tiers = new uint8[](0);
         vm.expectRevert(EnvelAuction.BadParams.selector);
         new EnvelAuction(
             IERC7984Minimal(address(token)),
@@ -169,6 +180,9 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
             R,
             uint64(block.timestamp) + CLOSE_DELAY,
             allow,
+            tiers,
+            0,
+            1000,
             seller,
             EMERGENCY_DELAY
         );
@@ -179,6 +193,9 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
             R,
             uint64(block.timestamp) + CLOSE_DELAY,
             allow,
+            tiers,
+            0,
+            1000,
             alice.addr,
             EMERGENCY_DELAY
         );

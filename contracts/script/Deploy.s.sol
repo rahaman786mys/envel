@@ -15,12 +15,24 @@ contract Deploy is Script {
         uint64 closeTime = uint64(vm.envUint("CLOSE_TIME"));
         address auditor = vm.envAddress("AUDITOR");
         uint64 emergencyDelay = uint64(vm.envUint("EMERGENCY_DELAY"));
+        uint64 walletCap = uint64(vm.envOr("WALLET_CAP", uint256(1000)));
+        uint8 requiredTier = uint8(vm.envOr("REQUIRED_TIER", uint256(0)));
 
         address[] memory allowlist = new address[](0);
+        uint8[] memory tiers = new uint8[](0);
 
         vm.startBroadcast(pk);
         auction = new EnvelAuction(
-            IERC7984Minimal(cUSDC), seller, reservePrice, closeTime, allowlist, auditor, emergencyDelay
+            IERC7984Minimal(cUSDC),
+            seller,
+            reservePrice,
+            closeTime,
+            allowlist,
+            tiers,
+            requiredTier,
+            walletCap,
+            auditor,
+            emergencyDelay
         );
         vm.stopBroadcast();
 
