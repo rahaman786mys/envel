@@ -50,9 +50,33 @@
       },
       "note": "v2: encrypted requested quantity + FHE wallet cap. Allocation = min(qty, cap) for winners, proven on chain: w1 asked 50 and got 25 (cap), w3 asked 20 got 20, w5 asked 10 got 10. Only b3 (6.00) was publicly decrypted."
     },
+    "EnvelAuction_v3_vesting_demo": {
+      "address": "0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E",
+      "settled": true,
+      "failed": false,
+      "clearingPrice": "6000000",
+      "walletCap": "25",
+      "vesting": { "start": "closeTime", "cliff": "120s", "duration": "600s" },
+      "requestRevealTx": "0x395b0c0e47456ebb124b809a4c1f32da6a06830d2f225a7110fc7555d3bcecad",
+      "settleTx": "0xaa30daccf271d82b0c9e5c080a80e858baf1d51e6a5bf29c0fa8923e2f540706",
+      "bids": {
+        "w5": { "bid": "10.00", "qty": "10", "tx": "0xf0a513eb5a3a78a65978eb359c50da55d7f6ba66752e9a4b7a8b05e554632c5e", "claimTx": "0xb9b3d8a7c91a6d124e23c32e27143653372d100c5c4dbac8aec70e8b3afdb644", "refund": "4.00", "allocation": "10" },
+        "w2": { "bid": "7.00", "qty": "15", "tx": "0x512a01bd79ae3448f2194160873e3824ecc25e9a3bdaa17eec4e636fbfcf5e64", "claimTx": "0xc592be069c4c3ccb9ac09a6f62a8803b8b6333bc2436be4528167a2435cc4f28", "refund": "1.00", "allocation": "15" },
+        "w1": { "bid": "6.00", "qty": "50", "tx": "0x7787e62d14b372017ca7ddbd2bf987d5efa1df287a4475829f504b7d0c4bdc27", "claimTx": "0x17ded2f492dc7ad248da35531892394433425671ba3f52a5f828aa072fa0e88a", "refund": "0", "allocation": "25" }
+      },
+      "vestingClaims": {
+        "w1": { "tx": "0xc651a52d3396660e07823a349f0900b6418434ae63cb6e6532fcfe8a1eeb53fc", "claimable": "25", "claimed": "25", "fullyClaimed": true },
+        "w2": { "tx": "0xe180512c5729ebdf818200f3212357ea075b79de575aa4596e88a1bd2d131898", "claimable": "15", "claimed": "15", "fullyClaimed": true }
+      },
+      "note": "v3: encrypted quantity + FHE wallet cap + confidential vesting, full live lifecycle. w1 asked 50 and got 25 (cap); vesting fully claimed after the 600s schedule."
+    },
+    "EnvelAuction_JudgeAuction_v3": {
+      "address": "0x29Cfd06d42a7eDF98100C3D2654202aa47245EBf",
+      "note": "open Judge Auction v3: reserve 1 cUSDC, wallet cap 100, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19, vesting from close for 30 days. Anyone can mint mock USDC, wrap and seal a bid."
+    },
     "EnvelAuction_JudgeAuction_v2": {
       "address": "0x6B72fEfD21E2Fa8ec78b0498956A12398be45851",
-      "note": "open Judge Auction v2: reserve 1 cUSDC, wallet cap 100, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19. Seeded: w1 qty 0xfb7e1957… + bid 0x72a9e95f…; w3 qty 0x4d56a3c7… + bid 0x030f315a…"
+      "note": "superseded Judge Auction (no vesting)"
     },
     "EnvelAuction_JudgeAuction_v1_archived": {
       "address": "0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815",
