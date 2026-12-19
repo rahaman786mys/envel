@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { GlassVault } from "./GlassVault";
 import { AuctionComparison } from "./experience";
-import { FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, byId, formatUnits6, txUrl } from "@/lib/evidence";
+import { FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, byId, formatUnits6, liveAuction, txUrl } from "@/lib/evidence";
 import { formatUtcDate } from "@/lib/format";
+
+const JUDGE_ADDRESS = liveAuction().address;
 
 const STEPS = [
   { id: "step-1", label: "Problem", short: "Problem" },
@@ -263,7 +265,10 @@ export function JudgeMode() {
             <li>
               <span className="r5-jc-purpose">Check which deployments match their published source (v1 and Judge only)</span>
               <a href="https://sourcify.dev/#/lookup/0x9F6be7eEcB55Fe740744A72C190E3721BCF1ca39" target="_blank" rel="noreferrer">
-                Sourcify lookup for verified v1 ↗
+                Sourcify · v1 ↗
+              </a>{" "}
+              <a href={`https://sourcify.dev/#/lookup/${JUDGE_ADDRESS}`} target="_blank" rel="noreferrer">
+                Sourcify · Judge ↗
               </a>
             </li>
             <li>

@@ -255,7 +255,7 @@ export function GlassVault({ compact = false }: { compact?: boolean }) {
     if (!playing || reduced || !visible || !pageVisible) return;
     const t = setInterval(() => {
       setStep((s) => (s >= last ? s : s + 1));
-    }, 4600);
+    }, 5000);
     return () => clearInterval(t);
   }, [playing, reduced, visible, pageVisible, last]);
 

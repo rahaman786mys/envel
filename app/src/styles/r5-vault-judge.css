@@ -398,6 +398,58 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .r5-gv-visual > *, .r5-gv-stamp { animation: none !important; }
+  .r5-gv-visual > *, .r5-gv-stamp, .r5-gv-env, .r5-gv-paths svg path, .r5-gv-receipt,
+  .r5-gv-out-line, .r5-gv-b3, .r5-gv-col--fhe {
+    animation: none !important;
+  }
   .r5-jprogress-bar, .r5-gv-dot span, .r5-gv-ctrl { transition: none !important; }
+}
+
+/* ---------- restrained scene motion (CSS only, no library) ---------- */
+/* scene 1 · sealed bids arrive in a natural stagger; seals stay closed */
+.r5-gv-visual-0 .r5-gv-env { animation: r5-env-arrive .72s cubic-bezier(.2, .7, .2, 1) both; }
+.r5-gv-visual-0 .r5-gv-env-0 { animation-delay: .06s; }
+.r5-gv-visual-0 .r5-gv-env-1 { animation-delay: .34s; }
+.r5-gv-visual-0 .r5-gv-env-2 { animation-delay: .62s; }
+@keyframes r5-env-arrive {
+  from { opacity: 0; transform: translateY(20px) scale(.965); }
+}
+.r5-gv-env .senv-svg { animation: r5-env-depth 5.2s ease-in-out infinite alternate; }
+.r5-gv-env-1 .senv-svg { animation-delay: .4s; }
+.r5-gv-env-2 .senv-svg { animation-delay: .8s; }
+@keyframes r5-env-depth {
+  from { filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .38)); }
+  to { filter: drop-shadow(0 20px 18px rgba(0, 0, 0, .55)); }
+}
+
+/* scene 2 · encrypted data flows along the gold paths into FHE */
+.r5-gv-paths svg path { stroke-dasharray: 7 5; animation: r5-gold-flow 1.6s linear infinite; }
+@keyframes r5-gold-flow {
+  to { stroke-dashoffset: -24; }
+}
+.r5-gv-col--fhe { animation: r5-fhe-breathe 3.2s ease-in-out infinite; }
+@keyframes r5-fhe-breathe {
+  50% { box-shadow: inset 0 0 30px rgba(201, 162, 39, .16); }
+}
+
+/* scene 3 · only the b3 output path grows toward the public result */
+.r5-gv-out-line { transform-origin: left center; animation: r5-out-grow .9s .15s ease both; }
+@keyframes r5-out-grow {
+  from { transform: scaleX(0); opacity: 0; }
+}
+.r5-gv-b3 { animation: r5-b3-land .6s .55s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes r5-b3-land {
+  from { opacity: 0; transform: translateX(-8px) scale(.9); }
+}
+
+/* scene 4 · the receipt settles, then the wax stamp presses once */
+.r5-gv-receipt { animation: r5-receipt-in .55s ease both; }
+@keyframes r5-receipt-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+.r5-gv-stamp { animation: r5-stamp-press .5s 1.1s cubic-bezier(.3, 1.3, .4, 1) both; }
+@keyframes r5-stamp-press {
+  0% { opacity: 0; transform: translateY(-50%) rotate(-16deg) scale(1.55); }
+  65% { opacity: 1; transform: translateY(-50%) rotate(-7deg) scale(.95); }
+  100% { opacity: 1; transform: translateY(-50%) rotate(-8deg) scale(1); }
 }

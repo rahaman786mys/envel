@@ -552,12 +552,12 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 }
 @media (max-width: 640px) {
   .r5-sec { padding: 42px 0; }
-  .r5-hero { padding: 24px 0 36px; gap: 28px; }
-  .r5-hero-h1 { font-size: clamp(38px, 11.4vw, 50px); }
-  .r5-hero-lead { font-size: 16px; margin-top: 16px; }
-  .r5-hero-cta { margin-top: 22px; gap: 10px; }
-  .r5-hero-cta .pbtn { flex: 1 1 auto; }
-  .r5-hero-support { font-size: 12px; gap: 4px 14px; }
+  .r5-hero { padding: 14px 0 36px; gap: 18px; }
+  .r5-hero-h1 { font-size: clamp(36px, 10.6vw, 46px); }
+  .r5-hero-lead { font-size: 16px; margin-top: 12px; }
+  .r5-hero-cta { margin-top: 16px; gap: 10px; }
+  .r5-hero-cta .pbtn { flex: 1 1 auto; padding: 12px 14px; font-size: 14.5px; }
+  .r5-hero-support { font-size: 12px; gap: 4px 14px; margin-top: 12px; }
   .r5-vault-card { padding: 16px 14px 14px; max-width: 100%; }
   .r5-vault-art { height: 196px; margin-top: 4px; }
   .r5-env-back .senv { width: 148px !important; }
