@@ -39,7 +39,7 @@ const DASHBOARD: [string, string][] = [
   ["Network", "BNB testnet 97"],
   ["Encrypted bid count", "count only"],
   ["Public reveal count", "revealed values"],
-  ["Winner names public", "no"],
+  ["Winner list", "not published (wallet activity is public)"],
   ["Reserve", "public floor"],
   ["Wallet cap", "public limit"],
   ["Vesting settings", "start · cliff · duration"],
@@ -53,6 +53,7 @@ export default function IssuersPage() {
   return (
     <>
       <Section
+        headingLevel={1}
         kick="Issuers"
         title={<>Define the rules once. <span className="italic">Publish only what is fair.</span></>}
         lead="ENVEL runs a confidential token launch: investors seal price and quantity, the FHE engine ranks demand on ciphertext, and the contract enforces your reserve, wallet cap and vesting before anything settles."

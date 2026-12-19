@@ -13,6 +13,7 @@ export default function ProofPage() {
   return (
     <>
       <Section
+        headingLevel={1}
         kick="Proof"
         title={<>Every claim has a <span className="italic">transaction.</span></>}
         lead={

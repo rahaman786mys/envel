@@ -8,7 +8,7 @@ A fixed **3-block sealed-bid allocation auction** with a **stop-out uniform pric
 - Wallet cap is applied inside FHE at claim: `allocation = won ? min(quantity, cap) : 0`.
 - On-chain FHE maintains the encrypted top-3 values and the encrypted indices of their owners.
 - After close, only the **third-highest bid** (`b3`) is publicly decrypted: it is the clearing price every winner pays.
-- Winners are never named. Each bidder proves their own win inside FHE at claim time.
+- The contract does not publish a winner list; wallet activity remains public. Each bidder proves their own win inside FHE at claim time.
 
 ## Rules
 
@@ -66,7 +66,7 @@ Reserve 5.00 cUSDC; bids 12.40, 9.80, 7.10, 6.40, 5.20.
 - Seller receives 3 × 7.10 = **21.30**
 - Winner refunds: 5.30 / 2.70 / 0.00 · Loser refunds: 6.40 / 5.20 (encrypted)
 - Total refunds 19.60; 21.30 + 19.60 = 40.90 = Σ bids ✓
-- Public after settle: clearing price 7.10, bid count 5, 2 losing bids sealed forever, no winner names.
+- Public after settle: clearing price 7.10, bid count 5, 2 losing bids sealed forever, no winner list (wallet activity is public).
 
 ## Economics and honesty
 

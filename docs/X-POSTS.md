@@ -28,7 +28,7 @@ Attach: `brand/envel-keyart-final.jpg` (or a screenshot of the proof page).
 
 > Judge Auction is open until Jan 18 on BSC testnet.
 > Mint mock USDC, wrap to cUSDC, seal a bid → https://rahaman786mys.github.io/envel/
-> At close, only the clearing price decrypts. Winners never named.
+> At close, only the clearing price decrypts. No winner list. Wallet activity stays public.
 
 ## Rules
 

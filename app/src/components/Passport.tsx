@@ -181,7 +181,7 @@ export function Passport() {
                 <li>Bid prices and requested quantities</li>
                 <li>Allocations and refunds (bidder only)</li>
                 <li>Vesting balances (bidder only)</li>
-                <li>Winner identities: not published by the contract</li>
+                <li>Winner identities: not published by the contract (wallet activity is public)</li>
               </ul>
             </div>
           </div>

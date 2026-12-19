@@ -4,9 +4,9 @@
 
 **ENVEL is a confidential capital-formation protocol for BNB Chain. It uses Zama FHE to keep bid prices, requested quantities, allocations, refunds, and vesting balances private while exposing a verifiable settlement receipt.**
 
-An issuer offers allocation blocks to allowlisted bidders. Each bidder seals **one encrypted bid and one encrypted requested quantity** in two encrypted inputs. On-chain FHE ranks the encrypted top three and enforces a **wallet cap inside the ciphertext** at claim (`allocation = won ? min(quantity, cap) : 0`), then vests each allocation privately. At close, **only one number ever leaves the envelope: the clearing price (`b3`)**. Winners are never named: each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation.
+An issuer offers allocation blocks to allowlisted bidders. Each bidder seals **one encrypted bid and one encrypted requested quantity** in two encrypted inputs. On-chain FHE ranks the encrypted top three and enforces a **wallet cap inside the ciphertext** at claim (`allocation = won ? min(quantity, cap) : 0`), then vests each allocation privately. At close, **only one number ever leaves the envelope: the clearing price (`b3`)**. The contract does not publish a winner list (wallet activity remains public): each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation.
 
-**Private demand. Public fairness. 5 bids in. 1 price out. Winners never named.**
+**Private demand. Public fairness. 5 bids in. 1 price out. No winner list published.**
 
 Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finance, Season 6)**.
 

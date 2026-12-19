@@ -47,7 +47,7 @@ The same `claim()` call for everyone; only the bidder can decrypt their own refu
 
 ## Expected numbers (Main Show)
 
-Reserve 5.00 cUSDC · bids 12.40 / 9.80 / 7.10 / 6.40 / 5.20 → clearing **7.10** → seller **21.30** → refunds **5.30 / 2.70 / 0 / 6.40 / 5.20** → 21.30 + 19.60 = 40.90 = Σ bids. Public: clearing price, bid count, no winner names, two losing bids sealed forever.
+Reserve 5.00 cUSDC · bids 12.40 / 9.80 / 7.10 / 6.40 / 5.20 → clearing **7.10** → seller **21.30** → refunds **5.30 / 2.70 / 0 / 6.40 / 5.20** → 21.30 + 19.60 = 40.90 = Σ bids. Public: clearing price, bid count, two losing bids sealed forever. No winner list is published; wallet activity is public.
 
 ## Pre-flight checklist
 

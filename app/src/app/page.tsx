@@ -1,8 +1,13 @@
 ﻿import Link from "next/link";
 import { Kick, Section } from "@/components/blocks";
 import { LaunchConsole, Comparison, Lifecycle, EngineFlow, ProofCards, Limitations, CtaBand } from "@/components/sections";
+import { addressUrl, formatUnits6, liveAuction } from "@/lib/evidence";
+import { formatUtcDate } from "@/lib/format";
 
 export default function Home() {
+  const live = liveAuction();
+  const reserve = formatUnits6(live.parameters.reservePriceRaw);
+  const closeDate = live.parameters.closeTime ? formatUtcDate(live.parameters.closeTime) : undefined;
   return (
     <>
       <div className="wrap">
@@ -85,22 +90,22 @@ export default function Home() {
             <div>
               <div className="envel-kicker" style={{ color: "var(--gold-2)" }}>Confidential token launch · Judge Auction v3</div>
               <h3 style={{ fontSize: 32, marginTop: 8 }}>LUMEN GENESIS</h3>
-              <div className="mono-sm" style={{ color: "var(--char-muted)" }}>0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f</div>
+              <div className="mono-sm" style={{ color: "var(--char-muted)", overflowWrap: "anywhere" }}>{live.address}</div>
             </div>
             <div className="flex">
               <span className="pchip pchip--gold">BNB testnet 97</span>
-              <span className="pchip pchip--green">Open until Jan 18</span>
+              <span className="pchip pchip--green">{closeDate ? `Open until ${closeDate.split(",")[0]}` : "Open"}</span>
             </div>
           </div>
           <div className="grid-4 mt-3">
-            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>RESERVE</div><div className="big-num" style={{ color: "var(--gold-2)" }}>1.00</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>cUSDC</div></div>
-            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>WALLET CAP</div><div className="big-num" style={{ color: "var(--gold-2)" }}>100</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>tokens</div></div>
-            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>VESTING</div><div className="big-num" style={{ color: "var(--gold-2)" }}>30d</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>from close</div></div>
-            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>WINNER NAMES</div><div className="big-num" style={{ color: "var(--gold-2)" }}>0</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>ever public</div></div>
+            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>RESERVE</div><div className="big-num" style={{ color: "var(--gold-2)" }}>{reserve ?? "…"}</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>cUSDC</div></div>
+            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>WALLET CAP</div><div className="big-num" style={{ color: "var(--gold-2)" }}>{live.parameters.walletCap ?? "…"}</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>tokens</div></div>
+            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>VESTING</div><div className="big-num" style={{ color: "var(--gold-2)" }}>{live.parameters.vesting?.duration ?? "…"}</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>from close</div></div>
+            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>WINNER LIST</div><div className="big-num" style={{ color: "var(--gold-2)" }}>Not published</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>wallet activity is public</div></div>
           </div>
           <div className="flex mt-3">
             <Link className="pbtn pbtn--gold" href="/app">Enter live launch</Link>
-            <a className="pbtn pbtn--line" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href="https://testnet.bscscan.com/address/0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f" target="_blank" rel="noreferrer">View contract</a>
+            <a className="pbtn pbtn--line" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href={addressUrl(live.address)} target="_blank" rel="noreferrer">View contract</a>
             <Link className="pbtn pbtn--line" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href="/proof">View proof</Link>
             <Link className="pbtn pbtn--line" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href="/docs">Read demo guide</Link>
           </div>

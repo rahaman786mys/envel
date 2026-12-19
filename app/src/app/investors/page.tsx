@@ -39,6 +39,7 @@ export default function InvestorsPage() {
   return (
     <>
       <Section
+        headingLevel={1}
         kick="Investors"
         title={<>Seal once. <span className="italic">Learn only your own outcome.</span></>}
         lead="In a sealed-bid sale your price and quantity go in encrypted, the book is ranked on ciphertext, and only the clearing price comes out. You decrypt the rest of your own result."

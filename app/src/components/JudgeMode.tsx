@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { GlassVault } from "./GlassVault";
 import { StatusChip } from "./ui";
-import { FLAGSHIP_COMPLETED_AUCTION_ID, byId, formatUnits6, txUrl } from "@/lib/evidence";
+import { FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, byId, formatUnits6, txUrl } from "@/lib/evidence";
 
 const STEPS = [
   { id: "step-1", label: "Problem" },
@@ -40,6 +40,8 @@ export function JudgeMode() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      // The Glass Vault owns arrow keys while it has focus.
+      if (e.target instanceof Element && e.target.closest(".glass-vault")) return;
       if (e.key === "ArrowRight") go(step + 1);
       if (e.key === "ArrowLeft") go(step - 1);
     };
@@ -59,7 +61,7 @@ export function JudgeMode() {
         </div>
         <nav className="judge-tabs" aria-label="Steps">
           {STEPS.map((s, i) => (
-            <button key={s.id} className={i === step && !done ? "on" : ""} onClick={() => { setDone(false); go(i); }}>
+            <button key={s.id} className={i === step && !done ? "on" : ""} aria-current={i === step && !done ? "step" : undefined} onClick={() => { setDone(false); go(i); }}>
               {i + 1}. {s.label}
             </button>
           ))}
@@ -133,7 +135,7 @@ export function JudgeMode() {
               <div className="rrow"><span>Contract</span><b>{flagship.address.slice(0, 12)}…{flagship.address.slice(-8)}</b></div>
               <div className="rrow"><span>Clearing price</span><b>{price} cUSDC</b></div>
               <div className="rrow"><span>Sealed bids</span><b>{flagship.transactions.filter((t) => t.label.startsWith("sealed bid")).length}</b></div>
-              <div className="rrow"><span>Winner names</span><b>not published by the contract</b></div>
+              <div className="rrow"><span>Winner list</span><b>not published · wallet activity is public</b></div>
               <div className="rrow"><span>Source verification</span><b>{flagship.sourceVerification === "verified" ? "Sourcify ✓" : "not yet verified"}</b></div>
               <div className="rrow"><span>Evidence last checked</span><b>{flagship.lastChecked}</b></div>
             </div>
@@ -158,7 +160,7 @@ export function JudgeMode() {
           <div className="judge-verify">
             {flagship.settlement.requestRevealTx && <a href={txUrl(flagship.settlement.requestRevealTx)} target="_blank" rel="noreferrer">requestReveal transaction</a>}
             {flagship.settlement.settleTx && <a href={txUrl(flagship.settlement.settleTx)} target="_blank" rel="noreferrer">settle transaction (KMS proof)</a>}
-            <a href={`https://testnet.bscscan.com/address/${flagship.address}`} target="_blank" rel="noreferrer">Auction contract on BscScan</a>
+            <a href={addressUrl(flagship.address)} target="_blank" rel="noreferrer">Auction contract on BscScan</a>
             <a href="https://github.com/rahaman786mys/envel/blob/main/contracts/deployments/97.json" target="_blank" rel="noreferrer">Deployment record</a>
             <a href="https://github.com/rahaman786mys/envel/tree/main/contracts/test" target="_blank" rel="noreferrer">Test suites (33 Foundry tests)</a>
           </div>

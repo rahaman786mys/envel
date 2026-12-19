@@ -6,6 +6,7 @@ export default function PrivacyPage() {
   return (
     <>
       <Section
+        headingLevel={1}
         kick="Privacy"
         title={<>Confidential, <span className="italic">not anonymous.</span></>}
         lead="ENVEL hides the contents of the book, not the existence of participants. Here is exactly what is public, who can decrypt what, and what we never claim."

@@ -14,7 +14,7 @@ Deadline: Jan 15 2027 23:59 UTC · target submit: Jan 12
 
 ## Project profile (hackquest.io/projects/setup)
 - Name: `ENVEL`
-- Intro (≤200): `Sealed-bid allocation auctions for token sales on BNB Chain. Encrypted bids + quantities; Zama FHE ranks the top 3, applies the wallet cap and vests allocations. Only the clearing price decrypts; winners are never named.`
+- Intro (≤200): `Sealed-bid allocation auctions for token sales on BNB Chain. Encrypted bids + quantities; Zama FHE ranks the top 3, applies the wallet cap and vests allocations. Only the clearing price decrypts; no winner list is published.`
 - Sector: `DeFi`, `Infra`
 - Tech tags: `React`, `Next`, `Web3`, `Node`, `Solidity`, plus `FHEVM`, `Foundry`, `Zama`
 - X(Twitter) link: `envel_xyz`
@@ -34,7 +34,7 @@ HOW IT WORKS
 1. Deploy an immutable auction: reserve price, close time, allowlist (+ public tiers), wallet cap, optional independent auditor, vesting schedule. No owner, admin, pause, cancel or withdraw.
 2. Each bidder seals an encrypted requested quantity and an encrypted bid (two encrypted inputs). The token moves the actual amount and the auction callback inserts it into an encrypted top-3 using FHE.gt and FHE.select. Bids below reserve never enter.
 3. After close anyone calls requestReveal(): exactly ONE handle becomes publicly decryptable, b3, the third-highest bid (clearing price). The KMS signs it and settle() verifies the proof on-chain with FHE.checkSignatures.
-4. claim() is winner-blind: FHE checks eq(myIndex, l1|l2|l3), computes the wallet-capped allocation min(quantity, cap) and the refund, then stores them encrypted for the bidder only. Winners are never named; the seller gets allocation-only ACL for delivery.
+4. claim() is winner-blind: FHE checks eq(myIndex, l1|l2|l3), computes the wallet-capped allocation min(quantity, cap) and the refund, then stores them encrypted for the bidder only. No winner list is published (wallet activity remains public); the seller gets allocation-only ACL for delivery.
 5. claimVested() vests the encrypted allocation linearly after a cliff: vested = allocation * elapsed / duration in FHE, claimable = max(vested - claimed, 0), repeatable until fully claimed.
 
 CONFIDENTIALITY
@@ -49,6 +49,6 @@ Testnet prototype in active build: Solidity + FHEVM v0.14, ERC-7984 cUSDCMock, F
 ## Progress during hackathon (paste)
 Dec 18: X profile, HackQuest profile, workshop RSVP, repo + CI.
 
-Dec 18-19: chain-97 spike proved the full lifecycle: cUSDCMock wrap, SDK-encrypted bids accepted by the deployed token, encrypted top-3, single-handle public decrypt, KMS proof verified on-chain by settle(), winner-blind claims, seller proceeds, encrypted refunds. First 5-bid auction settled: clearing 7.10 cUSDC, 2 losing bids sealed forever, zero winner names.
+Dec 18-19: chain-97 spike proved the full lifecycle: cUSDCMock wrap, SDK-encrypted bids accepted by the deployed token, encrypted top-3, single-handle public decrypt, KMS proof verified on-chain by settle(), winner-blind claims, seller proceeds, encrypted refunds. First 5-bid auction settled: clearing 7.10 cUSDC, 2 losing bids sealed forever, no winner list published (wallet activity is public).
 
 Dec 19: v2 with encrypted quantity + FHE wallet cap (live proof: a 50-token request capped to 25) and v3 confidential vesting (encrypted allocation -> vested -> claimable, repeatable private claims). 32 local tests passing; app redesigned and deployed to GitHub Pages; Judge Auction open until Jan 18.

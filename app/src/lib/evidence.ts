@@ -73,6 +73,9 @@ export interface AuctionEvidence {
 }
 
 export const CHAIN_ID = 97;
+/** Mock settlement assets on chain 97, mirrored from the deployment record. */
+export const CUSDC_ADDRESS = deployment.cUSDC as `0x${string}`;
+export const USDC_MOCK_ADDRESS = deployment.USDCMock as `0x${string}`;
 export const EXPLORER = "https://testnet.bscscan.com";
 export const addressUrl = (a: string) => `${EXPLORER}/address/${a}`;
 export const txUrl = (h: string) => `${EXPLORER}/tx/${h}`;

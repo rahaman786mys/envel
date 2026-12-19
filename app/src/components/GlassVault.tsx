@@ -157,7 +157,7 @@ export function GlassVault({ compact = false }: { compact?: boolean }) {
                 <li>bid amounts and quantities</li>
                 <li>allocations and refunds</li>
                 <li>vesting balances</li>
-                <li>winner identities (not published by the contract)</li>
+                <li>winner identities (not published; wallet activity is public)</li>
               </ul>
             </div>
           </div>
@@ -188,10 +188,12 @@ export function GlassVault({ compact = false }: { compact?: boolean }) {
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight" || e.key === " ") {
       e.preventDefault();
+      e.stopPropagation();
       next();
     }
     if (e.key === "ArrowLeft") {
       e.preventDefault();
+      e.stopPropagation();
       prev();
     }
   };

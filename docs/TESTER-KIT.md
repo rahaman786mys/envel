@@ -5,7 +5,7 @@ Goal: 7 human testers on the Main Show (at least 2 losers), each with their own 
 ## Recruitment post (X / Discord / HackQuest)
 
 > **Sealed-bid auction testers wanted (BSC testnet, 15 minutes, no real money)**
-> ENVEL is a sealed-bid allocation auction on BSC testnet powered by Zama FHE: bids are encrypted, FHE ranks the top 3 on-chain, only the clearing price ever decrypts, and winners are never named.
+> ENVEL is a sealed-bid allocation auction on BSC testnet powered by Zama FHE: bids are encrypted, FHE ranks the top 3 on-chain, only the clearing price ever decrypts, and no winner list is published (wallet activity stays public).
 > I'm looking for **7 testers** for a live test auction:
 > • your own wallet (MetaMask/Trust/Rabby), BSC testnet
 > • 15 min: mint mock USDC → wrap → seal one bid → later claim

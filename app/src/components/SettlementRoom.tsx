@@ -54,7 +54,7 @@ export function SettlementRoom() {
         <div className="stat2-grid">
           <div className="stat2"><div className="stat2-k">Submitted bids</div><div className="stat2-v">{bidCount?.toString() ?? show(undefined)}</div><div className="stat2-s">sealed</div></div>
           <div className="stat2"><div className="stat2-k">Clearing price</div><div className="stat2-v gold">{settled && !failed(clearing) ? show(clearing) : "sealed"}<small>cUSDC</small></div><div className="stat2-s">b3 only</div></div>
-          <div className="stat2"><div className="stat2-k">Public winner names</div><div className="stat2-v teal">0</div><div className="stat2-s">never published</div></div>
+          <div className="stat2"><div className="stat2-k">Winner list</div><div className="stat2-v teal">Not published</div><div className="stat2-s">wallet activity is public</div></div>
           <div className="stat2"><div className="stat2-k">Reserve / cap</div><div className="stat2-v">{show(reserve)}<small>/ {cap?.toString() ?? "…"}</small></div><div className="stat2-s">public rules</div></div>
         </div>
 

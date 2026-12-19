@@ -1,4 +1,6 @@
 ﻿import { Card, Kick } from "@/components/blocks";
+import { CUSDC_ADDRESS, USDC_MOCK_ADDRESS, liveAuction } from "@/lib/evidence";
+import { formatUtcDate } from "@/lib/format";
 
 const NAV = [
   ["overview", "Overview"],
@@ -21,9 +23,9 @@ const MATRIX = [
 ] as const;
 
 const ADDRESSES = [
-  ["cUSDCMock (ERC-7984)", "0xbD875FBC6048461f703691793049Da082CeF9e78"],
-  ["USDCMock (ERC-20)", "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc"],
-  ["Judge Auction v3", "0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f"],
+  ["cUSDCMock (ERC-7984)", CUSDC_ADDRESS],
+  ["USDCMock (ERC-20)", USDC_MOCK_ADDRESS],
+  ["Judge Auction v3", liveAuction().address],
 ] as const;
 
 const LINKS = [
@@ -59,26 +61,27 @@ export default function DocsPage() {
               offers three strategic allocation blocks to an allowlisted set of bidders. Each bidder seals one
               encrypted bid and one encrypted requested quantity; on-chain FHE ranks the encrypted top three and
               applies the wallet cap inside the ciphertext at claim. At close, only the clearing price, the
-              third-highest bid (<code>b3</code>), becomes publicly decryptable. Winners are never named: each
-              claimer proves their own outcome inside FHE, receives an encrypted refund and allocation, and can then
-              vest that allocation privately.
+              third-highest bid (<code>b3</code>), becomes publicly decryptable. The contract does not publish a
+              winner list: each claimer proves their own outcome inside FHE, receives an encrypted refund and
+              allocation, and can then vest that allocation privately. Wallet activity remains public.
             </p>
             <p className="small">
-              Private demand. Public fairness. 5 bids in. 1 price out. Winners never named. Testnet prototype with
-              mock assets.
+              Private demand. Public fairness. 5 bids in. 1 price out. No winner list is published. Testnet
+              prototype with mock assets.
             </p>
           </section>
 
           <section id="quickstart" className="doc-block">
             <h2>Quickstart</h2>
             <p className="small">
-              Judge Auction v3 is open on BSC testnet 97 until Jan 18 2027 12:00 UTC. Anyone can mint mock USDC and
+              Judge Auction v3 is open on BSC testnet 97 until{" "}
+              {liveAuction().parameters.closeTime ? formatUtcDate(liveAuction().parameters.closeTime!) : "close"}. Anyone can mint mock USDC and
               seal a bid.
             </p>
             <ol>
               <li>Open the live app: <a href="https://rahaman786mys.github.io/envel/">rahaman786mys.github.io/envel</a>.</li>
               <li>Switch your wallet to BNB Smart Chain Testnet (chain ID 97) and keep a little tBNB for gas.</li>
-              <li>Open Judge Auction v3 (<code>0x29Cf…45EBf</code>); the app points to it by default.</li>
+              <li>Open Judge Auction v3 (<code>{liveAuction().address.slice(0, 6)}…{liveAuction().address.slice(-4)}</code>); the app points to it by default.</li>
               <li>Mint mock USDC: <code>USDCMock.mint(you, amount)</code> (public mint, 6 decimals).</li>
               <li>Approve and wrap the mock USDC into cUSDC, the ERC-7984 confidential wrapper.</li>
               <li>Seal a quantity: encrypt the allocation quantity you are requesting.</li>
@@ -104,7 +107,7 @@ export default function DocsPage() {
                 <tr><td>Settle</td><td>After close, anyone calls <code>requestReveal()</code> (only <code>b3</code> becomes publicly decryptable), then submits the KMS clear value and proof to <code>settle()</code>. <code>p = b3</code>; if <code>p &lt; reserve</code> the auction fails and every bidder is refunded, otherwise the seller is paid <code>3 × p</code>.</td></tr>
                 <tr><td>Claim</td><td>Winner-blind <code>claim()</code>: FHE computes <code>won</code>, <code>pay</code>, <code>refund</code> and <code>allocation = won ? min(quantity, cap) : 0</code>. Every claimer gets an encrypted transfer; only they can read their own result.</td></tr>
                 <tr><td>Vest</td><td>The encrypted allocation becomes a private vesting position. After a cliff, <code>claimVested()</code> computes <code>vested = allocation × elapsed / duration</code> and <code>claimable = max(vested − claimed, 0)</code>, repeatable until fully claimed.</td></tr>
-                <tr><td>Prove</td><td>Every claim maps to a transaction. The proof page links the BscScan hashes for settlement, sealed bids and claims. Public after settle: the clearing price and bid count; never the winner names.</td></tr>
+                <tr><td>Prove</td><td>Every claim maps to a transaction. The proof page links the BscScan hashes for settlement, sealed bids and claims. Public after settle: the clearing price and bid count. The contract never publishes a winner list; wallet activity remains public.</td></tr>
               </tbody>
             </table>
           </section>

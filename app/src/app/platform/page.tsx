@@ -6,6 +6,7 @@ export default function PlatformPage() {
   return (
     <>
       <Section
+        headingLevel={1}
         kick="Platform"
         title={<>One protocol, <span className="italic">four surfaces.</span></>}
         lead="ENVEL is confidential capital-formation infrastructure: an encrypted sale engine with issuer, investor and settlement surfaces on top."

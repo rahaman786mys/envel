@@ -16,6 +16,7 @@ export function Section({
   lead,
   children,
   className = "",
+  headingLevel = 2,
 }: {
   id?: string;
   kick?: string;
@@ -23,14 +24,17 @@ export function Section({
   lead?: ReactNode;
   children?: ReactNode;
   className?: string;
+  /** Semantic heading level. Visual size is unchanged (h-2 class). */
+  headingLevel?: 1 | 2;
 }) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <section id={id} className={`sec ${className}`}>
       <div className="wrap">
         {(kick || title || lead) && (
           <div className="sec-head">
             {kick && <Kick>{kick}</Kick>}
-            {title && <h2 className="h-display h-2">{title}</h2>}
+            {title && <Heading className="h-display h-2">{title}</Heading>}
             {lead && <p>{lead}</p>}
           </div>
         )}

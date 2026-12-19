@@ -31,7 +31,7 @@ Winners get min(quantity, wallet cap) allocated and pay the clearing price; lose
 
 **7/8**
 Then the allocation vests privately: vested = allocation × elapsed / duration in FHE, claimable = max(vested − claimed, 0), repeatable claims. The seller never sees your vesting balance.
-First 5-bid auction settled on BSC testnet: clearing 7.10 cUSDC, 2 losing bids sealed forever, zero winner names.
+First 5-bid auction settled on BSC testnet: clearing 7.10 cUSDC, 2 losing bids sealed forever, no winner list published (wallet activity is public).
 Honest leaks: addresses, timing, count, wrap amounts, clearing price. Not anonymous. Not a mixer.
 
 **8/8**

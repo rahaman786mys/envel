@@ -44,8 +44,8 @@ Scale: 12 · 13 · 15 · 17 · 20 · 24 · 30 · 38 · 48 · 64 · 88 · 120. Bo
 │ [Enter the auction] [Read the proof]                       │
 │ ─────────────────────────────────────────────────────     │
 │  1            0             2                             │
-│  number     winner names    losing bids                    │
-│  revealed                   sealed forever                 │
+│  number     winner list     losing bids                    │
+│  revealed   not published   sealed forever                 │
 ├────────────────────────────────────────────────────────────┤
 │ The room · live Judge Auction + settled demo  (dark panel)│
 ├────────────────────────────────────────────────────────────┤
@@ -53,7 +53,7 @@ Scale: 12 · 13 · 15 · 17 · 20 · 24 · 30 · 38 · 48 · 64 · 88 · 120. Bo
 ├────────────────────────────────────────────────────────────┤
 │ ██ PAPER SECTION: the receipt ██                          │
 │   Settlement receipt · clearing 7.10 · seller 21.30       │
-│   two losing bids sealed · winner names: none             │
+│   two losing bids sealed · no winner list published      │
 │   [see every transaction]                                 │
 ├────────────────────────────────────────────────────────────┤
 │ Who can decrypt what (table)                              │

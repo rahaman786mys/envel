@@ -4,7 +4,7 @@ Rule: every on-screen claim maps to a BscScan tx hash shown in the video descrip
 
 | Time | Beat | Visual (live screen capture) | Voiceover | Proof on screen |
 |---|---|---|---|---|
-| 0:00–0:12 | Hook | Split-screen: explorer auction page ("5 sealed bids · clearing 7.10 · winners never named") beside a bidder's wallet ("You won 1 block · paid 7.10 · refund 5.30") | "Five bids went in. Only one number came out. And the winners were never named." | ENVEL · BSC TESTNET |
+| 0:00–0:12 | Hook | Split-screen: explorer auction page ("5 sealed bids · clearing 7.10 · no winner list") beside a bidder's wallet ("You won 1 block · paid 7.10 · refund 5.30") | "Five bids went in. Only one number came out. And no winner list was ever published." | ENVEL · BSC TESTNET |
 | 0:12–0:25 | Problem | Telegram/DM leak mock + commit–reveal strike list (text cards over screen) | "Token rounds leak their book: public bids, snipers, one leaked screenshot. Commit–reveal still reveals everything before settlement." | "commit–reveal = 2 txs + griefing + full reveal" |
 | 0:25–0:40 | Title + what it is | ENVEL key art 3s → live site hero | "ENVEL: sealed-bid allocation auctions for token sales on BNB Chain, powered by Zama FHE." | 3 blocks · reserve · one price |
 | 0:40–1:05 | Seal bids | Live wallet: mint mock USDC, wrap to cUSDC (pre-wrapped wallets for other bids), type 12.40 → "Seal my bid" → encrypting → wallet confirm → sealed toast; quick cuts of 4 more sealed bids from other wallets | "One transaction per bid. The amount is encrypted in the browser: the contract receives a handle, not a number." | 5 bid tx hashes ticker |

@@ -223,7 +223,7 @@ export function Limitations() {
     <div className="limits">
       <Kick>Honest limitations</Kick>
       <ul>
-        <li>Confidential, not anonymous. Wallet addresses, timing, bid count, wrap activity, contract interactions and the clearing price after settlement are public.</li>
+        <li>Confidential, not anonymous. The contract does not publish a winner list, but wallet activity remains public: addresses, timing, bid count, wrap activity, claims and the clearing price after settlement can be seen and correlated.</li>
         <li>The public wallet cap is a rule, not a secret; the allocation it produces is encrypted.</li>
         <li>Allowlist tiers are public in this prototype; encrypted eligibility credentials are roadmap.</li>
         <li>Stop-out uniform price is not Vickrey. Bidders may shade toward the expected cutoff.</li>
