@@ -22,10 +22,22 @@ const AUCTIONS = [
     ],
   },
   {
-    label: "Judge Auction (open)",
-    address: "0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815",
+    label: "Judge Auction v2 (open)",
+    address: "0x6B72fEfD21E2Fa8ec78b0498956A12398be45851",
     clearing: "not settled yet",
-    notes: "reserve 1 cUSDC · empty allowlist · closes Jan 18 2027 12:00 UTC · settles Jan 19 · anyone can mint mock USDC, wrap and seal a bid",
+    notes: "reserve 1 cUSDC · wallet cap 100 tokens · empty allowlist · closes Jan 18 2027 12:00 UTC · settles Jan 19 · encrypted quantity + encrypted bid per wallet",
+    txs: [
+      ["sealed quantity (w1)", "0xfb7e1957261ed3c7ed92784e76db1a29bd2b18d9a0d5890da8e07448c2a55b1e"],
+      ["sealed bid (w1)", "0x72a9e95f14eac037332d6a19796c74da3da437d5072fbd1aa0088e9f0fad6790"],
+      ["sealed quantity (w3)", "0x4d56a3c755db70d6edf12fad37b06873c255a57d2fbb863a7337451ac89d383c"],
+      ["sealed bid (w3)", "0x030f315a857cddfb17187e58f80983e50a4a26a251dc37e435c72fc8635c3f0d"],
+    ],
+  },
+  {
+    label: "Judge Auction v1 (archived, superseded)",
+    address: "0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815",
+    clearing: "not settled",
+    notes: "first Judge Auction; superseded by v2 (encrypted quantity + FHE wallet cap)",
     txs: [
       ["sealed test bid 1.50", "0x4cfa74803d4898d2b0574c04a1f652824af3567f0e1a1a831edd6f3d50f7aec0"],
       ["sealed test bid 2.00", "0x0e84f56048dd02e23385bc8dde8de501f2e60a5df60561d4060d6a16c16de542"],

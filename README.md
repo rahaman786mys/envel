@@ -2,9 +2,9 @@
 
 > **Testnet prototype — not audited, not legal- or mainnet-ready. No real tokens, funds, or value. Mock assets only. Nothing here is an offer, solicitation, or investment advice. ENVEL is not a VASP/CASP or registered intermediary.**
 
-**5 bids in. 1 price out. Winners never named.**
+**ENVEL is a sealed-bid allocation auction for token sales on BNB Chain, powered by Zama FHE.** A seller offers three strategic allocation blocks to an allowlisted set of bidders. Each bidder seals **one encrypted bid and one encrypted requested quantity** in two encrypted inputs. On-chain FHE ranks the encrypted top three and enforces a **wallet cap inside the ciphertext** at claim (`allocation = won ? min(quantity, cap) : 0`). At close, **only one number ever leaves the envelope: the clearing price (`b3`)**. Winners are never named: each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation.
 
-ENVEL is a sealed-bid allocation auction for token sales on BNB Chain, powered by Zama FHE. A seller offers three strategic allocation blocks to an allowlisted set of bidders. Bidders submit one encrypted bid each in a single transaction. FHE ranks the encrypted top three on-chain. At close, **only one number ever leaves the envelope — the clearing price (`b3`)**. Winners are never named: each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation token.
+**Private demand. Public fairness. 5 bids in. 1 price out. Winners never named.**
 
 Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finance, Season 6)**.
 
