@@ -41,7 +41,7 @@ export default function Home() {
         </div>
 
         <div className="stage-copy">
-          <p className="stage-eyebrow"><span className="rule" />Sealed-bid allocation auctions · BNB Chain</p>
+          <p className="stage-eyebrow"><span className="rule" />Private demand. Public fairness.</p>
           <h1>
             <span className="line"><span>Only one number</span></span>
             <span className="line"><span>ever leaves the</span></span>
