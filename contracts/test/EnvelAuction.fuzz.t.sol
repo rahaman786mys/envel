@@ -29,6 +29,9 @@ contract EnvelAuctionFuzzTest is TestFhevm {
             0,
             1000,
             address(0),
+            600,
+            uint64(block.timestamp),
+            0,
             600
         );
     }

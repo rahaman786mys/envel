@@ -48,6 +48,7 @@ contract EnvelAuction is ZamaMultiChainConfig {
 
     event BidSubmitted(address indexed bidder, uint64 indexed index);
     event QuantityCommitted(address indexed bidder);
+    event VestedClaimed(address indexed bidder);
     event RevealRequested(bytes32 indexed b3Handle);
     event Settled(uint64 clearingPrice, bool failed);
     event Claimed(address indexed bidder);
@@ -70,6 +71,9 @@ contract EnvelAuction is ZamaMultiChainConfig {
     uint64 public immutable emergencyDelay;
     uint64 public immutable walletCap;
     uint8 public immutable requiredTier;
+    uint64 public immutable vestingStart;
+    uint64 public immutable cliffDuration;
+    uint64 public immutable vestingDuration;
     bool public immutable restricted;
 
     // ---------------------------------------------------------------------
@@ -86,6 +90,10 @@ contract EnvelAuction is ZamaMultiChainConfig {
     mapping(address => euint64) private _refundOf;
     mapping(address => euint64) private _allocationOf;
     mapping(address => euint64) private _qtyOf;
+    // vesting ledger (all encrypted per bidder)
+    mapping(address => euint64) private _claimedOf;
+    mapping(address => euint64) private _claimableOf;
+    mapping(address => bool) public fullyClaimed;
 
     // ---------------------------------------------------------------------
     // Public state
@@ -127,13 +135,17 @@ contract EnvelAuction is ZamaMultiChainConfig {
         uint8 requiredTier_,
         uint64 walletCap_,
         address auditor_,
-        uint64 emergencyDelay_
+        uint64 emergencyDelay_,
+        uint64 vestingStart_,
+        uint64 cliffDuration_,
+        uint64 vestingDuration_
     ) {
         if (address(cUSDC_) == address(0) || seller_ == address(0)) revert BadParams();
         if (reservePrice_ == 0 || reservePrice_ > type(uint64).max - 1) revert BadParams();
         if (closeTime_ <= block.timestamp) revert BadParams();
         if (emergencyDelay_ == 0) revert BadParams();
         if (walletCap_ == 0) revert BadParams();
+        if (vestingDuration_ == 0 || cliffDuration_ > vestingDuration_) revert BadParams();
         if (tiers_.length != 0 && tiers_.length != allowlist_.length) revert BadParams();
         if (auditor_ == seller_) revert BadParams();
         if (auditor_ != address(0)) {
@@ -151,6 +163,9 @@ contract EnvelAuction is ZamaMultiChainConfig {
         emergencyDelay = emergencyDelay_;
         walletCap = walletCap_;
         requiredTier = requiredTier_;
+        vestingStart = vestingStart_;
+        cliffDuration = cliffDuration_;
+        vestingDuration = vestingDuration_;
 
         restricted = allowlist_.length > 0;
         for (uint256 i = 0; i < allowlist_.length; i++) {
@@ -384,6 +399,50 @@ contract EnvelAuction is ZamaMultiChainConfig {
     }
 
     // ---------------------------------------------------------------------
+    // Confidential vesting (extends the encrypted allocation)
+    // ---------------------------------------------------------------------
+    /// @notice Privately claim the vested part of your encrypted allocation.
+    /// @dev Linear vesting after a cliff. `vested = allocation * elapsed / duration` computed in FHE;
+    ///      claimable = max(vested - claimed, 0); claimed += claimable. Only the bidder can decrypt the result.
+    ///      Requires a successful settlement and an auction claim first (failed auctions never vest).
+    ///      Bound: allocation * vestingDuration must fit in uint64 (documented; demo units are small).
+    function claimVested() external nonReentrant returns (euint64) {
+        if (!settled || failed) revert NotSettled();
+        if (!claimed[msg.sender]) revert NothingToClaim();
+        if (fullyClaimed[msg.sender]) revert AlreadyClaimed();
+
+        uint256 nowTs = block.timestamp;
+        uint64 elapsed = nowTs > vestingStart ? uint64(nowTs - vestingStart) : 0;
+        euint64 allocation = _allocationOf[msg.sender];
+        euint64 zero = FHE.asEuint64(0);
+        euint64 vested;
+
+        if (elapsed < cliffDuration) {
+            vested = zero;
+        } else if (elapsed >= vestingDuration) {
+            vested = allocation;
+        } else {
+            euint64 scaled = FHE.mul(allocation, FHE.asEuint64(elapsed));
+            vested = FHE.div(scaled, vestingDuration);
+        }
+
+        euint64 claimedBefore = _claimedOf[msg.sender];
+        ebool hasMore = FHE.ge(vested, claimedBefore);
+        euint64 claimable = FHE.select(hasMore, FHE.sub(vested, claimedBefore), zero);
+
+        _claimableOf[msg.sender] = claimable;
+        _claimedOf[msg.sender] = FHE.add(claimedBefore, claimable);
+        FHE.allowThis(_claimableOf[msg.sender]);
+        FHE.allow(_claimableOf[msg.sender], msg.sender);
+        FHE.allowThis(_claimedOf[msg.sender]);
+
+        if (elapsed >= vestingDuration) fullyClaimed[msg.sender] = true;
+
+        emit VestedClaimed(msg.sender);
+        return claimable;
+    }
+
+    // ---------------------------------------------------------------------
     // Views (handles only — decryption via Zama SDK user-decrypt with ACL)
     // ---------------------------------------------------------------------
     function bidOf(address bidder) external view returns (euint64) {
@@ -400,6 +459,14 @@ contract EnvelAuction is ZamaMultiChainConfig {
 
     function quantityOf(address bidder) external view returns (euint64) {
         return _qtyOf[bidder];
+    }
+
+    function claimableOf(address bidder) external view returns (euint64) {
+        return _claimableOf[bidder];
+    }
+
+    function claimedOf(address bidder) external view returns (euint64) {
+        return _claimedOf[bidder];
     }
 
     function topSlots() external view returns (euint64, euint64, euint64) {

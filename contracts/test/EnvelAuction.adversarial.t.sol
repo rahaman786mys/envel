@@ -54,7 +54,10 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
             0,
             1000,
             auditor,
-            emergencyDelay == 0 ? EMERGENCY_DELAY : emergencyDelay
+            emergencyDelay == 0 ? EMERGENCY_DELAY : emergencyDelay,
+            uint64(block.timestamp),
+            0,
+            600
         );
     }
 
@@ -184,7 +187,10 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
             0,
             1000,
             seller,
-            EMERGENCY_DELAY
+            EMERGENCY_DELAY,
+            uint64(block.timestamp),
+            0,
+            600
         );
         vm.expectRevert(EnvelAuction.BadParams.selector);
         new EnvelAuction(
@@ -197,7 +203,10 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
             0,
             1000,
             alice.addr,
-            EMERGENCY_DELAY
+            EMERGENCY_DELAY,
+            uint64(block.timestamp),
+            0,
+            600
         );
     }
 

@@ -53,7 +53,10 @@ contract EnvelAuctionTest is TestFhevm {
             0,
             1000,
             auditor,
-            emergencyDelay == 0 ? EMERGENCY_DELAY : emergencyDelay
+            emergencyDelay == 0 ? EMERGENCY_DELAY : emergencyDelay,
+            uint64(block.timestamp),
+            0,
+            600
         );
     }
 
@@ -226,7 +229,10 @@ contract EnvelAuctionTest is TestFhevm {
             0,
             4,
             auditor,
-            EMERGENCY_DELAY
+            EMERGENCY_DELAY,
+            uint64(block.timestamp),
+            0,
+            600
         );
         // bidder commits quantity 10 but the cap is 4
         (externalEuint64 encQ, bytes memory proofQ) = encryptUint64(10, address(capped), alice.addr);

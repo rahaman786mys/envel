@@ -17,6 +17,9 @@ contract Deploy is Script {
         uint64 emergencyDelay = uint64(vm.envUint("EMERGENCY_DELAY"));
         uint64 walletCap = uint64(vm.envOr("WALLET_CAP", uint256(1000)));
         uint8 requiredTier = uint8(vm.envOr("REQUIRED_TIER", uint256(0)));
+        uint64 vestingStart = uint64(vm.envOr("VESTING_START", uint256(closeTime)));
+        uint64 cliffDuration = uint64(vm.envOr("CLIFF_DURATION", uint256(0)));
+        uint64 vestingDuration = uint64(vm.envOr("VESTING_DURATION", uint256(365 days)));
 
         address[] memory allowlist = new address[](0);
         uint8[] memory tiers = new uint8[](0);
@@ -32,7 +35,10 @@ contract Deploy is Script {
             requiredTier,
             walletCap,
             auditor,
-            emergencyDelay
+            emergencyDelay,
+            vestingStart,
+            cliffDuration,
+            vestingDuration
         );
         vm.stopBroadcast();
 

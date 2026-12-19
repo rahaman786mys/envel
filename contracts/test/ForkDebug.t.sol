@@ -36,6 +36,9 @@ contract ForkDebug is Test {
             0,
             1000,
             address(0),
+            600,
+            uint64(block.timestamp),
+            0,
             600
         );
         bytes32 handle = 0x1a905d29292f7d03dddc9c53c851aff94584a5cca40000000000000000610500;
