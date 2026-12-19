@@ -19,8 +19,8 @@ export default function Home() {
               without publishing individual investor behavior.
             </p>
             <div className="phero-cta">
-              <Link className="pbtn pbtn--wax" href="/app">Launch a confidential sale</Link>
-              <Link className="pbtn pbtn--line" href="/proof">Explore the live proof</Link>
+              <Link className="pbtn pbtn--wax" href="/judge">Experience ENVEL (90 s, no wallet)</Link>
+              <Link className="pbtn pbtn--line" href="/proof">Verify a settlement</Link>
             </div>
             <p className="phero-meta">BNB testnet 97 · mock assets · confidential, not anonymous</p>
           </div>

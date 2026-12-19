@@ -28,7 +28,7 @@ export default function ProofPage() {
         </div>
       </Section>
 
-      <Section kick="What each proof establishes" title="Proves, public, encrypted, not proved.">
+      <Section kick="What each proof establishes" title="What each proof establishes">
         <div className="ptable">
           <table>
             <thead>
@@ -52,14 +52,22 @@ export default function ProofPage() {
         </div>
       </Section>
 
-      <Section kick="Accounting" title="The numbers reconcile." lead="From the v1 settlement: every documented amount is consistent with the public clearing price.">
-        <div className="receipt2">
-          <div className="rk">Accounting result · {v1.version} · {v1.address.slice(0, 10)}…</div>
-          <div className="rrow"><span>Sum of sealed bids (test wallets)</span><b>40.90 cUSDC</b></div>
-          <div className="rrow"><span>Seller proceeds = 3 × {formatUnits6(v1.settlement.clearingPriceRaw)}</span><b>21.30 cUSDC</b></div>
-          <div className="rrow"><span>Encrypted refunds (winners 5.30 + 2.70 + 0; losers 6.40 + 5.20)</span><b>19.60 cUSDC</b></div>
-          <div className="rrow"><span>Reconciliation</span><b>21.30 + 19.60 = 40.90 ✓</b></div>
-        </div>
+      <Section kick="Accounting" title="Reconciliation of the disclosed test fixture." lead="These figures come from the team's own disclosed test wallets, not from protocol output. They are shown because they reconcile the public clearing price.">
+        <details className="fixture">
+          <summary>Owner-disclosed test fixture (reconciliation) — not protocol output</summary>
+          <div className="receipt2" style={{ marginTop: 14 }}>
+            <div className="rk">Accounting result · {v1.version} · {v1.address.slice(0, 10)}…</div>
+            <div className="rrow"><span>Sum of sealed bids (test wallets)</span><b>40.90 cUSDC</b></div>
+            <div className="rrow"><span>Seller proceeds = 3 × {formatUnits6(v1.settlement.clearingPriceRaw)}</span><b>21.30 cUSDC</b></div>
+            <div className="rrow"><span>Encrypted refunds (winners 5.30 + 2.70 + 0; losers 6.40 + 5.20)</span><b>19.60 cUSDC</b></div>
+            <div className="rrow"><span>Reconciliation</span><b>21.30 + 19.60 = 40.90 ✓</b></div>
+          </div>
+          <p className="small" style={{ marginTop: 10 }}>
+            Why shown: to demonstrate that the escrow, the seller proceeds and the encrypted refunds are internally
+            consistent. Why collapsed: these individual amounts were disclosed by the owner for demonstration and are
+            not values the protocol publishes. They are excluded from the Judge Mode, Glass Vault, Passport and film.
+          </p>
+        </details>
       </Section>
 
       <Section kick="Verification" title="Source, tests and records.">
