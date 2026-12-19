@@ -15,6 +15,7 @@ import {
   usdcMockAbi,
 } from "@/lib/config";
 import { getZamaSdk } from "@/lib/zama";
+import { CATEGORY_META, byAddress } from "@/lib/evidence";
 
 const PHASES = ["Open", "Closed", "Revealed", "Settled", "Failed", "Cancelled"] as const;
 const fmt = (v?: bigint) => (v === undefined ? "…" : formatUnits(v, 6));
@@ -53,7 +54,7 @@ export function AuctionRoom() {
   const onChain = chainId === BSC_TESTNET.id;
   const auction = { address: auctionAddr, abi: auctionAbi } as const;
 
-  const { data: phase, refetch: refetchPhase } = useReadContract({ ...auction, functionName: "phase" });
+  const { data: phase, refetch: refetchPhase, isError: phaseError } = useReadContract({ ...auction, functionName: "phase" });
   const { data: bidCount, refetch: refetchCount } = useReadContract({ ...auction, functionName: "bidCount" });
   const { data: clearingPrice } = useReadContract({ ...auction, functionName: "clearingPrice" });
   const { data: reservePrice } = useReadContract({ ...auction, functionName: "reservePrice" });
@@ -112,6 +113,10 @@ export function AuctionRoom() {
 
   const phaseNum = phase !== undefined ? Number(phase) : undefined;
   const phaseName = phaseNum !== undefined ? PHASES[phaseNum] ?? "?" : "…";
+  const known = byAddress(auctionAddr);
+  const category = known?.category ?? (phaseNum !== undefined ? (phaseNum >= 3 ? "COMPLETED_AUCTION" : "LIVE_AUCTION") : undefined);
+  const loading = phaseNum === undefined && !phaseError;
+  const unavailable = phaseError;
   const amountWei = useMemo(() => {
     try {
       const [i, f = ""] = amount.split(".");
@@ -254,7 +259,10 @@ export function AuctionRoom() {
     <div className="room2">
       <div className="room2-head">
         <div>
-          <div className="envel-kicker" style={{ color: "var(--gold-2)" }}>Investor cockpit · sealed-bid allocation</div>
+          <div className="flex">
+            <span className="envel-kicker" style={{ color: "var(--gold-2)" }}>Investor cockpit · sealed-bid allocation</span>
+            {category && <span className={`pchip ${CATEGORY_META[category].tone}`}>{CATEGORY_META[category].label}</span>}
+          </div>
           <div className="room2-title">ENVEL Auction</div>
           <div className="room2-addr">
             {auctionAddr.slice(0, 10)}…{auctionAddr.slice(-6)} · BSC testnet 97 ·{" "}
@@ -262,8 +270,8 @@ export function AuctionRoom() {
           </div>
         </div>
         <div className="room2-phase">
-          <span className={`phase2 ${phaseNum === 0 ? "open" : ""}`}><span className="dot" />{phaseName}</span>
-          <span className="room2-count">{phaseNum === 0 ? `closes in ${countdown}` : "closed"}</span>
+          <span className={`phase2 ${phaseNum === 0 ? "open" : ""}`}><span className="dot" />{loading ? "Loading auction status…" : unavailable ? "Current status unavailable" : phaseName}</span>
+          <span className="room2-count">{phaseNum === 0 ? `closes in ${countdown}` : phaseNum !== undefined ? "closed" : ""}</span>
         </div>
       </div>
 

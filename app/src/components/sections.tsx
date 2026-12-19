@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, Kick } from "./blocks";
+import { AUCTIONS, CATEGORY_META, addressUrl, auctionQuery, completedAuctions, formatUnits6, liveAuction } from "@/lib/evidence";
 
 /* ---------------- launch console (hero visual) ---------------- */
 export function LaunchConsole() {
@@ -118,47 +119,66 @@ export function EngineFlow() {
   );
 }
 
-/* ---------------- proof progression ---------------- */
+/* ---------------- proof progression (driven by the evidence model) ---------------- */
 export function ProofCards() {
-  const cards = [
-    {
-      ver: "V1",
-      title: "Confidential price discovery",
-      addr: "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39",
-      items: ["Only b3 publicly revealed", "KMS proof verified on-chain", "Winner names not published", "Losing bids remain sealed"],
-      proof: "5 sealed bids, clearing 7.10 cUSDC, seller paid 21.30, 2 losing bids sealed forever, 0 winner addresses.",
-    },
-    {
-      ver: "V2",
-      title: "Private quantity and caps",
-      addr: "0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889",
-      items: ["Requested quantity encrypted", "Wallet cap applied inside FHE", "Example: requested 50, allocated 25", "Actual deployed proof data"],
-      proof: "w1 asked 50 and received 25 (cap), w3 20, w5 10; clearing 6.00 cUSDC; only b3 revealed.",
-    },
-    {
-      ver: "V3",
-      title: "Confidential vesting",
-      addr: "0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E",
-      items: ["Encrypted allocation", "Encrypted claimed amount", "Private claimable calculation", "Repeatable vesting claims"],
-      proof: "w1 allocation 25 → claimable 25 fully claimed; w2 15 fully claimed; seller never saw vesting balances.",
-    },
-  ];
   return (
     <div className="proof-grid">
-      {cards.map((c) => (
-        <div className="proof-card" key={c.ver}>
-          <div className="ver"><b>{c.ver}</b><span className="pchip pchip--gold">BSC testnet 97</span></div>
-          <h3>{c.title}</h3>
-          <div className="addr">{c.addr}</div>
-          <ul>{c.items.map((i) => <li key={i}>{i}</li>)}</ul>
-          <p className="small" style={{ marginTop: 12 }}>{c.proof}</p>
-          <div className="btns">
-            <Link className="pbtn pbtn--ink pbtn--sm" href="/proof">View proof</Link>
-            <a className="pbtn pbtn--ghost pbtn--sm" href={`https://testnet.bscscan.com/address/${c.addr}`} target="_blank" rel="noreferrer">Transactions</a>
-            <a className="pbtn pbtn--ghost pbtn--sm" href="https://github.com/rahaman786mys/envel/tree/main/contracts/src" target="_blank" rel="noreferrer">Source</a>
+      {completedAuctions().map((a) => {
+        const meta = CATEGORY_META[a.category];
+        const price = formatUnits6(a.settlement.clearingPriceRaw);
+        return (
+          <div className="proof-card" key={a.id}>
+            <div className="ver">
+              <b>{a.version.toUpperCase()}</b>
+              <span className={`pchip ${meta.tone}`}>{meta.label}</span>
+            </div>
+            <h3>{a.title.replace(/^v\d · /, "")}</h3>
+            <div className="addr">{a.address}</div>
+            <ul>
+              {a.features.slice(0, 4).map((f) => <li key={f}>{f}</li>)}
+            </ul>
+            <p className="small" style={{ marginTop: 12 }}>
+              {price ? `Clearing price ${price} cUSDC. ` : ""}
+              {a.sourceVerification === "verified" ? "Source verified on Sourcify." : "Source not yet verified."}
+            </p>
+            <div className="btns">
+              <Link className="pbtn pbtn--ink pbtn--sm" href={auctionQuery(a.address)}>View proof</Link>
+              <a className="pbtn pbtn--ghost pbtn--sm" href={addressUrl(a.address)} target="_blank" rel="noreferrer">Transactions</a>
+              <a className="pbtn pbtn--ghost pbtn--sm" href="https://github.com/rahaman786mys/envel/tree/main/contracts/src" target="_blank" rel="noreferrer">Source</a>
+            </div>
           </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------- two clear demonstration paths ---------------- */
+export function DemoPaths() {
+  const live = liveAuction();
+  const flagship = AUCTIONS.find((a) => a.id === "v3-vesting-demo")!;
+  return (
+    <div className="grid-2">
+      <div className="pcard dark">
+        <span className="pchip pchip--green">{CATEGORY_META.LIVE_AUCTION.label}</span>
+        <h3 style={{ marginTop: 12 }}>Open current auction</h3>
+        <p>{live.description}</p>
+        <div className="mono-sm mt-2" style={{ color: "var(--char-muted)", wordBreak: "break-all" }}>{live.address}</div>
+        <div className="flex mt-3">
+          <Link className="pbtn pbtn--gold pbtn--sm" href={auctionQuery(live.address)}>Enter live auction</Link>
+          <a className="pbtn pbtn--line pbtn--sm" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href={addressUrl(live.address)} target="_blank" rel="noreferrer">View contract</a>
         </div>
-      ))}
+      </div>
+      <div className="pcard">
+        <span className={`pchip ${CATEGORY_META.COMPLETED_AUCTION.tone}`}>{CATEGORY_META.COMPLETED_AUCTION.label}</span>
+        <h3 style={{ marginTop: 12 }}>Explore completed settlement</h3>
+        <p>{flagship.description}</p>
+        <div className="mono-sm mt-2" style={{ color: "var(--ink-3)", wordBreak: "break-all" }}>{flagship.address}</div>
+        <div className="flex mt-3">
+          <Link className="pbtn pbtn--ink pbtn--sm" href={auctionQuery(flagship.address)}>Inspect completed auction</Link>
+          <Link className="pbtn pbtn--ghost pbtn--sm" href="/settlement">Settlement Room</Link>
+        </div>
+      </div>
     </div>
   );
 }
