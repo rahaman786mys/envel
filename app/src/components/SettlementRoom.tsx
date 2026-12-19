@@ -16,11 +16,12 @@ import {
   byAddress,
   byId,
   formatUnits6,
+  phaseDetail,
   phaseLabel,
   txUrl,
   type AuctionEvidence,
 } from "@/lib/evidence";
-import { formatDuration, formatUtcDate, parseDurationSeconds, shortAddress, shortHash } from "@/lib/format";
+import { formatSchedule, formatUtcDate, parseDurationSeconds, shortAddress, shortHash } from "@/lib/format";
 import { capsFor } from "@/lib/versions";
 import { PrivacyTable } from "./sections";
 
@@ -37,10 +38,6 @@ function documentedBidCount(a: AuctionEvidence): string {
   return "Not recorded";
 }
 
-function readableDuration(text?: string): string {
-  const s = parseDurationSeconds(text);
-  return s === undefined ? "Not recorded" : formatDuration(s);
-}
 
 function recordStatus(a: AuctionEvidence): { label: string; tone: string } {
   const s = auctionState(a);
@@ -138,7 +135,7 @@ export function SettlementRoom() {
 
   const vesting = record?.parameters.vesting;
   const vestLabel = vesting
-    ? `${vesting.start} · cliff ${readableDuration(vesting.cliff)} · ${readableDuration(vesting.duration)}`
+    ? `${vesting.start} · ${formatSchedule(parseDurationSeconds(vesting.cliff), parseDurationSeconds(vesting.duration))}`
     : caps
       ? "None in this version"
       : "—";
@@ -173,7 +170,7 @@ export function SettlementRoom() {
             Reserve {r.parameters.reservePriceRaw ? fmt6(r.parameters.reservePriceRaw) : "not recorded"} cUSDC · wallet cap{" "}
             {c.walletCap ? `${r.parameters.walletCap ?? "not recorded"} tokens` : "not part of this version"} ·{" "}
             {c.vesting && r.parameters.vesting
-              ? `vesting ${r.parameters.vesting.start}, cliff ${readableDuration(r.parameters.vesting.cliff)}, ${readableDuration(r.parameters.vesting.duration)}`
+              ? `vesting ${r.parameters.vesting.start} · ${formatSchedule(parseDurationSeconds(r.parameters.vesting.cliff), parseDurationSeconds(r.parameters.vesting.duration))}`
               : "no vesting"}
             .
           </>
@@ -346,6 +343,7 @@ export function SettlementRoom() {
             {record && <span className="pchip">Version {record.version.toUpperCase()}</span>}
             <span className="pchip">BNB testnet · chain 97</span>
           </div>
+          <p className="r5-settle-statusnote">{phaseDetail(phaseNum) ?? (record ? AUCTION_STATE_META[auctionState(record)].description : "No documented record for this address. The live phase is read from the contract when available.")}</p>
           <h2 className="r5-settle-title">{title}</h2>
           <p className="r5-settle-desc">{description}</p>
           <div className="r5-settle-addr">

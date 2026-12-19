@@ -99,9 +99,9 @@ export function phaseLabel(phase?: bigint | number): string | undefined {
 /** Lifecycle state of a recorded auction, as presented in the UI. */
 export type AuctionState = "OPEN" | "SETTLED" | "FAILED";
 export const AUCTION_STATE_META: Record<AuctionState, { label: string; tone: string; description: string }> = {
-  OPEN: { label: "Open", tone: "pchip--green", description: "Accepting sealed bids." },
-  SETTLED: { label: "Settled", tone: "pchip--gold", description: "Clearing price fixed and KMS-verified on chain." },
-  FAILED: { label: "Failed", tone: "pchip--wax", description: "No valid sale; every bidder is fully refunded." },
+  OPEN: { label: "Open", tone: "pchip--green", description: "Not settled in the record. The live phase is read from the contract when available." },
+  SETTLED: { label: "Settled", tone: "pchip--gold", description: "Clearing price recorded; the settle transaction checked the KMS proof on chain." },
+  FAILED: { label: "Failed", tone: "pchip--wax", description: "No valid sale; bidders are entitled to a full refund (entitlement is not a completed transfer)." },
 };
 export function auctionState(a: AuctionEvidence): AuctionState {
   if (a.settlement.failed) return "FAILED";
@@ -109,9 +109,24 @@ export function auctionState(a: AuctionEvidence): AuctionState {
   return "OPEN";
 }
 
+/** Longer human description of an on-chain phase (contract enum order). */
+export const PHASE_DETAIL: Record<(typeof PHASE_LABELS)[number], string> = {
+  Open: "Accepting sealed bids.",
+  Closed: "Bidding closed · awaiting requestReveal.",
+  Revealed: "Reveal requested via requestReveal() · the clearing-price handle is publicly decryptable · awaiting settlement.",
+  Settled: "Settled · clearing price recorded; the KMS proof was checked on chain.",
+  Failed: "Failed · no valid sale. Bidders are entitled to refunds; entitlement is not a completed transfer.",
+  Cancelled: "Cancelled.",
+};
+export function phaseDetail(phase?: bigint | number): string | undefined {
+  if (phase === undefined) return undefined;
+  const label = PHASE_LABELS[Number(phase)];
+  return label ? PHASE_DETAIL[label] : "Unavailable";
+}
+
 export const CATEGORY_META: Record<DemoCategory, { label: string; description: string; tone: string }> = {
   LIVE_AUCTION: {
-    label: "Live auction",
+    label: "Current auction",
     description: "A current deployed auction. Interaction is supported according to its observed on-chain state.",
     tone: "pchip--green",
   },

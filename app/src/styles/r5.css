@@ -271,6 +271,10 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   margin: 0; font-size: 13px; line-height: 1.6; color: var(--r5-ink-3);
   border-left: 2px solid var(--r5-rule); padding-left: 14px;
 }
+.r5-illus-assumptions {
+  margin: 10px 0 0; font-family: var(--mono); font-size: 12px; line-height: 1.6;
+  letter-spacing: .02em; color: var(--r5-ink-3);
+}
 .r5-compare--compact { padding: 22px 24px 20px; box-shadow: none; }
 .r5-compare--compact .r5-compare-lead { font-size: 14.5px; min-height: 0; }
 .r5-compare--compact .r5-book-head, .r5-compare--compact .r5-book-row { padding: 8px 12px; gap: 8px 12px; }

@@ -128,7 +128,7 @@ export function JudgeMode() {
           <div className="judge-k">Demonstration complete</div>
           <h2>That is ENVEL.</h2>
           <p className="lead">
-            Confidential capital formation: anyone can verify the rules were followed without learning individual
+            Confidential capital formation: the settlement can be checked on chain without publishing individual
             bids, allocations or vesting balances. The public record shows what happened; the encrypted values stay
             private.
           </p>
@@ -151,7 +151,7 @@ export function JudgeMode() {
       ) : step === 0 ? (
         <div className="judge-step r5-jstep">
           <div className="judge-k">01 · The problem</div>
-          <h2>A public book leaks demand. A sealed book does not.</h2>
+          <h2>A public book exposes strategy. A sealed book keeps bids encrypted.</h2>
           <AuctionComparison headingLevel={3} compact />
           <div className="judge-nav r5-jnav">
             <span className="small">Use ← → or the controls. Every step is skippable. No wallet required.</span>

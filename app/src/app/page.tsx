@@ -15,7 +15,7 @@ import {
   liveAuction,
   txUrl,
 } from "@/lib/evidence";
-import { formatUtcDate } from "@/lib/format";
+import { formatSchedule, formatUtcDate, parseDurationSeconds } from "@/lib/format";
 
 export default function Home() {
   const live = liveAuction();
@@ -117,7 +117,7 @@ export default function Home() {
               </div>
               <div>
                 <span>Vesting</span>
-                <b className="r5-tnum">{live.parameters.vesting?.duration ?? "30 days"}</b>
+                <b className="r5-tnum">{formatSchedule(parseDurationSeconds(live.parameters.vesting?.cliff), parseDurationSeconds(live.parameters.vesting?.duration))}</b>
               </div>
               <div>
                 <span>Closing time</span>

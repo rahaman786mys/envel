@@ -11,7 +11,7 @@ import {
   formatUnits6,
   txUrl,
 } from "@/lib/evidence";
-import { formatDuration, formatUtcDate, parseDurationSeconds } from "@/lib/format";
+import { formatSchedule, formatUtcDate, parseDurationSeconds } from "@/lib/format";
 
 export default function ProofPage() {
   const completed = completedAuctions();
@@ -65,7 +65,7 @@ export default function ProofPage() {
           </div>
           <div className="r5-proof-feature-side">
             <div className="r5-proof-pricebox">
-              <div className="r5-proof-price-k">Public clearing price · the only bid-derived value revealed</div>
+              <div className="r5-proof-price-k">Public clearing price · the only bid-derived value made publicly decryptable</div>
               <div className="r5-proof-price r5-tnum">
                 {flagPrice}
                 <small>cUSDC</small>
@@ -82,8 +82,7 @@ export default function ProofPage() {
               <div className="r5-proof-vest">
                 <span>Vesting schedule</span>
                 <b>
-                  {vesting.start} · cliff {formatDuration(parseDurationSeconds(vesting.cliff))} ·{" "}
-                  {formatDuration(parseDurationSeconds(vesting.duration))}
+                  {vesting.start} · {formatSchedule(parseDurationSeconds(vesting.cliff), parseDurationSeconds(vesting.duration))}
                 </b>
               </div>
             )}

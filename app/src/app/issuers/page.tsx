@@ -85,7 +85,7 @@ export default function IssuersPage() {
       <Section
         kick="Issuer dashboard"
         title="Watch the sale without reading the book."
-        lead="The dashboard reports state anyone can verify on-chain. It never shows an individual bid, quantity, refund, allocation or vesting balance."
+        lead="The dashboard reports state that is public on-chain. It does not show an individual bid, quantity, refund, allocation or vesting balance."
       >
         <Card dark num="Launch Studio · live view" title="Sale overview">
           <div className="grid-3 mt-2">

@@ -164,7 +164,7 @@ export function GlassVault({ compact = false }: { compact?: boolean }) {
         kicker: "04 · The reveal",
         title: "One public clearing price",
         caption:
-          "The KMS proof is verified on-chain in settle(). Source verification (Sourcify) is a different check and is reported separately.",
+          "After requestReveal, the public decryption of b3 is obtained and its KMS proof is checked on-chain in settle(). Source verification (Sourcify) is a different check and is reported separately.",
         render: () => (
           <div className="r5-gv-reveal">
             <div className="r5-gv-receipt">
@@ -212,8 +212,9 @@ export function GlassVault({ compact = false }: { compact?: boolean }) {
                 <div className="r5-gv-evk r5-gv-evk--protected">Protected</div>
                 <ul>
                   <li>bid amounts and quantities</li>
-                  <li>allocations and refunds (bidder only)</li>
-                  <li>vesting balances (bidder only)</li>
+                  <li>allocations (bidder&apos;s own; seller delivery access)</li>
+                  <li>refunds and vesting balances (bidder only)</li>
+                  <li>auditor access only if authorized</li>
                   <li>winner list — not published; wallet activity is public</li>
                 </ul>
               </div>

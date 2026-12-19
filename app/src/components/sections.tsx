@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Card } from "./blocks";
 import { AUCTIONS, CATEGORY_META, FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, auctionQuery, byId, completedAuctions, formatUnits6, liveAuction } from "@/lib/evidence";
+import { PERMISSION_ROWS, accessLabel } from "@/lib/permissions";
+import { formatSchedule, parseDurationSeconds } from "@/lib/format";
 
 /* ---------------- launch console (flagship completed auction) ---------------- */
 export function LaunchConsole() {
@@ -28,7 +30,7 @@ export function LaunchConsole() {
         <div className="console-row"><span>Clearing price</span><b className="gold">{price} cUSDC</b></div>
         <div className="console-row"><span>Winner list</span><b>not published</b></div>
         <div className="console-row"><span>Wallet cap</span><b>{a.parameters.walletCap ?? "n/a"} tokens</b></div>
-        <div className="console-row"><span>Vesting</span><b>{a.parameters.vesting?.duration ?? "n/a"}</b></div>
+        <div className="console-row"><span>Vesting</span><b>{a.parameters.vesting ? formatSchedule(parseDurationSeconds(a.parameters.vesting.cliff), parseDurationSeconds(a.parameters.vesting.duration)) : "n/a"}</b></div>
         <div className="console-row"><span>Source verification</span><b>{a.sourceVerification === "verified" ? "Sourcify ✓" : "not yet verified"}</b></div>
       </div>
       <div className="console-foot">
@@ -163,11 +165,11 @@ export function DemoPaths() {
     <div className="grid-2">
       <div className="pcard dark">
         <span className="pchip pchip--green">{CATEGORY_META.LIVE_AUCTION.label}</span>
-        <h3 style={{ marginTop: 12 }}>Open current auction</h3>
+        <h3 style={{ marginTop: 12 }}>Current auction</h3>
         <p>{live.description}</p>
         <div className="mono-sm mt-2" style={{ color: "var(--char-muted)", wordBreak: "break-all" }}>{live.address}</div>
         <div className="flex mt-3">
-          <Link className="pbtn pbtn--gold pbtn--sm" href={auctionQuery(live.address)}>Enter live auction</Link>
+          <Link className="pbtn pbtn--gold pbtn--sm" href={auctionQuery(live.address)}>Open the auction</Link>
           <a className="pbtn pbtn--line pbtn--sm" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href={addressUrl(live.address)} target="_blank" rel="noreferrer">View contract</a>
         </div>
       </div>
@@ -187,32 +189,36 @@ export function DemoPaths() {
 
 /* ---------------- privacy table ---------------- */
 export function PrivacyTable() {
-  const rows: [string, string, string, string, string][] = [
-    ["Bid price", "No", "Own bid", "No", "Optional"],
-    ["Requested quantity", "No", "Own quantity", "No", "Optional"],
-    ["Clearing price", "Yes", "Yes", "Yes", "Yes"],
-    ["Allocation", "No", "Own allocation", "Delivery-only access", "Optional"],
-    ["Refund", "No", "Own refund", "No", "Optional"],
-    ["Vesting balance", "No", "Own balance", "No", "Optional"],
-  ];
+  const roles = ["public", "investor", "issuer", "auditor"] as const;
+  const headers = { public: "Public", investor: "Bidder", issuer: "Seller", auditor: "Auditor" };
   return (
     <div className="ptable">
       <table>
         <thead>
-          <tr><th>Data type</th><th>Public</th><th>Bidder</th><th>Seller</th><th>Auditor</th></tr>
+          <tr>
+            <th>Data type</th>
+            {roles.map((r) => (
+              <th key={r}>{headers[r]}</th>
+            ))}
+          </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r[0]}>
-              <td data-label="Data type">{r[0]}</td>
-              <td data-label="Public" className={r[1] === "Yes" ? "pub" : "enc"}>{r[1]}</td>
-              <td data-label="Bidder" className={r[2].startsWith("Own") ? "own" : "enc"}>{r[2]}</td>
-              <td data-label="Seller" className={r[3] === "Yes" ? "pub" : "enc"}>{r[3]}</td>
-              <td data-label="Auditor" className="enc">{r[4]}</td>
+          {PERMISSION_ROWS.map((row) => (
+            <tr key={row.id}>
+              <td data-label="Data type">{row.row}</td>
+              {roles.map((r) => (
+                <td key={r} data-label={headers[r]} className={row[r] === "public" ? "pub" : row[r] === "own" ? "own" : "enc"}>
+                  {accessLabel(row, r)}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
       </table>
+      <p className="small mt-2">
+        Access describes the documented contract ACL. Optional auditor access exists only where a deployment grants it,
+        and never creates a public view. The contract does not publish a winner list; wallet activity remains public.
+      </p>
     </div>
   );
 }

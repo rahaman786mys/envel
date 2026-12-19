@@ -9,6 +9,9 @@ import {
   byId,
   formatUnits6,
 } from "@/lib/evidence";
+import { formatTokenAmount } from "@/lib/format";
+import { ILLUSTRATIVE_ASSUMPTIONS, ILLUSTRATIVE_BIDS, illustrativeResult } from "@/lib/illustrative";
+import { PERMISSION_ROWS, accessLabel, type RoleId } from "@/lib/permissions";
 
 const FLAGSHIP = byId(FLAGSHIP_COMPLETED_AUCTION_ID)!;
 const SEALED_BIDS = FLAGSHIP.transactions.filter((t) => t.label.startsWith("sealed bid")).length;
@@ -29,9 +32,9 @@ export function SealedMarketHero() {
           <span className="italic r5-gold-italic">for public blockchains.</span>
         </h1>
         <p className="r5-hero-lead">
-          ENVEL turns a token sale into sealed-bid demand. Bid prices and quantities are encrypted in the
-          browser, ranked by Zama FHE without ever being decrypted, and settled at one public clearing price
-          that anyone can verify on chain.
+          ENVEL turns token sales into sealed-bid auctions. Investors encrypt their price and quantity in the
+          browser. Zama FHE ranks bids without exposing individual inputs, and the contract publishes one
+          verifiable clearing price.
         </p>
         <div className="r5-hero-cta">
           <Link className="pbtn pbtn--wax r5-btn" href="/judge">
@@ -129,6 +132,9 @@ export function AuctionComparison({
   const [mode, setMode] = useState<"transparent" | "sealed">("transparent");
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const sealed = mode === "sealed";
+  const result = illustrativeResult();
+  const winners = new Set(result.winners);
+  const clearing = result.clearingPriceRaw === undefined ? "…" : formatTokenAmount(result.clearingPriceRaw, 6, 2);
 
   return (
     <div className={`r5-compare ${compact ? "r5-compare--compact" : ""} ${sealed ? "is-sealed" : "is-transparent"}`}>
@@ -179,7 +185,7 @@ export function AuctionComparison({
           <span>{sealed ? "Quantity" : "Quantity (public)"}</span>
           <span>{sealed ? "Public visibility" : "What everyone sees"}</span>
         </div>
-        {ILLUSTRATIVE.map((p) => (
+        {ILLUSTRATIVE_BIDS.map((p) => (
           <div className="r5-book-row" key={p.name}>
             <div className="r5-book-name">
               <b>{p.name}</b>
@@ -195,7 +201,7 @@ export function AuctionComparison({
                   </span>
                 </span>
               ) : (
-                <b className="r5-tnum">{p.bid} cUSDC</b>
+                <b className="r5-tnum">{formatTokenAmount(p.priceRaw, 6, 2)} cUSDC</b>
               )}
             </div>
             <div className="r5-book-cell" data-label={sealed ? "Quantity" : "Quantity (public)"}>
@@ -208,19 +214,25 @@ export function AuctionComparison({
                   </span>
                 </span>
               ) : (
-                <b className="r5-tnum">{p.qty} tokens</b>
+                <b className="r5-tnum">{p.quantity.toLocaleString("en-US")} tokens</b>
               )}
             </div>
             <div className="r5-book-cell" data-label={sealed ? "Public visibility" : "What everyone sees"}>
               {sealed ? (
                 <span className="r5-book-hidden">Not public · computed in FHE</span>
               ) : (
-                <span className="r5-book-visible">{p.outcome}</span>
+                <span className="r5-book-visible">
+                  {winners.has(p.name) ? "Wins at clearing price" : "Loses / refunded in the illustration"}
+                </span>
               )}
             </div>
           </div>
         ))}
       </div>
+
+      <p className="r5-illus-assumptions">
+        {ILLUSTRATIVE_ASSUMPTIONS.join(" · ")}.
+      </p>
 
       <div className="r5-compare-summary">
         <div>
@@ -228,7 +240,7 @@ export function AuctionComparison({
           <div className="r5-sum-v">
             {sealed ? (
               <>
-                <b className="r5-tnum">6.00 cUSDC</b> public clearing price · <b>4 sealed bids</b> · winner list not published
+                <b className="r5-tnum">{clearing} cUSDC</b> public clearing price · <b>{result.bids} sealed bids</b> · winner list not published
               </>
             ) : (
               <>
@@ -312,13 +324,13 @@ export function GlassVaultPreview() {
 /* Privacy role explorer                                               */
 /* ------------------------------------------------------------------ */
 
-type RoleId = "public" | "investor" | "issuer" | "auditor";
+type RoleMeta = { id: RoleId; name: string; tagline: string; summary: string };
 
-const ROLES: { id: RoleId; name: string; tagline: string; summary: string }[] = [
+const ROLES: RoleMeta[] = [
   {
     id: "public",
     name: "Public observer",
-    tagline: "Sees the market, never the bids",
+    tagline: "Sees the market, not the bids",
     summary:
       "Contract rules, addresses, timing, bid count, wrap activity and the clearing price after settlement are public. Individual bid values, quantities, allocations and vesting balances are not.",
   },
@@ -327,7 +339,7 @@ const ROLES: { id: RoleId; name: string; tagline: string; summary: string }[] = 
     name: "Investor / bidder",
     tagline: "Own outcome only",
     summary:
-      "A bidder decrypts only their own bid, requested quantity, allocation, refund and vesting balance with their wallet. They never see anyone else's inputs.",
+      "A bidder decrypts only their own bid, requested quantity, allocation, refund and vesting balance with their wallet. The contract gives them no path to anyone else's inputs.",
   },
   {
     id: "issuer",
@@ -345,36 +357,14 @@ const ROLES: { id: RoleId; name: string; tagline: string; summary: string }[] = 
   },
 ];
 
-type Access = "public" | "own" | "delivery" | "none" | "optional";
-
-const MATRIX: { row: string; public: Access; investor: Access; issuer: Access; auditor: Access; note?: string }[] = [
-  { row: "Contract rules, reserve, cap, vesting schedule", public: "public", investor: "public", issuer: "public", auditor: "public" },
-  { row: "Wallet addresses, timing, bid count, wrap activity", public: "public", investor: "public", issuer: "public", auditor: "public" },
-  { row: "Clearing price (after settlement)", public: "public", investor: "public", issuer: "public", auditor: "public" },
-  { row: "Bid price", public: "none", investor: "own", issuer: "none", auditor: "optional" },
-  { row: "Requested quantity", public: "none", investor: "own", issuer: "none", auditor: "optional" },
-  { row: "Allocation", public: "none", investor: "own", issuer: "delivery", auditor: "optional" },
-  { row: "Refund", public: "none", investor: "own", issuer: "none", auditor: "optional" },
-  { row: "Vesting balance (v3)", public: "none", investor: "own", issuer: "none", auditor: "optional" },
-  { row: "Winner list", public: "none", investor: "none", issuer: "none", auditor: "none", note: "The contract does not publish a winner list. Wallet activity remains public." },
-];
-
-const ACCESS_LABEL: Record<Access, string> = {
-  public: "Public",
-  own: "Own value only",
-  delivery: "Winning allocations, delivery only",
-  none: "No access",
-  optional: "Optional — only if granted in deployment",
-};
-
-function accessClass(a: Access): string {
+function accessClass(a: string): string {
   return `r5-access r5-access--${a}`;
 }
 
 export function PrivacyRoleExplorer() {
   const [role, setRole] = useState<RoleId>("public");
   const active = useMemo(() => ROLES.find((r) => r.id === role)!, [role]);
-  const visible = MATRIX.filter((m) => m[role] !== "none" || role === "public" || m.row === "Winner list");
+  const visible = PERMISSION_ROWS.filter((m) => m[role] !== "none" || role === "public" || m.id === "winner");
 
   return (
     <div className="r5-roles">
@@ -431,10 +421,10 @@ export function PrivacyRoleExplorer() {
 
         <ul className="r5-role-list">
           {visible.map((m) => (
-            <li key={m.row} className={accessClass(m[role])}>
+            <li key={m.id} className={accessClass(m[role])}>
               <span className="r5-role-rowname">{m.row}</span>
               <span className="r5-role-access">
-                <b>{ACCESS_LABEL[m[role]]}</b>
+                <b>{accessLabel(m, role)}</b>
                 {m.note && m[role] === "none" && <em>{m.note}</em>}
                 {m[role] === "optional" && (
                   <em>Optional auditor access is granted by the deployment; it never creates a public view.</em>

@@ -25,7 +25,8 @@ import {
   txUrl,
 } from "@/lib/evidence";
 import {
-  formatDuration,
+  formatSchedule,
+  formatTokenAmount,
   formatUtcDate,
   parseDurationSeconds,
   shortAddress,
@@ -35,7 +36,6 @@ import {
 import { capsFor } from "@/lib/versions";
 
 const PHASES = ["Open", "Closed", "Revealed", "Settled", "Failed", "Cancelled"] as const;
-const fmt = (v?: bigint) => (v === undefined ? "…" : formatUnits(v, 6));
 const fmt6 = (v?: bigint) => (v === undefined ? undefined : formatUnits6(v.toString()));
 
 function humanError(e: any): string {
@@ -243,11 +243,11 @@ export function AuctionRoom() {
     const sdk = await getZamaSdk({ account: address, ethereum: ethereum() });
     const handle = await publicClient?.readContract({ ...auction, functionName: "b3Handle" });
     const { clear, abiEncodedClearValues, decryptionProof } = await sdk.decryptPublic(handle as `0x${string}`);
-    setStatus(`KMS returned ${formatUnits(clear, 6)} cUSDC. Submitting the proof…`);
+    setStatus(`KMS returned ${formatTokenAmount(clear, 6, 2)} cUSDC. Submitting the proof…`);
     const h = await writeContractAsync({ ...auction, functionName: "settle", args: [abiEncodedClearValues, decryptionProof] });
     await publicClient?.waitForTransactionReceipt({ hash: h });
     await refetchPhase();
-    setStatus(`Settled at ${formatUnits(clear, 6)} cUSDC. The KMS proof was verified on-chain.`);
+    setStatus(`Settled at ${formatTokenAmount(clear, 6, 2)} cUSDC. The KMS proof was verified on-chain.`);
   });
 
   const claimNow = () => run("Claiming…", async () => {
@@ -305,7 +305,7 @@ export function AuctionRoom() {
           ? "Status unavailable"
           : phaseName;
 
-  const kicker = completed ? "Investor cockpit · Completed auction" : known ? "Investor cockpit · Live auction" : "Investor cockpit";
+  const kicker = completed ? "Investor cockpit · Completed auction" : known ? "Investor cockpit · Current auction" : "Investor cockpit";
   const heading = completed ? "Inspect your completed auction." : known ? "Seal a bid in the Judge Auction." : "Auction cockpit.";
   const lead = completed && known
     ? `${known.title} — settlement evidence is on chain. Nothing is for sale here: review what is public, or connect a testnet wallet to decrypt only your own result.`
@@ -432,7 +432,7 @@ export function AuctionRoom() {
             {clearingDisplay ?? "Pending"}
             {clearingDisplay && clearingDisplay !== "No sale" && <small>cUSDC</small>}
           </div>
-          <div className="r5-stat-s">{clearingDisplay ? "the only revealed number" : "no price is public before settlement"}</div>
+          <div className="r5-stat-s">{clearingDisplay ? "the only bid-derived value made public" : "no price is public before settlement"}</div>
         </div>
       </div>
 
@@ -475,8 +475,7 @@ export function AuctionRoom() {
                     <div className="r5-row">
                       <span>Vesting schedule</span>
                       <b>
-                        {vestStartS ? formatUtcDate(vestStartS) : "at close"} · cliff {cliffS !== undefined ? formatDuration(cliffS) : "…"} · duration{" "}
-                        {durS !== undefined ? formatDuration(durS) : "…"}
+                        {vestStartS ? formatUtcDate(vestStartS) : "at close"} · {formatSchedule(cliffS, durS)}
                       </b>
                     </div>
                     <div className="r5-row"><span>Vested · claimed · claimable</span><span className="r5-enc">encrypted per bidder</span></div>
@@ -492,7 +491,7 @@ export function AuctionRoom() {
                   <div className="r5-row"><span>Winner selection</span><b>eq(index, l1|l2|l3) inside FHE — claim call and events identical for everyone</b></div>
                   <div className="r5-row"><span>Reveal path</span><b>requestReveal() opens one handle (b3); settle() verifies the KMS proof on chain</b></div>
                   {caps?.vesting && (
-                    <div className="r5-row"><span>Vesting computation</span><b>Encrypted linear schedule · cliff {cliffS !== undefined ? formatDuration(cliffS) : "…"} · duration {durS !== undefined ? formatDuration(durS) : "…"}</b></div>
+                    <div className="r5-row"><span>Vesting computation</span><b>Encrypted linear schedule · {formatSchedule(cliffS, durS)}</b></div>
                   )}
                   <div className="r5-row"><span>Source verification</span><b>{known ? (known.sourceVerification === "verified" ? "Sourcify ✓ (creation + runtime)" : "Not yet verified on Sourcify") : "Not recorded"}</b></div>
                 </div>

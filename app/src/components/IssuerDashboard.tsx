@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useAccount, useReadContract } from "wagmi";
-import { formatUnits } from "viem";
 import { AUCTION_ADDRESS, auctionAbi } from "@/lib/config";
 import { addressUrl, formatUnits6, liveAuction, phaseLabel } from "@/lib/evidence";
-import { formatDuration, formatUtcDate, shortAddress } from "@/lib/format";
+import { formatCliff, formatDurationWords, formatSchedule, formatTokenAmount, formatUtcDate, parseDurationSeconds, shortAddress } from "@/lib/format";
 import { capsFor } from "@/lib/versions";
 
 type StudioTab = "overview" | "lifecycle" | "config";
@@ -17,7 +16,7 @@ const TABS: { id: StudioTab; label: string; hint: string }[] = [
   { id: "config", label: "Configuration preview", hint: "Prototype form" },
 ];
 
-const fmt = (v?: bigint) => (v === undefined ? "…" : formatUnits(v, 6));
+const fmt = (v?: bigint) => (v === undefined ? "…" : formatTokenAmount(v, 6, 2));
 
 export function IssuerDashboard() {
   const { address } = useAccount();
@@ -47,11 +46,13 @@ export function IssuerDashboard() {
   const closeLabel = closeTime !== undefined ? formatUtcDate(Number(closeTime)) : closeDoc;
   const reserveLabel = reserve !== undefined ? fmt(reserve) : (reserveDoc ?? "…");
   const capLabel = cap !== undefined ? cap.toString() : (live.parameters.walletCap ?? "…");
-  const cliffLabel = cliff !== undefined ? formatDuration(Number(cliff)) : formatDuration(0);
-  const durLabel = vestDur !== undefined ? formatDuration(Number(vestDur)) : (live.parameters.vesting?.duration ?? "…");
+  const cliffS = cliff !== undefined ? Number(cliff) : parseDurationSeconds(live.parameters.vesting?.cliff);
+  const durS = vestDur !== undefined ? Number(vestDur) : parseDurationSeconds(live.parameters.vesting?.duration);
+  const cliffLabel = formatCliff(cliffS);
+  const durLabel = durS !== undefined ? formatDurationWords(durS) : "Not available";
   const vestStartLabel = vestStart !== undefined && Number(vestStart) > 0 ? formatUtcDate(Number(vestStart)) : live.parameters.vesting?.start ?? "at close";
   const priceLabel = settled && !failed && clearing !== undefined ? `${fmt(clearing)} cUSDC` : "Sealed until settlement";
-  const proceeds = settled && !failed && clearing !== undefined ? `${formatUnits(clearing * 3n, 6)} cUSDC` : "—";
+  const proceeds = settled && !failed && clearing !== undefined ? `${formatTokenAmount(clearing * 3n, 6, 2)} cUSDC` : "—";
   const revealCount = phaseNum !== undefined && phaseNum >= 2 ? "1" : "0";
 
   const onTabKey = (e: React.KeyboardEvent) => {
@@ -140,7 +141,7 @@ export function IssuerDashboard() {
         <div className="r5-studio-panel r5-dash" role="tabpanel" id="studio-panel-overview" aria-labelledby="studio-tab-overview">
           <div className="r5-dash-head">
             <div>
-              <div className="r5-eyebrow">Live auction · Issuer view</div>
+              <div className="r5-eyebrow">Issuer view · current auction</div>
               <h2 className="r5-dash-title">LUMEN GENESIS</h2>
               <div className="r5-dash-addr">
                 {shortAddress(AUCTION_ADDRESS, 10, 6)} · BNB Smart Chain Testnet 97 ·{" "}
@@ -187,7 +188,7 @@ export function IssuerDashboard() {
                 <div><dt>Wallet cap</dt><dd className="r5-tnum">{capLabel} tokens · enforced inside FHE at claim</dd></div>
                 <div><dt>Closing time</dt><dd className="r5-tnum">{closeLabel}</dd></div>
                 <div><dt>Vesting start</dt><dd>{vestStartLabel}</dd></div>
-                <div><dt>Cliff / duration</dt><dd>{cliffLabel} cliff · {durLabel} duration</dd></div>
+                <div><dt>Cliff / duration</dt><dd>{formatSchedule(cliffS, durS)}</dd></div>
                 <div><dt>Seller proceeds (3 × clearing)</dt><dd className="r5-tnum">{proceeds}</dd></div>
                 <div><dt>Source verification</dt><dd>Sourcify ✓ (creation + runtime) — separate from KMS proof</dd></div>
               </dl>
@@ -246,9 +247,9 @@ export function IssuerDashboard() {
             ))}
           </ol>
           <p className="r5-dash-note">
-            The Judge Auction closes {closeLabel} so that it can settle after the hackathon deadline. If fewer than three
-            valid bids at or above the reserve exist at settlement, the sale settles as failed and every bidder is fully
-            refunded.
+            The Judge Auction closes {closeLabel}, after the hackathon submission deadline. Total bids and qualifying
+            bids are different counts: if fewer than three valid bids at or above the reserve exist at settlement, the
+            sale settles as failed and bidders are entitled to full refunds (entitlement is not a completed transfer).
           </p>
         </div>
       )}

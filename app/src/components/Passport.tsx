@@ -14,18 +14,15 @@ import {
   txUrl,
   type AuctionEvidence,
 } from "@/lib/evidence";
-import { formatDuration, formatUtcDate, parseDurationSeconds, shortAddress } from "@/lib/format";
+import { formatSchedule, formatUtcDate, parseDurationSeconds, shortAddress } from "@/lib/format";
+import { confidentialRows } from "@/lib/permissions";
+import { capsFor } from "@/lib/versions";
 import { CopyButton } from "./CopyButton";
 import { StatusChip } from "./ui";
 
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const FLAGSHIP = byId(FLAGSHIP_COMPLETED_AUCTION_ID)!;
 
-function readableDuration(text: string | undefined): string {
-  const s = parseDurationSeconds(text);
-  if (s === undefined) return "Not recorded";
-  return formatDuration(s);
-}
 
 function bidCount(record: AuctionEvidence): { value: string; note?: string } {
   const n = record.transactions.filter((t) => t.label.startsWith("sealed bid")).length;
@@ -293,7 +290,7 @@ export function Passport() {
                 <div><dt>Closing time</dt><dd>{record.parameters.closeTime ? formatUtcDate(record.parameters.closeTime) : "Not recorded"}</dd></div>
                 <div><dt>Reserve price</dt><dd>{record.parameters.reservePriceRaw ? `${formatUnits6(record.parameters.reservePriceRaw)} cUSDC` : "Not recorded"}</dd></div>
                 <div><dt>Wallet cap (FHE)</dt><dd>{record.parameters.walletCap ?? "None in this version"}</dd></div>
-                <div><dt>Vesting</dt><dd>{vesting ? `${vesting.start} · cliff ${readableDuration(vesting.cliff)} · ${readableDuration(vesting.duration)}` : "None in this version"}</dd></div>
+                <div><dt>Vesting</dt><dd>{vesting ? `${vesting.start} · ${formatSchedule(parseDurationSeconds(vesting.cliff), parseDurationSeconds(vesting.duration))}` : "None in this version"}</dd></div>
                 <div><dt>Evidence last checked</dt><dd>{record.lastChecked ?? "Not recorded"}</dd></div>
               </dl>
               <p className="r5-passport-note">
@@ -355,7 +352,7 @@ export function Passport() {
                   <div className="passport-col-k">Public</div>
                   <ul>
                     <li>Contract parameters (reserve, cap, vesting schedule)</li>
-                    <li>Participant addresses, timing, bid count</li>
+                    <li>Participant addresses, timing, bid count, wrap activity</li>
                     <li>Clearing price after settlement</li>
                     <li>Settlement and reveal transaction hashes</li>
                   </ul>
@@ -363,9 +360,13 @@ export function Passport() {
                 <div>
                   <div className="passport-col-k">Confidential</div>
                   <ul>
-                    <li>Bid prices and requested quantities</li>
-                    <li>Allocations and refunds (bidder only)</li>
-                    <li>Vesting balances (bidder only)</li>
+                    {confidentialRows(capsFor(record.version)).map((row) => (
+                      <li key={row.id}>
+                        {row.row} ({row.ownLabel ? row.ownLabel.toLowerCase() : "bidder"} only
+                        {row.issuer === "delivery" ? "; seller delivery access to allocations" : ""}
+                        {row.auditor === "optional" ? "; auditor only if authorized" : ""})
+                      </li>
+                    ))}
                     <li>Winner list — not published by the contract (wallet activity remains public)</li>
                   </ul>
                 </div>

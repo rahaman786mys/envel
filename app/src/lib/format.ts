@@ -87,8 +87,47 @@ export function formatDuration(seconds?: number | bigint): string {
   return `${s} s`;
 }
 
-/** Remaining seconds -> "29d 18h 22m". */
-export function formatCountdown(seconds?: number): string {
+/** Full unit words for schedule display: 600 -> "10 minutes", 2592000 -> "30 days". */
+export function formatDurationWords(seconds?: number): string {
+  if (seconds === undefined || !Number.isFinite(seconds) || seconds < 0) return "Not available";
+  const unit = (n: number, name: string) => `${n} ${name}${n === 1 ? "" : "s"}`;
+  if (seconds % 86400 === 0) return unit(seconds / 86400, "day");
+  if (seconds % 3600 === 0) return unit(seconds / 3600, "hour");
+  if (seconds % 60 === 0) return unit(seconds / 60, "minute");
+  return unit(seconds, "second");
+}
+
+/** Adjective form for a cliff: 120 -> "2-minute", 86400 -> "1-day". */
+function durationAdjective(seconds: number): string {
+  const unit = (n: number, name: string) => `${n}-${name}`;
+  if (seconds % 86400 === 0) return unit(seconds / 86400, "day");
+  if (seconds % 3600 === 0) return unit(seconds / 3600, "hour");
+  if (seconds % 60 === 0) return unit(seconds / 60, "minute");
+  return unit(seconds, "second");
+}
+
+/**
+ * Cliff/schedule display for vesting UI: "No cliff · 30 days" or
+ * "2-minute cliff · 10 minutes". Keeps formatDuration's low-level "0 s" contract intact.
+ */
+export function formatSchedule(cliff?: number | bigint, duration?: number | bigint): string {
+  const c = cliff === undefined ? undefined : Number(cliff);
+  const d = duration === undefined ? undefined : Number(duration);
+  const cliffPart = c === undefined || !Number.isFinite(c) || c < 0
+    ? "Cliff not available"
+    : formatCliff(c);
+  const durPart = d === undefined || !Number.isFinite(d) || d < 0 ? "duration not available" : formatDurationWords(d);
+  return `${cliffPart} · ${durPart}`;
+}
+
+/** Cliff label alone: "No cliff" for zero, else "2-minute cliff". */
+export function formatCliff(cliff?: number | bigint): string {
+  const c = cliff === undefined ? undefined : Number(cliff);
+  if (c === undefined || !Number.isFinite(c) || c < 0) return "Cliff not available";
+  return c === 0 ? "No cliff" : `${durationAdjective(c)} cliff`;
+}
+
+/** Remaining seconds -> "29d 18h 22m". */export function formatCountdown(seconds?: number): string {
   if (seconds === undefined) return "…";
   const s = Math.max(0, Math.floor(seconds));
   const d = Math.floor(s / 86400);
