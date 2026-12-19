@@ -43,6 +43,21 @@ A fixed **3-block sealed-bid allocation auction** with a **stop-out uniform pric
 Same call for everyone: `won = eq(idx, l1) | eq(idx, l2) | eq(idx, l3)`, `pay = select(won, p, 0)`, `refund = bid − pay`, `alloc = select(won, min(q, cap), 0)`.
 The contract sends an encrypted cUSDC refund to the claimer and stores bidder-readable `refundOf` / `allocationOf`; the seller gets ACL on `allocationOf` only (delivery), never on bid amounts. An optional independent auditor (never the seller, never a bidder) gets bid/refund/allocation ACL for reconciliation.
 
+## Confidential vesting
+
+After a successful settlement and the winner-blind auction claim, each bidder's encrypted allocation becomes a private vesting position:
+
+- **Public:** `vestingStart`, `cliffDuration`, `vestingDuration`.
+- **Encrypted per bidder:** `allocation`, `claimed`, `claimable` (each readable only by the bidder; the seller never gets the vesting balance, the claimed amount, or the allocation total).
+- `claimVested()` (repeatable until `fullyClaimed`):
+  - before `start + cliff`: vested = 0
+  - after `start + duration`: vested = allocation
+  - in between: `vested = allocation × elapsed / duration` (FHE multiplication with an encrypted multiplier, division by the public duration)
+  - `claimable = max(vested − claimed, 0)`; `claimed += claimable`
+- Failed auctions never create vesting positions; double claims and claims after full vesting revert.
+- The arithmetic is bounded: `allocation × vestingDuration` must fit in `uint64` (documented; demo units are small).
+- This is an internal encrypted vesting ledger; an ERC-7984 delivery asset, token transfers and the seller-side delivery tooling are the next step.
+
 ## Worked example (v1 demo, 5 bidders)
 
 Reserve 5.00 cUSDC; bids 12.40, 9.80, 7.10, 6.40, 5.20.
