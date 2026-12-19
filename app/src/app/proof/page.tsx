@@ -35,7 +35,14 @@ const AUCTIONS = [
     ],
   },
   {
-    label: "Judge Auction v2 (open)",
+    label: "Judge Auction v3 (open, vesting enabled)",
+    address: "0x29Cfd06d42a7eDF98100C3D2654202aa47245EBf",
+    clearing: "not settled yet",
+    notes: "reserve 1 cUSDC · wallet cap 100 tokens · closes Jan 18 2027 12:00 UTC · settles Jan 19 · confidential vesting 30 days from close · anyone can mint mock USDC, wrap and seal a bid",
+    txs: [],
+  },
+  {
+    label: "Judge Auction v2 (archived, superseded)",
     address: "0x6B72fEfD21E2Fa8ec78b0498956A12398be45851",
     clearing: "not settled yet",
     notes: "reserve 1 cUSDC · wallet cap 100 tokens · empty allowlist · closes Jan 18 2027 12:00 UTC · settles Jan 19 · encrypted quantity + encrypted bid per wallet",
