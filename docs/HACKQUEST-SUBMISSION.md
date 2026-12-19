@@ -41,14 +41,14 @@ CONFIDENTIALITY
 Public: params, bidder address/timing/count, wrap amounts, clearing price. Encrypted: bid amounts, quantities, running top-3 and leaders, winner identities, allocations, refunds, vesting balances. Honest leaks are documented; this is confidentiality, not anonymity.
 
 WHY FHE
-FHE ranks bids, applies the cap and computes vesting on ciphertext. Only one number is ever revealed, with one bid transaction per bidder and no reveal round.
+FHE ranks bids, applies the cap and computes vesting on ciphertext. Only one bid-derived number is intentionally made publicly decryptable, with one bid transaction per bidder and no separate reveal round.
 
 STATUS
-Testnet prototype in active build: Solidity + FHEVM v0.14, ERC-7984 cUSDCMock, Foundry (32 tests), Next.js + Zama SDK v3, BSC testnet 97. Mock assets only - not a token offering, no real funds.
+Testnet prototype in active build: Solidity + FHEVM v0.14, ERC-7984 cUSDCMock, Foundry (33 tests), Next.js + Zama SDK v3, BSC testnet 97. Mock assets only - not a token offering, no real funds.
 
 ## Progress during hackathon (paste)
 Dec 18: X profile, HackQuest profile, workshop RSVP, repo + CI.
 
 Dec 18-19: chain-97 spike proved the full lifecycle: cUSDCMock wrap, SDK-encrypted bids accepted by the deployed token, encrypted top-3, single-handle public decrypt, KMS proof verified on-chain by settle(), winner-blind claims, seller proceeds, encrypted refunds. First 5-bid auction settled: clearing 7.10 cUSDC, 2 losing bids sealed forever, no winner list published (wallet activity is public).
 
-Dec 19: v2 with encrypted quantity + FHE wallet cap (live proof: a 50-token request capped to 25) and v3 confidential vesting (encrypted allocation -> vested -> claimable, repeatable private claims). 32 local tests passing; app redesigned and deployed to GitHub Pages; Judge Auction open until Jan 18.
+Dec 19: v2 with encrypted quantity + FHE wallet cap (live proof: a 50-token request capped to 25) and v3 confidential vesting (encrypted allocation -> vested -> claimable, repeatable private claims). 33 local tests passing; app deployed to GitHub Pages; Judge Auction open until Jan 18.

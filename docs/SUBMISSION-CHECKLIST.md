@@ -7,11 +7,11 @@ Owner: **U** = user, **A** = agent.
 |---|---|---|---|
 | Dec 20 | Judge address sourced from `config/97.json`; `0x29Cfd06d` purged | A | ✅ |
 | Dec 20 | Proof Passport `/passport` (copy, PNG, print) | A | ✅ |
-| Dec 20 | 33 contract tests + 21 data tests green | A | ✅ |
+| Dec 20 | 33 contract tests + 21 data tests green | A | ✅ (now 49 data tests) |
 | Dec 20 | Sourcify status check (read-only) | A | ✅ v1+Judge verified; v2/v3/E2E not |
 | Dec 20 | Short-window auction plan prepared (not deployed) | A | ✅ plan only |
 | TBD | Approve short-window deployment (if wanted) | U | ⬜ |
-| TBD | 7 testers recruited and Main Show run | U + A | ⬜ |
+| TBD | 5–7 optional testers recruited (recommended target, not a requirement) | U | ⬜ |
 | TBD | Final 2:55 film recorded with own voice (or synthetic approved) | U + A | ⬜ |
 | TBD | X launch thread posted from @envel_xyz | U | ⬜ |
 | TBD | HackQuest project fields completed (links, deployment, images) | U | ⬜ |
@@ -29,10 +29,14 @@ Owner: **U** = user, **A** = agent.
 4. Video pitch: (upload the final film, paste URL)
 
 ## Final QA gates
-- [ ] `pnpm build` static export passes with basePath `/envel`
-- [ ] `forge test --no-match-contract ForkDebug` 33/33
-- [ ] `pnpm test` 21/21
-- [ ] link crawl: 0 broken
-- [ ] no `console.*` / `localStorage` / analytics in app source
-- [ ] no private values in URLs, metadata or screenshots
-- [ ] all claims match `docs/DEMO-EVIDENCE.md`
+- [x] `pnpm build` static export passes with basePath `/envel` (local release candidate, 2026-12-20)
+- [x] `forge test` 33 passed, 1 fork-only test skipped
+- [x] `pnpm vitest run` 49/49
+- [x] 141-check browser interaction regression under `/envel/`
+- [x] 108/108 responsive route/viewport combinations, zero page overflow
+- [x] named contrast targets pass WCAG AA
+- [x] link crawl: 0 broken internal links or anchors
+- [ ] public deployment check after pushing (owner)
+- [x] no `console.*` / `localStorage` / analytics in app source
+- [x] no private values in URLs, metadata or screenshots
+- [x] all claims match `docs/DEMO-EVIDENCE.md`

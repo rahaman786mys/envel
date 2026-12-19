@@ -22,9 +22,9 @@ A fixed **3-block sealed-bid allocation auction** with a **stop-out uniform pric
 | Ties | strict `FHE.gt` ⇒ earliest bid keeps the slot (FIFO) |
 | One bid | per address (`hasBid`), not per person |
 | Seller | cannot bid |
-| Failed auction | `b3 < R` (incl. fewer than 3 valid bids) ⇒ every bidder fully refunded |
+| Failed auction | `b3 < R` (incl. fewer than 3 valid bids) ⇒ bidders are entitled to full refunds via claim |
 | Emergency | `closeTime + emergencyDelay` with no settlement ⇒ bidders pull full refunds |
-| Bids < reserve | accepted and escrowed, never in top-3, fully refunded at claim |
+| Bids < reserve | accepted and escrowed, never in top-3, refunded at claim |
 
 ## Bid flow (two encrypted inputs)
 

@@ -4,30 +4,36 @@
 
 **ENVEL is a confidential capital-formation protocol for BNB Chain. It uses Zama FHE to keep bid prices, requested quantities, allocations, refunds, and vesting balances private while exposing a verifiable settlement receipt.**
 
-An issuer offers allocation blocks to allowlisted bidders. Each bidder seals **one encrypted bid and one encrypted requested quantity** in two encrypted inputs. On-chain FHE ranks the encrypted top three and enforces a **wallet cap inside the ciphertext** at claim (`allocation = won ? min(quantity, cap) : 0`), then vests each allocation privately. At close, **only one number ever leaves the envelope: the clearing price (`b3`)**. The contract does not publish a winner list (wallet activity remains public): each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation.
+An issuer offers allocation blocks to allowlisted bidders. Each bidder seals **one encrypted bid and one encrypted requested quantity** in two encrypted inputs. On-chain FHE ranks the encrypted top three and enforces a **wallet cap inside the ciphertext** at claim (`allocation = won ? min(quantity, cap) : 0`), then vests each allocation privately. At close, **only one bid-derived number is intentionally made publicly decryptable: the clearing price (`b3`)**. The contract does not publish a winner list (wallet activity remains public): each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation.
 
-**Private demand. Public fairness. 5 bids in. 1 price out. No winner list published.**
+**Private demand. Public fairness. Sealed bids in. One price out. No winner list published.**
 
 Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finance, Season 6)**.
 
-## Status — in active build (Dec 18 → Jan 15, 2027)
+**Visual identity:** cream financial paper, charcoal vault, antique gold, wax red, editorial serif (Fraunces) with Space Grotesk and JetBrains Mono, and original sealed-envelope artwork. Scoped styles live in `app/src/styles/r5*.css`; interactive surfaces in `app/src/components`.
 
-| Gate | Target | Status |
-|---|---|---|
-| G0 repo + CI + accounts | Dec 18 | ✅ repo + CI green, X profile, HackQuest profile, workshop RSVP |
-| G1 FHEVM chain-97 spike + Zama workshop | Dec 22 | 🟡 in progress: live sealed bids accepted on chain 97; single-handle reveal/settle/claim next |
-| G2 `EnvelAuction` + allocation token + local tests | Dec 24 | 🟡 contract + 22 local tests passing; live deploy verified (Sourcify) |
-| G2b live 5-bid settled lifecycle on BSC testnet 97 | Dec 28 | 🟡 5 sealed bids live on auction `0x1C65…Add` and `0x9F6b…a39`; settle/claims in progress |
-| G3 public app + two-wallet + mobile E2E | Jan 5 | 🟡 Next.js app builds + static export; GitHub Pages deploy in progress |
-| G4 docs + docs-verify CI + Judge Auction | Jan 9 | 🟡 docs written (architecture, confidentiality, mechanism, testing, runbook) |
-| G5 real 2:55 product film + X thread | Jan 10–11 | ⬜ |
-| Main Show (7 testers) + submit | Jan 11–12 | ⬜ |
+## Status (2026-12-20)
 
-Live on BSC testnet 97:
-- `EnvelAuction` (verified via Sourcify): [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39)
-- earlier auctions: `0xc606dA46C84BDb4887044901e38dBDB6465de667`, `0x1C650811de08388c75d88Aa0dBD4865793110Add`
-- cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78` · USDCMock `0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc`
-- all tx hashes: `contracts/deployments/97.json`
+| Area | Status |
+|---|---|
+| Testnet lifecycle | ✅ v1, v2 and flagship v3 auctions settled on chain 97; Judge Auction v3 open |
+| Contract tests | ✅ 33 Foundry tests passing (1 fork-only test skipped) |
+| App tests | ✅ 49 Vitest tests · 141-check browser interaction regression · 108/108 responsive combinations |
+| App release candidate | ✅ built and verified locally under the `/envel/` base path; not yet pushed |
+| Source verification | 🟡 v1 and Judge v3 verified on Sourcify; v2 and flagship v3 not yet verified |
+| Product film + X thread | ⬜ owner action |
+| HackQuest submission | ⬜ owner action (draft in `docs/HACKQUEST-SUBMISSION.md`) |
+
+### Deployment-specific evidence
+
+| Version | Address | Source verification | Settlement |
+|---|---|---|---|
+| v1 | `0x9F6be7eEcB55Fe740744A72C190E3721BCF1ca39` | Sourcify ✓ | Settled, 7.10 cUSDC (5 bids) |
+| v2 | `0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889` | Not verified | Settled, 6.00 cUSDC (3 bids) |
+| flagship v3 | `0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E` | Not verified | Settled, 6.00 cUSDC (3 bids) |
+| Judge v3 | `0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f` | Sourcify ✓ | Open until 18 Jan 2027 12:00 UTC |
+
+Source verification is per deployment address and is separate from the KMS settlement proof. Every transaction hash is in `contracts/deployments/97.json`.
 
 ## How it works (design)
 
@@ -48,7 +54,7 @@ Live on BSC testnet 97:
 | Bid amount | Handle only | Own | Compute only | All (if enabled) | Never |
 | Running top-3 + leader indices | Handle only | No | `allowThis` only | No | Never |
 | Clearing price `b3` | After settle (KMS-signed) | Yes | Yes | Yes | Yes |
-| Winner identity | **Never named** | Own outcome only | Computes in FHE | Inferable if enabled | Private after claim (delivery) |
+| Winner identity | Not published as a list | Own outcome only | Computes in FHE | Inferable if enabled | Private after claim (delivery) |
 | Refund & allocation | Encrypted transfer | Own after claim | Computes | Yes (if enabled) | Allocation only |
 
 Honest leaks: wallet address, timing, bid count, wrap amounts (shield ahead in uniform chunks; unwrap after claim is public), claim timing, KMS threshold trust. **Not anonymity / not a mixer.**
@@ -69,28 +75,50 @@ envel/
 └── README.md
 ```
 
-## Quickstart (contracts)
+## Quickstart (contracts and app)
 
-Requires Foundry 1.5+ (tested 1.7.1), Node 22+ for the app.
+Requires Foundry 1.5+ (tested 1.7.1), Node 22+ and pnpm for the app.
 
 ```bash
 cd contracts
 forge soldeer install
-forge test -vv
+forge test -vv        # 33 passed, 1 fork-only test skipped
+
+cd ../app
+pnpm install
+pnpm typecheck
+pnpm vitest run       # 49 passed
+NEXT_PUBLIC_BASE_PATH=/envel pnpm build   # static export in app/out
 ```
 
-Contracts live on **BSC testnet (chain ID 97)**. cUSDCMock: `0xbD875FBC6048461f703691793049Da082CeF9e78` · USDCMock: `0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc` · FHEVM stack addresses via `ZamaMultiChainConfig` (`@fhevm/solidity/config/ZamaConfig.sol`). All addresses will be verified and recorded in `contracts/deployments/97.json` once deployed.
+Contracts live on **BSC testnet (chain ID 97)**. cUSDCMock: `0xbD875FBC6048461f703691793049Da082CeF9e78` · USDCMock: `0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc` · FHEVM stack addresses via `ZamaMultiChainConfig` (`@fhevm/solidity/config/ZamaConfig.sol`). All deployment addresses are recorded in `contracts/deployments/97.json`.
+
+## Guided demonstration (no wallet)
+
+Open `/judge/` for the five-step demonstration: the transparent-vs-sealed comparison, the Glass Vault historical replay, the completed settlement summary, an evidence checklist and a readiness page. The Glass Vault replay is an explanatory animation of the completed flagship auction, **not a live transaction**. The homepage and `/proof` are readable without a wallet. To take part on testnet, use `/app/` with an injected wallet on chain 97 (mock assets only).
+
+## Screenshots
+
+Actual captures of this release candidate (more in `docs/screenshots/`):
+
+![Corrected illustrative comparison and flagship settlement](docs/screenshots/01-correctness.jpg)
+
+![Financial accuracy: cockpit, Studio, permissions, Passport](docs/screenshots/03-financial-accuracy.jpg)
+
+![Mobile final](docs/screenshots/04-mobile-final.jpg)
 
 ## Links
 
 - X: [@envel_xyz](https://x.com/envel_xyz)
-- Live app (GitHub Pages): https://rahaman786mys.github.io/envel/
+- Live app (GitHub Pages): https://rahaman786mys.github.io/envel/ (serves the last published build; the current release candidate is local)
 - Judge Auction v3 (open until Jan 18 2027 12:00 UTC): [`0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f`](https://testnet.bscscan.com/address/0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f) · view at `?a=0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f`
-- Settled 5-bid demo auction: [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39) · view at `?a=0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`
-- 2:55 pitch film: coming by Jan 11
+- Flagship settled v3 auction: [`0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E`](https://testnet.bscscan.com/address/0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E)
+- Settled v1 demo auction: [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39) · view at `?a=0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`
+- 2:55 pitch film: owner action (script in `docs/VIDEO-SCRIPT.md`)
 
 ## Disclosures
 
+- **Solo development with AI assistance:** the project is developed by its owner with AI coding assistance (OpenCode agents); every published claim, test result and transaction reference was verified by the owner before publication.
 - **Pre-work:** a 68-second concept animation (Dec 2026, labeled CONCEPT DEMO) predated the build and guided the narrative; all contracts, tests, frontend, on-chain activity, and the final video are produced Dec 18, 2026 – Jan 14, 2027. The concept animation is **not** used as product proof and contradicts the final design on several claims (old reveal set, BNB/cUSDC mix, HCU estimate).
 - **Mechanism honesty:** `b3` is a **stop-out uniform price** (all winners pay the lowest winning bid), *not* Vickrey. Unit-demand bidders can shade toward the expected cutoff; we do not claim truth-telling is dominant. Ties are FIFO. Fixed 3 blocks. Allowlist is per-address, not personhood. Vickrey `b4`, N-lot and pro-rata are roadmap only.
 - **Testnet only:** no real tokens, funds, or value; mock cUSDC; not an offering; not audited; not legal- or mainnet-ready. Production deployment would require token classification, VASP/CASP/FIU-IND registration, KYC/AML/sanctions, Travel Rule, independent audit.

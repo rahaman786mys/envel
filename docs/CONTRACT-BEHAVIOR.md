@@ -14,7 +14,7 @@ Success effectively requires at least three bids with value ≥ R (the third-hig
 
 ## Reserve rules
 - Bids ≤ `R-1` are accepted and escrowed but can never enter the top three (strict `gt` against slots initialized at `R-1`).
-- They are fully refunded at claim, and they count toward the public bid count.
+- They are entitled to a full refund, pulled at claim, and they count toward the public bid count.
 - Ties: strict `gt` means the earlier bid keeps the slot (FIFO).
 
 ## Cap rules

@@ -1,6 +1,15 @@
 # ENVEL X posts
 
-## Today's milestone post (post now, not the full thread)
+**Historical drafts (Dec 19).** For the current launch use `X-THREAD.md`. Keep the testnet/mock line on every post.
+
+## Launch intro post (one post, current)
+
+> ENVEL is live on BSC testnet: sealed-bid token sales where prices and quantities stay encrypted.
+> Zama FHE ranks the book, the contract publishes ONE clearing price, and no winner list. Wallet activity stays public.
+> Guided demo (no wallet): https://rahaman786mys.github.io/envel/judge/
+> Mock assets, testnet prototype, not an offering.
+
+## Today's milestone post (historical, Dec 19)
 
 > First complete ENVEL auction settled on BSC testnet.
 >

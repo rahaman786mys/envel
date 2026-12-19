@@ -31,13 +31,13 @@ Winners get min(quantity, wallet cap) allocated and pay the clearing price; lose
 
 **7/8**
 Then the allocation vests privately: vested = allocation × elapsed / duration in FHE, claimable = max(vested − claimed, 0), repeatable claims. The seller never sees your vesting balance.
-First 5-bid auction settled on BSC testnet: clearing 7.10 cUSDC, 2 losing bids sealed forever, no winner list published (wallet activity is public).
+Flagship v3 settled on BSC testnet: clearing 6.00 cUSDC, 3 sealed bids, no winner list published (wallet activity is public).
 Honest leaks: addresses, timing, count, wrap amounts, clearing price. Not anonymous. Not a mixer.
 
 **8/8**
-Live: https://rahaman786mys.github.io/envel/
+Guided demo, no wallet: https://rahaman786mys.github.io/envel/judge/
 Code: https://github.com/rahaman786mys/envel
-Judge Auction open until Jan 18 → seal a bid yourself: 0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f
+Judge Auction (open until 18 Jan 2027) → seal a bid yourself: 0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f
 Testnet prototype, mock assets, no real value. Built for the Zama track of the BNB Privacy Hackathon.
 
 ---

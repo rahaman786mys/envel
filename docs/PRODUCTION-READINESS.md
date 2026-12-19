@@ -7,7 +7,7 @@ This is an honest engineering view, not an audit.
 |---|---|---|
 | Testnet end-to-end lifecycle | **COMPLETE** | v1/v2/v3 auctions settled on chain 97; claims and vesting claims recorded in `contracts/deployments/97.json` |
 | Contract test suite | **COMPLETE** | 33 Foundry tests (`forge test --no-match-contract ForkDebug`), incl. differential fuzz and ACL denial |
-| Frontend data tests | **PARTIAL** | 24 Vitest tests for formatting, input validation and evidence integrity; no browser/UI E2E in CI (a 113-check Playwright interaction regression was run manually during the final review) |
+| Frontend data tests | **PARTIAL** | 49 Vitest tests for formatting, input validation, evidence integrity, illustrative auction math, permissions and lifecycle wording; no browser/UI E2E in CI (a 141-check Playwright interaction regression was run manually during the final review) |
 | CI | **COMPLETE** | `.github/workflows/ci.yml` (contracts + app), Pages deploy workflow |
 | Source verification (Sourcify) | **PARTIAL** | v1 `0x9F6b…` and Judge `0xB9B1…` match; v2/v3/E2E return 404 (not verified) |
 | Measured gas | **COMPLETE** | `docs/GAS-MEASUREMENTS.md` from public receipts |
@@ -23,4 +23,16 @@ This is an honest engineering view, not an audit.
 
 ## What this means
 
-The protocol is proven on testnet and is engineering-complete for a hackathon, but it is not production-ready. Before mainnet: an audit, HCU measurement and load testing, RPC/keeper hardening, a delivery asset, compliance work, and legal review.
+The protocol works on testnet, but it is not production-ready. Before mainnet: an audit, HCU measurement and load testing, RPC/keeper hardening, a delivery asset, compliance work, and legal review.
+
+## Known limitations (must be read before any production use)
+
+- **Independent security audit is required.** The KMS settlement proof and Sourcify source match are not audits.
+- **No mainnet deployment.** Chain 97 only; mainnet is not enabled.
+- **Mock assets.** cUSDC and USDCMock on testnet carry no real value.
+- **Zero-quantity is a contract-level limitation.** The app rejects a zero requested quantity, but frontend validation is not a contract-level fix.
+- **FHE infrastructure is trusted.** The FHEVM coprocessor is trusted for computation correctness.
+- **The KMS is trusted.** Threshold decryption and proof issuance rely on it; the on-chain proof binds handles and cleartexts.
+- **Public metadata allows inference.** Addresses, timing, bid count, wrap activity and the clearing price are public; small auctions (the flagship has 3 bids) carry meaningful inference risk.
+- **The issuer deployment interface is a prototype.** Launch Studio is read-only in this release candidate.
+- **Internal vesting is not token delivery.** The encrypted vesting ledger is not an ERC-7984 delivery asset.

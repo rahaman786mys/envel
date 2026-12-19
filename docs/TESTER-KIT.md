@@ -1,19 +1,31 @@
 # ENVEL tester kit & Main Show runbook
 
-Goal: 7 human testers on the Main Show (at least 2 losers), each with their own wallet, using mock assets only. No payment, no real value, no seed phrases shared.
+Goal: five to seven genuine voluntary testers (a recommended target, not an eligibility requirement), each with their own wallet, using mock assets only. No payment, no real value, no seed phrases shared.
+
+Two paths:
+- **No-wallet path (anyone, 3 minutes):** read-only review of the homepage, Judge Mode, Proof page and Passport.
+- **Owner-supervised testnet path (optional, 15 minutes):** seal a bid on the Judge Auction with your own wallet on BSC testnet.
 
 ## Recruitment post (X / Discord / HackQuest)
 
 > **Sealed-bid auction testers wanted (BSC testnet, 15 minutes, no real money)**
-> ENVEL is a sealed-bid allocation auction on BSC testnet powered by Zama FHE: bids are encrypted, FHE ranks the top 3 on-chain, only the clearing price ever decrypts, and no winner list is published (wallet activity stays public).
-> I'm looking for **7 testers** for a live test auction:
+> ENVEL is a sealed-bid allocation auction on BSC testnet powered by Zama FHE: bids are encrypted, FHE ranks the top 3 on-chain, only the clearing price is made publicly decryptable, and no winner list is published (wallet activity stays public).
+> I'm looking for **5–7 voluntary testers** for a live test auction (a target, not a rule):
 > • your own wallet (MetaMask/Trust/Rabby), BSC testnet
 > • 15 min: mint mock USDC → wrap → seal one bid → later claim
 > • no real funds, no KYC, mock assets only
-> • you'll get your own encrypted result (winner or full refund) and can opt in to being quoted
+> • you'll get your own encrypted result (winner or refund) and can opt in to being quoted
+> Prefer not to use a wallet? You can still review the guided demo and give feedback.
 > DM/reply with your BSC testnet address to join. First 7.
 
-## Tester onboarding (send each tester)
+## No-wallet review path (send each tester)
+
+1. Open https://rahaman786mys.github.io/envel/ (or the local release candidate).
+2. Read the homepage, then open **Judge Mode** and walk the five steps (about 90 seconds).
+3. Open **Proof**, then **Passport** for the flagship settlement.
+4. Answer the three feedback questions below. No wallet, no funds, nothing to install.
+
+## Owner-supervised testnet path (optional)
 
 1. Open https://rahaman786mys.github.io/envel/ on desktop or mobile.
 2. Connect your wallet → **Switch to BSC testnet (97)** if asked.
@@ -30,7 +42,7 @@ Rules: one bid per address; do not wrap right before bidding if you want to avoi
 
 ## Main Show plan
 
-- Deploy a fresh allowlisted `EnvelAuction` (allowlist = the 7 tester addresses, seller = project wallet) with a close time on show day.
+- Optional: if the Judge Auction has already closed, the owner may deploy a fresh allowlisted `EnvelAuction` (allowlist = the tester addresses, seller = project wallet) with a close time on show day. Deploying a new auction is not required to test the app.
 - Testers pre-wrap identical buffers ≥ 24h before (e.g., each wraps 25 mock USDC).
 - Bids suggested by each tester independently (do not script them). Reserve 5 cUSDC so the auction can succeed.
 - On close: keeper runs `requestReveal → public decrypt → settle` (scripts/settle.js), then each tester claims (scripts/claim.js or the UI).

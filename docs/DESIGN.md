@@ -1,7 +1,7 @@
 # ENVEL site design
 
 ## The brief
-A sealed-bid allocation auction for token sales on BNB Chain, powered by Zama FHE. Audience: Zama/BNB judges, launchpad operators, funds and market makers, plus a curious degen on a phone. The site has one job: make "only one number leaves the envelope" feel true and trustworthy in 20 seconds, then let people bid or verify.
+A sealed-bid allocation auction for token sales on BNB Chain, powered by Zama FHE. Audience: Zama/BNB judges, launchpad operators, funds and market makers, plus a curious degen on a phone. The site has one job: make the sealed-bid settlement feel true and trustworthy in 20 seconds, then let people bid or verify.
 
 ## Concept: the sealed ledger
 An auction catalogue from a private house that happens to be a cryptographic instrument. Wax seal, lot numbers, hairline rules, a printed receipt. Not a SaaS card kit.

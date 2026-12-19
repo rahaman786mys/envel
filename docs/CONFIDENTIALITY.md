@@ -14,7 +14,7 @@ At close, `requestReveal()` calls `FHE.makePubliclyDecryptable` on **exactly one
 | Requested quantity | Handle only | Own | Compute only | No | If enabled | Never |
 | Running top-3 + leader indices | Handle only | No | `allowThis` only | No | No | Never |
 | Clearing price `b3` | After settle (KMS-signed) | Yes | Yes | Yes | Yes | Yes |
-| Winner identity | **Never named** | Own outcome only | Computes in FHE | No | Inferable if enabled | Allocation only after claim |
+| Winner identity | Not published as a list | Own outcome only | Computes in FHE | No | Inferable if enabled | Allocation only after claim |
 | Refund | Encrypted transfer | Own after claim | Computes | No | If enabled | Never |
 | Allocation | Encrypted | Own after claim | Computes | No | If enabled | Allocation only (delivery) |
 | Wrap / unwrap amount | Public | Public | — | — | Public | Public |
