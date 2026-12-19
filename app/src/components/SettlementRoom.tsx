@@ -152,6 +152,31 @@ export function SettlementRoom() {
               <Link className="pbtn pbtn--ink pbtn--sm" href={`/app/?a=${p.address}`}>Open completed auction</Link>
               <a className="pbtn pbtn--ghost pbtn--sm" href={addressUrl(p.address)} target="_blank" rel="noreferrer">BscScan</a>
             </div>
+
+            {p.fixture && p.fixture.length > 0 && (
+              <details className="fixture">
+                <summary>Owner-disclosed test fixture — not protocol output</summary>
+                <p className="small">
+                  These values were disclosed voluntarily by the test participants. They are not public decryption
+                  outputs and are not shown in Judge Mode, the Glass Vault, the Passport or promotional material.
+                </p>
+                <div className="rtable" style={{ marginTop: 8 }}>
+                  <table>
+                    <thead><tr><th>Wallet</th><th>Bid</th><th>Refund</th><th>Allocation</th></tr></thead>
+                    <tbody>
+                      {p.fixture.map((f) => (
+                        <tr key={f.wallet}>
+                          <td data-label="Wallet">{f.wallet.slice(0, 8)}…{f.wallet.slice(-4)}</td>
+                          <td data-label="Bid">{f.bid}</td>
+                          <td data-label="Refund">{f.refund}</td>
+                          <td data-label="Allocation">{f.allocation}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
             {p.missing && p.missing.length > 0 && (
               <p className="tiny" style={{ marginTop: 10, color: "var(--ink-3)", fontFamily: "var(--mono)", fontSize: 10.5 }}>
                 Gaps: {p.missing.join(" · ")}

@@ -16,6 +16,7 @@ import {
 } from "@/lib/config";
 import { getZamaSdk } from "@/lib/zama";
 import { CATEGORY_META, byAddress } from "@/lib/evidence";
+import { validateBid, validateQuantity } from "@/lib/format";
 
 const PHASES = ["Open", "Closed", "Revealed", "Settled", "Failed", "Cancelled"] as const;
 const fmt = (v?: bigint) => (v === undefined ? "…" : formatUnits(v, 6));
@@ -250,6 +251,8 @@ export function AuctionRoom() {
   });
 
   const [tab, setTab] = useState<"public" | "mine">("public");
+  const qtyValidation = validateQuantity(qty, 0);
+  const bidValidation = validateBid(amount, 6, reservePrice);
   const step1 = minted || (usdcBalance !== undefined && usdcBalance > 0n);
   const step2 = wrapped || !!cusdcBalance;
   const step3 = !!qtyCommitted;
@@ -347,21 +350,24 @@ export function AuctionRoom() {
               </div>
 
               <div className="bid2">
-                <input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="numeric" placeholder="Requested quantity (tokens)" />
-                <button className="pbtn pbtn--ghost" disabled={busy || phaseNum !== 0 || step3} onClick={commitQty}>Seal quantity</button>
+                <input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="numeric" placeholder="Requested quantity (tokens)" aria-label="Requested quantity in tokens" aria-invalid={!qtyValidation.ok} />
+                <button className="pbtn pbtn--ghost" disabled={busy || phaseNum !== 0 || step3 || !qtyValidation.ok} onClick={commitQty}>Seal quantity</button>
               </div>
+              {!qtyValidation.ok && <div className="field-error" role="alert">{qtyValidation.error}</div>}
 
               <div className="bid2">
-                <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="Bid price in cUSDC" />
-                <button className="pbtn pbtn--gold" disabled={busy || phaseNum !== 0 || !step3 || step4} onClick={sealBid}>
+                <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="Bid price in cUSDC" aria-label="Bid price in cUSDC" aria-invalid={!bidValidation.ok} />
+                <button className="pbtn pbtn--gold" disabled={busy || phaseNum !== 0 || !step3 || step4 || !bidValidation.ok} onClick={sealBid}>
                   {step4 ? "Already sealed" : `Seal ${amount || "0"} cUSDC`}
                 </button>
               </div>
+              {!bidValidation.ok && <div className="field-error" role="alert">{bidValidation.error}</div>}
 
               <div className="hint2">
                 Price and quantity are sealed separately because each encrypted input must be verified against the
                 receiving contract. Wallet cap: {walletCap?.toString() ?? "…"} tokens per wallet, applied inside FHE at claim.
                 Public sees: that you bid; wrap amounts if you wrap right before bidding.
+                A successful sale needs at least <b>three qualifying bids at or above the reserve</b>; otherwise it settles as failed and every bidder is fully refunded.
               </div>
 
               <div className="actions2">

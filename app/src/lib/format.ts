@@ -91,3 +91,35 @@ export function formatGas(gas?: bigint | string): string {
   if (gas === undefined) return "…";
   return gas.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
+
+export interface FieldValidation {
+  ok: boolean;
+  value?: bigint;
+  error?: string;
+}
+
+/** Validate a requested quantity typed by the user (never silently substitutes a default). */
+export function validateQuantity(input: string, decimals = 0, max?: bigint): FieldValidation {
+  const s = (input ?? "").trim();
+  if (s === "") return { ok: false, error: "Enter a requested quantity." };
+  if (s.startsWith("-")) return { ok: false, error: "Quantity cannot be negative." };
+  if (!/^\d+(\.\d+)?$/.test(s)) return { ok: false, error: "Enter a whole number." };
+  if (decimals === 0 && s.includes(".")) return { ok: false, error: "Quantity must be a whole number of tokens." };
+  const value = parseTokenAmount(s, decimals);
+  if (value === null) return { ok: false, error: "Invalid quantity." };
+  if (value === 0n) return { ok: false, error: "Quantity must be greater than zero." };
+  if (max !== undefined && value > max) return { ok: false, error: `Quantity exceeds the supported maximum (${max.toString()}).` };
+  return { ok: true, value };
+}
+
+/** Validate a bid price typed by the user. */
+export function validateBid(input: string, decimals = 6, reserve?: bigint): FieldValidation {
+  const s = (input ?? "").trim();
+  if (s === "") return { ok: false, error: "Enter a bid amount." };
+  if (s.startsWith("-")) return { ok: false, error: "Bid cannot be negative." };
+  const value = parseTokenAmount(s, decimals);
+  if (value === null) return { ok: false, error: `Enter a valid amount with at most ${decimals} decimals.` };
+  if (value === 0n) return { ok: false, error: "Bid must be greater than zero." };
+  if (reserve !== undefined && value < reserve) return { ok: false, error: "Bid is below the reserve and can never win (it would be fully refunded)." };
+  return { ok: true, value };
+}

@@ -10,6 +10,8 @@ import {
   shortAddress,
   shortHash,
   splitUnits,
+  validateBid,
+  validateQuantity,
 } from "@/lib/format";
 
 describe("token amounts (exact, no float)", () => {
@@ -60,6 +62,29 @@ describe("addresses, hashes, gas", () => {
   });
   it("groups gas values", () => {
     expect(formatGas(1234567n)).toBe("1,234,567");
+  });
+});
+
+describe("input validation", () => {
+  it("rejects empty, zero, negative and malformed quantities", () => {
+    expect(validateQuantity("").ok).toBe(false);
+    expect(validateQuantity("0").ok).toBe(false);
+    expect(validateQuantity("-5").ok).toBe(false);
+    expect(validateQuantity("abc").ok).toBe(false);
+    expect(validateQuantity("1.5").ok).toBe(false); // whole tokens only
+  });
+  it("accepts positive whole quantities and enforces the max", () => {
+    expect(validateQuantity("10").value).toBe(10n);
+    expect(validateQuantity("10", 0, 5n).ok).toBe(false);
+    expect(validateQuantity("5", 0, 5n).ok).toBe(true);
+  });
+  it("validates bid amounts including reserve", () => {
+    expect(validateBid("").ok).toBe(false);
+    expect(validateBid("0").ok).toBe(false);
+    expect(validateBid("1.1234567").ok).toBe(false);
+    expect(validateBid("6.00").value).toBe(6000000n);
+    expect(validateBid("4.99", 6, 5000000n).ok).toBe(false);
+    expect(validateBid("5.00", 6, 5000000n).ok).toBe(true);
   });
 });
 

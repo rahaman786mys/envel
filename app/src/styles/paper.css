@@ -612,3 +612,53 @@ button { font-family: inherit; }
   .passport::before { border-color: rgba(138,28,28,.5); }
   @page { size: A4; margin: 12mm; }
 }
+.field-error { margin-top: 6px; font-family: var(--mono); font-size: 12px; color: #e0a08a; }
+.fixture { margin-top: 16px; border-top: 1px solid rgba(23,19,12,.18); padding-top: 10px; }
+.fixture summary { cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.fixture summary:hover { color: var(--ink); }
+.fixture .rtable td, .fixture .rtable th { font-size: 12px; padding: 7px 8px; }
+details > summary:focus-visible { outline: 2px solid var(--wax); outline-offset: 2px; }
+
+/* ---------- responsive hardening (REVIEW-04) ---------- */
+.pfooter-links { flex-wrap: wrap; }
+@media (max-width: 1020px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .receipt-inner { grid-template-columns: 1fr; }
+  .onenumber-inner { grid-template-columns: 1fr; }
+  .judge-two { grid-template-columns: 1fr; }
+  .passport-rows, .passport-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .pfooter-links { gap: 10px 16px; font-size: 11px; }
+  .wrap, .page { padding-left: 16px; padding-right: 16px; }
+  .pnav-in { padding-left: 16px; padding-right: 16px; }
+  .mono, .addr-line .mono, .room2-addr, .passport-rows dd { overflow-wrap: anywhere; }
+  .bid2, .flex { min-width: 0; }
+  .pbtn { min-height: 44px; }
+  .pnav-burger, .drop-btn, .pfooter-links a { min-height: 44px; display: inline-flex; align-items: center; }
+  input, select, textarea { font-size: 16px; }
+}
+
+/* ---------- narrow-width containment (REVIEW-04, round 2) ---------- */
+.pcard, .panel, .panel2, .engine-col, .judge-step, .doc-block, .grid-2, .grid-3, .grid-4 { min-width: 0; }
+@media (max-width: 640px) {
+  .pchip { white-space: normal; max-width: 100%; }
+  .docs-nav { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .docs-nav a { white-space: nowrap; }
+  .doc-block table { display: block; overflow-x: auto; max-width: 100%; }
+  .doc-block pre { max-width: 100%; }
+  .envel-kicker, .pcard h3, .h-3, .h-2 { overflow-wrap: anywhere; }
+  .glass-vault { min-width: 0; }
+}
+
+/* ---------- narrow-width containment (REVIEW-04, round 3) ---------- */
+.docs, .docs-nav { min-width: 0; }
+@media (max-width: 640px) {
+  h1, h2, h3, .envel-kicker, .console-row, .console-title, .receipt2 h3, .judge-step h2 { overflow-wrap: anywhere; }
+}
+
+/* ---------- narrow-width containment (REVIEW-04, round 4) ---------- */
+@media (max-width: 640px) {
+  .docs { grid-template-columns: minmax(0, 1fr); }
+  .mono-sm, .doc-block p, .doc-block li, .doc-block td, .doc-block code, .rrow b, .erow b { overflow-wrap: anywhere; }
+}

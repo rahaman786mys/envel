@@ -68,6 +68,8 @@ export interface AuctionEvidence {
   completeness: EvidenceCompleteness;
   missing?: string[];
   reviewNotes?: ReviewNotes;
+  /** Owner-disclosed test-wallet values. NEVER rendered outside a collapsed, labeled fixture section. */
+  fixture?: { wallet: string; bid: string; refund: string; allocation: string }[];
 }
 
 export const CHAIN_ID = 97;
@@ -145,11 +147,12 @@ export const AUCTIONS: AuctionEvidence[] = [
     transactions: [
       { label: "requestReveal (only b3)", hash: v1.requestRevealTx as `0x${string}` },
       { label: "settle (KMS proof verified)", hash: v1.settleTx as `0x${string}` },
-      ...Object.entries(v1.sealedBids).flatMap(([wallet, b]: [string, any]) => [
-        { label: `sealed bid ${b.clear} (${wallet.slice(0, 6)}…${wallet.slice(-4)})`, hash: b.tx as `0x${string}` },
-        { label: `claim (refund ${b.refund}, allocation ${b.allocation})`, hash: b.claimTx as `0x${string}` },
+      ...Object.entries(v1.sealedBids).flatMap(([wallet, b]: [string, any], i: number) => [
+        { label: `sealed bid (test wallet ${i + 1} · ${wallet.slice(0, 6)}…${wallet.slice(-4)})`, hash: b.tx as `0x${string}` },
+        { label: "claim (winner-blind)", hash: b.claimTx as `0x${string}` },
       ]),
     ],
+    fixture: Object.entries(v1.sealedBids).map(([wallet, b]: [string, any]) => ({ wallet, bid: b.clear, refund: b.refund, allocation: String(b.allocation) })),
     sourceVerification: "verified",
     provenance: PROVENANCE,
     lastChecked: LAST_CHECKED,
@@ -182,8 +185,9 @@ export const AUCTIONS: AuctionEvidence[] = [
     transactions: [
       { label: "requestReveal (only b3)", hash: v2.requestRevealTx as `0x${string}` },
       { label: "settle (KMS proof verified)", hash: v2.settleTx as `0x${string}` },
-      ...Object.values(v2.claims).map((cl: any) => ({ label: `claim (refund ${cl.refund}, allocation ${cl.allocation})`, hash: cl.claimTx as `0x${string}` })),
+      ...Object.values(v2.claims).map((cl: any) => ({ label: "claim (winner-blind)", hash: cl.claimTx as `0x${string}` })),
     ],
+    fixture: Object.entries(v2.claims).map(([k, cl]: [string, any]) => ({ wallet: k, bid: cl.bid, refund: cl.refund, allocation: String(cl.allocation) })),
     sourceVerification: "not_verified",
     provenance: PROVENANCE,
     lastChecked: LAST_CHECKED,
@@ -217,9 +221,10 @@ export const AUCTIONS: AuctionEvidence[] = [
     transactions: [
       { label: "requestReveal (only b3)", hash: v3.requestRevealTx as `0x${string}` },
       { label: "settle (KMS proof verified)", hash: v3.settleTx as `0x${string}` },
-      ...Object.values(v3.bids).map((b: any) => ({ label: `sealed bid ${b.bid} (qty ${b.qty})`, hash: b.tx as `0x${string}` })),
-      ...Object.values(v3.bids).map((b: any) => ({ label: `claim (refund ${b.refund}, allocation ${b.allocation})`, hash: b.claimTx as `0x${string}` })),
+      ...Object.values(v3.bids).map((b: any, i: number) => ({ label: `sealed bid (test wallet ${i + 1})`, hash: b.tx as `0x${string}` })),
+      ...Object.values(v3.bids).map((b: any) => ({ label: "claim (winner-blind)", hash: b.claimTx as `0x${string}` })),
     ],
+    fixture: Object.entries(v3.bids).map(([k, b]: [string, any]) => ({ wallet: k, bid: b.bid, refund: b.refund, allocation: String(b.allocation) })),
     sourceVerification: "not_verified",
     provenance: PROVENANCE,
     lastChecked: LAST_CHECKED,

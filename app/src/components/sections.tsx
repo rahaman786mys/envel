@@ -1,36 +1,38 @@
 import Link from "next/link";
 import { Card, Kick } from "./blocks";
-import { AUCTIONS, CATEGORY_META, addressUrl, auctionQuery, completedAuctions, formatUnits6, liveAuction } from "@/lib/evidence";
+import { AUCTIONS, CATEGORY_META, FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, auctionQuery, byId, completedAuctions, formatUnits6, liveAuction } from "@/lib/evidence";
 
-/* ---------------- launch console (hero visual) ---------------- */
+/* ---------------- launch console (flagship completed auction) ---------------- */
 export function LaunchConsole() {
+  const a = byId(FLAGSHIP_COMPLETED_AUCTION_ID)!;
+  const bids = a.transactions.filter((t) => t.label.startsWith("sealed bid")).length;
+  const price = formatUnits6(a.settlement.clearingPriceRaw) ?? "UNKNOWN";
   return (
     <div className="console">
       <div className="console-top">
-        <span>ENVEL / LIVE LAUNCH</span>
-        <b>GUIDED VISUALIZATION</b>
+        <span>ENVEL / COMPLETED AUCTION</span>
+        <b>REAL ON-CHAIN RECORD</b>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 10 }}>
         <div className="console-stamp" style={{ position: "static", width: 46, height: 46, fontSize: 22, transform: "rotate(-8deg)" }}>
           <span>E</span>
         </div>
         <div>
-          <div className="console-title" style={{ margin: 0 }}>LUMEN GENESIS</div>
-          <div className="console-sub">Confidential token launch · BNB testnet 97</div>
+          <div className="console-title" style={{ margin: 0 }}>{a.title}</div>
+          <div className="console-sub">Flagship · BNB testnet 97 · {a.address.slice(0, 10)}…{a.address.slice(-6)}</div>
         </div>
       </div>
       <div className="console-rows">
-        <div className="console-row"><span>Sale status</span><b className="gold">SETTLED (DEMO)</b></div>
-        <div className="console-row"><span>Network</span><b>BNB TESTNET 97</b></div>
-        <div className="console-row"><span>Encrypted bids</span><b className="teal">5 SEALED</b></div>
-        <div className="console-row"><span>Public reveals</span><b className="gold">1 NUMBER</b></div>
-        <div className="console-row"><span>Winner names</span><b>0</b></div>
-        <div className="console-row"><span>FHE verification</span><b className="green">VERIFIED</b></div>
-        <div className="console-row"><span>Vesting</span><b className="green">ACTIVE</b></div>
-        <div className="console-row"><span>Clearing price</span><b className="gold">7.10 cUSDC</b></div>
+        <div className="console-row"><span>Sale status</span><b className="gold">SETTLED</b></div>
+        <div className="console-row"><span>Sealed bids</span><b className="teal">{bids}</b></div>
+        <div className="console-row"><span>Clearing price</span><b className="gold">{price} cUSDC</b></div>
+        <div className="console-row"><span>Winner list</span><b>not published</b></div>
+        <div className="console-row"><span>Wallet cap</span><b>{a.parameters.walletCap ?? "n/a"} tokens</b></div>
+        <div className="console-row"><span>Vesting</span><b>{a.parameters.vesting?.duration ?? "n/a"}</b></div>
+        <div className="console-row"><span>Source verification</span><b>{a.sourceVerification === "verified" ? "Sourcify ✓" : "not yet verified"}</b></div>
       </div>
       <div className="console-foot">
-        <span>illustrative console · live values in the room</span>
+        <span>values from evidence.ts · last checked {a.lastChecked}</span>
         <span>seal 001</span>
       </div>
     </div>
