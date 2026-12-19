@@ -35,7 +35,8 @@ Live on BSC testnet 97:
 4. **Settle:** anyone submits the raw SDK `abiEncodedClearValues` + KMS proof to `settle(bytes clearValues, bytes proof)`. `FHE.checkSignatures` verifies against the **stored** handle (never caller-supplied handles); `p = b3`; if `p < R` the auction fails; else seller is paid `3 × p` in cUSDC and `clearingPrice = p`.
 5. **Claim (winner-blind):** bidder calls `claim()`. FHE computes `won = eq(myIndex,l1) | eq(myIndex,l2) | eq(myIndex,l3)`, `pay = select(won,p,0)`, `refund = bid - pay`, `alloc = select(won,1,0)`. The same call and events apply to every claimer; `refundOf` + `allocationOf` (and the encrypted allocation token amount 1/0) are readable only by the bidder. Losing bids stay sealed forever.
 6. **Seller fulfillment:** `claim()` grants `FHE.allow(allocation, seller)` so the seller privately decrypts only the winning allocations for delivery — never bid amounts. Optional independent auditor sees bids/refunds/allocations for reconciliation.
-7. **Emergency:** after `closeTime + emergencyDelay` with `!settled`, `emergencyRefund()` cancels settlement and lets each bidder pull their full bid without KMS.
+7. **Confidential vesting:** after the auction claim, each winner's encrypted allocation becomes a private vesting position. `claimVested()` computes `vested = allocation × elapsed / duration` inside FHE after a cliff, and `claimable = max(vested − claimed, 0)`; the bidder can claim repeatedly and decrypt only their own claimable amount. The seller never sees the vesting balance.
+8. **Emergency:** after `closeTime + emergencyDelay` with `!settled`, `emergencyRefund()` cancels settlement and lets each bidder pull their full bid without KMS.
 
 **Confidentiality summary**
 

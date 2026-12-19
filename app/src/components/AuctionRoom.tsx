@@ -399,6 +399,13 @@ export function AuctionRoom() {
           <div className="obs-row"><span>winner identities</span><b style={{ color: "var(--envel-cyan)" }}>never named</b></div>
           <div className="obs-row"><span>clearing price b3</span><b style={{ color: "var(--envel-amber)" }}>{phaseNum !== undefined && phaseNum >= 2 ? "publicly decryptable (KMS)" : "sealed until close"}</b></div>
           <div className="obs-row"><span>bidder addresses / count / timing</span><b>public</b></div>
+          <div className="obs-row">
+            <span>vesting schedule (start / cliff / duration)</span>
+            <b>
+              {vestingStart !== undefined ? new Date(Number(vestingStart) * 1000).toLocaleDateString() : "…"} / {cliffDuration !== undefined ? Number(cliffDuration) : "…"}s / {vestingDuration !== undefined ? Number(vestingDuration) : "…"}s
+            </b>
+          </div>
+          <div className="obs-row"><span>vested, claimed, claimable amounts</span><span className="envel-encrypted">encrypted per bidder</span></div>
           {publicClear && <div className="obs-row"><span>KMS proof verified on-chain</span><b style={{ color: "var(--envel-green)" }}>clearing {publicClear} cUSDC</b></div>}
         </div>
       ) : (
