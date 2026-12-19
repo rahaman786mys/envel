@@ -119,6 +119,19 @@ contract EnvelAuctionAdversarialTest is TestFhevm {
         auction.settle(abi.encode(clear), proof);
     }
 
+    function test_settleTamperedClearValueReverts() public {
+        _bid(alice, 1240);
+        _bid(bob, 980);
+        _bid(carol, 710);
+        vm.warp(block.timestamp + CLOSE_DELAY + 1);
+        auction.requestReveal();
+        (,, euint64 b3) = auction.topSlots();
+        (uint64 clear, bytes memory proof) = decryptPublicWithSignatures(b3);
+        vm.expectRevert();
+        auction.settle(abi.encode(clear + 1), proof);
+        assertFalse(auction.settled());
+    }
+
     function test_requestRevealTwiceReverts() public {
         vm.warp(block.timestamp + CLOSE_DELAY + 1);
         auction.requestReveal();
