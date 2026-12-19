@@ -21,3 +21,8 @@ app/.vercel/
 *.log
 .DS_Store
 Thumbs.db
+
+# generated film footage (re-recordable; the final film is kept)
+app/footage/*.webm
+app/footage/live-capture.mp4
+app/footage/audio/
