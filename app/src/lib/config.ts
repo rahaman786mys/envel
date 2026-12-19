@@ -19,7 +19,7 @@ export const USDCMOCK_ADDRESS = (process.env.NEXT_PUBLIC_USDCMOCK_ADDRESS ||
   "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc") as `0x${string}`;
 
 export const AUCTION_ADDRESS = (process.env.NEXT_PUBLIC_AUCTION_ADDRESS ||
-  "0x6B72fEfD21E2Fa8ec78b0498956A12398be45851") as `0x${string}`; // Judge Auction v2 (open until Jan 18 2027 12:00 UTC)
+  "0x29Cfd06d42a7eDF98100C3D2654202aa47245EBf") as `0x${string}`; // Judge Auction v3 (open until Jan 18 2027 12:00 UTC, vesting enabled)
 export const DEMO_SETTLED_AUCTION = "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39" as `0x${string}`; // settled 5-bid demo (v1)
 
 export const auctionAbi = [
