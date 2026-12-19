@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-body { min-height: 100vh; color: #eef1f6; font-family: "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 button { font-family: inherit; }
+img { max-width: 100%; }

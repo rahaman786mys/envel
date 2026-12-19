@@ -16,7 +16,7 @@
 | Live app | https://rahaman786mys.github.io/envel/ |
 | Proof page (every claim = a tx) | https://rahaman786mys.github.io/envel/proof/ |
 | X | https://x.com/envel_xyz |
-| Judge Auction v3 (open) | https://testnet.bscscan.com/address/0x29Cfd06d42a7eDF98100C3D2654202aa47245EBf |
+| Judge Auction v3 (open) | https://testnet.bscscan.com/address/0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f |
 | Settled demo v1 | https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39 |
 | All addresses + tx hashes | https://github.com/rahaman786mys/envel/blob/main/contracts/deployments/97.json |
 
@@ -44,7 +44,7 @@ Stop-out uniform price (all winners pay the lowest winning bid). Not Vickrey; no
 
 | Artifact | Address | Result |
 |---|---|---|
-| Judge Auction v3 (open) | 0x29Cfd06d42a7eDF98100C3D2654202aa47245EBf | reserve 1 cUSDC, cap 100, closes Jan 18 2027 12:00 UTC, settles Jan 19, vesting 30 days |
+| Judge Auction v3 (open) | 0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f | reserve 1 cUSDC, cap 100, closes Jan 18 2027 12:00 UTC, settles Jan 19, vesting 30 days |
 | v1 settled auction | 0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39 | 5 sealed bids, only b3 revealed = 7.10 cUSDC, KMS proof verified, seller paid 21.30, 2 losing bids sealed forever, 0 winner names |
 | v2 cap demo | 0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889 | 3 sealed bids + quantities; w1 asked 50, allocation 25 (cap), w3 20, w5 10 |
 | v3 vesting demo | 0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E | 3 sealed bids (10.00/10, 7.00/15, 6.00/50); clearing 6.00; allocations 10/15/25; vested claims w1 25, w2 15 (fully claimed) |

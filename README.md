@@ -1,8 +1,10 @@
-# ENVEL — Sealed-bid allocation auctions for token sales
+# ENVEL — confidential capital formation on BNB Chain
 
 > **Testnet prototype — not audited, not legal- or mainnet-ready. No real tokens, funds, or value. Mock assets only. Nothing here is an offer, solicitation, or investment advice. ENVEL is not a VASP/CASP or registered intermediary.**
 
-**ENVEL is a sealed-bid allocation auction for token sales on BNB Chain, powered by Zama FHE.** A seller offers three strategic allocation blocks to an allowlisted set of bidders. Each bidder seals **one encrypted bid and one encrypted requested quantity** in two encrypted inputs. On-chain FHE ranks the encrypted top three and enforces a **wallet cap inside the ciphertext** at claim (`allocation = won ? min(quantity, cap) : 0`). At close, **only one number ever leaves the envelope: the clearing price (`b3`)**. Winners are never named: each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation.
+**ENVEL is a confidential capital-formation protocol for BNB Chain. It uses Zama FHE to keep bid prices, requested quantities, allocations, refunds, and vesting balances private while exposing a verifiable settlement receipt.**
+
+An issuer offers allocation blocks to allowlisted bidders. Each bidder seals **one encrypted bid and one encrypted requested quantity** in two encrypted inputs. On-chain FHE ranks the encrypted top three and enforces a **wallet cap inside the ciphertext** at claim (`allocation = won ? min(quantity, cap) : 0`), then vests each allocation privately. At close, **only one number ever leaves the envelope: the clearing price (`b3`)**. Winners are never named: each claimer proves their own outcome inside FHE and receives an encrypted refund plus an encrypted allocation.
 
 **Private demand. Public fairness. 5 bids in. 1 price out. Winners never named.**
 
@@ -83,7 +85,7 @@ Contracts live on **BSC testnet (chain ID 97)**. cUSDCMock: `0xbD875FBC6048461f7
 
 - X: [@envel_xyz](https://x.com/envel_xyz)
 - Live app (GitHub Pages): https://rahaman786mys.github.io/envel/
-- Judge Auction (open until Jan 18 2027 12:00 UTC): [`0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815`](https://testnet.bscscan.com/address/0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815) · view at `?a=0xa915F8afCC55dEA29bd3DC2A4ddac3D542BFB815`
+- Judge Auction v3 (open until Jan 18 2027 12:00 UTC): [`0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f`](https://testnet.bscscan.com/address/0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f) · view at `?a=0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f`
 - Settled 5-bid demo auction: [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39) · view at `?a=0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`
 - 2:55 pitch film: coming by Jan 11
 

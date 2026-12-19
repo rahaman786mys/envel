@@ -19,7 +19,7 @@ export const USDCMOCK_ADDRESS = (process.env.NEXT_PUBLIC_USDCMOCK_ADDRESS ||
   "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc") as `0x${string}`;
 
 export const AUCTION_ADDRESS = (process.env.NEXT_PUBLIC_AUCTION_ADDRESS ||
-  "0x29Cfd06d42a7eDF98100C3D2654202aa47245EBf") as `0x${string}`; // Judge Auction v3 (open until Jan 18 2027 12:00 UTC, vesting enabled)
+  "0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f") as `0x${string}`; // Judge Auction v3 (open until Jan 18 2027 12:00 UTC, vesting enabled)
 export const DEMO_SETTLED_AUCTION = "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39" as `0x${string}`; // settled 5-bid demo (v1)
 
 export const auctionAbi = [
@@ -48,6 +48,7 @@ export const auctionAbi = [
   },
   { type: "function", name: "closeTime", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
   { type: "function", name: "failed", inputs: [], outputs: [{ type: "bool" }], stateMutability: "view" },
+  { type: "function", name: "settled", inputs: [], outputs: [{ type: "bool" }], stateMutability: "view" },
   { type: "function", name: "bidderAt", inputs: [{ type: "uint64" }], outputs: [{ type: "address" }], stateMutability: "view" },
   { type: "function", name: "hasBid", inputs: [{ type: "address" }], outputs: [{ type: "bool" }], stateMutability: "view" },
   { type: "function", name: "claimed", inputs: [{ type: "address" }], outputs: [{ type: "bool" }], stateMutability: "view" },

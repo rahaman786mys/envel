@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import "@/styles/theme.css";
-import "@/styles/site.css";
-import "@/styles/drama.css";
+import "@/styles/paper.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rahaman786mys.github.io"),
-  title: "ENVEL — sealed-bid allocations",
+  title: "ENVEL — confidential capital formation",
   description:
-    "Sealed-bid allocation auctions for token sales on BNB Chain, powered by Zama FHE. Private demand, public fairness. 5 bids in. 1 price out. Winners never named. Testnet prototype.",
+    "ENVEL is a confidential token-launch protocol for BNB Chain powered by Zama FHE. Private demand. Public fairness. Testnet prototype.",
   openGraph: {
-    title: "ENVEL — sealed-bid allocations",
-    description: "Only one number ever leaves the envelope. Testnet prototype, mock assets, no real value.",
+    title: "ENVEL — confidential capital formation",
+    description: "Private demand. Public fairness. Sealed bids, FHE-computed allocations, one public clearing price.",
     images: [`${BASE}/brand/envel-keyart-final.jpg`],
   },
   icons: { icon: `${BASE}/brand/envel-avatar-final.png` },
@@ -23,8 +23,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="envel-bg">
-        <Providers>{children}</Providers>
+      <body>
+        <Providers>
+          <Nav />
+          {children}
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

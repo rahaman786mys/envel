@@ -71,8 +71,8 @@
       "note": "v3: encrypted quantity + FHE wallet cap + confidential vesting, full live lifecycle. w1 asked 50 and got 25 (cap); vesting fully claimed after the 600s schedule."
     },
     "EnvelAuction_JudgeAuction_v3": {
-      "address": "0x29Cfd06d42a7eDF98100C3D2654202aa47245EBf",
-      "note": "open Judge Auction v3: reserve 1 cUSDC, wallet cap 100, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19, vesting from close for 30 days. Anyone can mint mock USDC, wrap and seal a bid."
+      "address": "0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f",
+      "note": "open Judge Auction v3: reserve 1 cUSDC, wallet cap 100, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19, vesting from close for 30 days. Anyone can mint mock USDC, wrap and seal a bid. (An earlier deployment attempt at 0x29Cfd06d… never mined and has no code; do not use it.)"
     },
     "EnvelAuction_JudgeAuction_v2": {
       "address": "0x6B72fEfD21E2Fa8ec78b0498956A12398be45851",
