@@ -134,7 +134,7 @@ button { font-family: inherit; }
 .console-row span { color: var(--char-muted); text-transform: uppercase; letter-spacing: .08em; }
 .console-row b { font-weight: 500; color: var(--char-text); }
 .console-row b.gold { color: var(--gold-2); } .console-row b.teal { color: #7fd6dd; } .console-row b.green { color: #8fd8b4; }
-.console-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-right: 84px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--char-muted); }
+.console-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--char-muted); }
 .console-stamp { position: absolute; right: 16px; bottom: 12px; width: 64px; height: 64px; border-radius: 47% 53% 51% 49% / 49% 47% 53% 51%; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 30px; color: #2d0d0d; background: radial-gradient(circle at 34% 28%, #d98b7a 0%, #b0332a 30%, #8a1c1c 62%, #5a0f0f 100%); box-shadow: 0 12px 26px rgba(0,0,0,.5), inset 0 3px 5px rgba(255,220,210,.35), inset 0 -8px 14px rgba(40,0,0,.55); transform: rotate(-8deg); }
 .console-stamp span { transform: translateY(-1px); }
 

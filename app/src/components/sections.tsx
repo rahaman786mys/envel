@@ -9,8 +9,15 @@ export function LaunchConsole() {
         <span>ENVEL / LIVE LAUNCH</span>
         <b>GUIDED VISUALIZATION</b>
       </div>
-      <div className="console-title">LUMEN GENESIS</div>
-      <div className="console-sub">Confidential token launch · BNB testnet 97</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 10 }}>
+        <div className="console-stamp" style={{ position: "static", width: 46, height: 46, fontSize: 22, transform: "rotate(-8deg)" }}>
+          <span>E</span>
+        </div>
+        <div>
+          <div className="console-title" style={{ margin: 0 }}>LUMEN GENESIS</div>
+          <div className="console-sub">Confidential token launch · BNB testnet 97</div>
+        </div>
+      </div>
       <div className="console-rows">
         <div className="console-row"><span>Sale status</span><b className="gold">SETTLED (DEMO)</b></div>
         <div className="console-row"><span>Network</span><b>BNB TESTNET 97</b></div>
@@ -25,7 +32,6 @@ export function LaunchConsole() {
         <span>illustrative console · live values in the room</span>
         <span>seal 001</span>
       </div>
-      <div className="console-stamp"><span>E</span></div>
     </div>
   );
 }
