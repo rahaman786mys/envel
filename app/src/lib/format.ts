@@ -1,0 +1,93 @@
+// Pure formatting helpers. No floating point for money: integer/string math only.
+// Every function is unit-tested in app/tests/format.test.ts.
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Split a raw base-unit amount into whole and fraction strings (exact, no float). */
+export function splitUnits(raw: bigint | string, decimals = 6): { whole: string; frac: string; negative: boolean } {
+  let s = typeof raw === "bigint" ? raw.toString() : raw.trim();
+  let negative = false;
+  if (s.startsWith("-")) {
+    negative = true;
+    s = s.slice(1);
+  }
+  if (!/^\d+$/.test(s)) s = "0";
+  s = s.padStart(decimals + 1, "0");
+  return { whole: s.slice(0, s.length - decimals), frac: s.slice(s.length - decimals), negative };
+}
+
+/** Human token amount with fixed display decimals, e.g. 7100000 -> "7.10". */
+export function formatTokenAmount(raw: bigint | string | undefined, decimals = 6, display = 2): string {
+  if (raw === undefined) return "…";
+  const { whole, frac, negative } = splitUnits(raw, decimals);
+  const shown = frac.slice(0, display).padEnd(display, "0");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${negative ? "-" : ""}${grouped}${display > 0 ? "." + shown : ""}`;
+}
+
+/** Full precision, e.g. "7.100000". */
+export function formatTokenExact(raw: bigint | string | undefined, decimals = 6): string {
+  if (raw === undefined) return "…";
+  return formatTokenAmount(raw, decimals, decimals);
+}
+
+/** Parse a user amount ("7.1") into base units, or null if invalid. */
+export function parseTokenAmount(input: string, decimals = 6): bigint | null {
+  const s = input.trim();
+  if (!/^\d*(\.\d{0,6})?$/.test(s) || s === "" || s === ".") return null;
+  const [i, f = ""] = s.split(".");
+  return BigInt(i || "0") * BigInt(10) ** BigInt(decimals) + BigInt((f + "0".repeat(decimals)).slice(0, decimals));
+}
+
+/** "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39" -> "0x9F6b…1ca39". */
+export function shortAddress(address?: string, lead = 6, tail = 5): string {
+  if (!address) return "—";
+  if (address.length <= lead + tail + 1) return address;
+  return `${address.slice(0, lead)}…${address.slice(-tail)}`;
+}
+
+/** "0xa4738733e387…" -> "0xa4738733…5a81d". */
+export function shortHash(hash?: string, lead = 10, tail = 6): string {
+  if (!hash) return "—";
+  if (hash.length <= lead + tail + 1) return hash;
+  return `${hash.slice(0, lead)}…${hash.slice(-tail)}`;
+}
+
+/** 1800273600 -> "18 Jan 2027, 12:00 UTC". */
+export function formatUtcDate(unixSeconds?: number | bigint): string {
+  if (unixSeconds === undefined) return "UNKNOWN";
+  const d = new Date(Number(unixSeconds) * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${hh}:${mm} UTC`;
+}
+
+/** 2592000 -> "30 days". */
+export function formatDuration(seconds?: number | bigint): string {
+  if (seconds === undefined) return "UNKNOWN";
+  const s = Number(seconds);
+  if (!Number.isFinite(s) || s < 0) return "UNKNOWN";
+  if (s === 0) return "0 s";
+  if (s % 86400 === 0) return `${s / 86400} ${s / 86400 === 1 ? "day" : "days"}`;
+  if (s % 3600 === 0) return `${s / 3600} h`;
+  if (s % 60 === 0) return `${s / 60} min`;
+  return `${s} s`;
+}
+
+/** Remaining seconds -> "29d 18h 22m". */
+export function formatCountdown(seconds?: number): string {
+  if (seconds === undefined) return "…";
+  const s = Math.max(0, Math.floor(seconds));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m ${s % 60}s`;
+}
+
+/** Gas used as a grouped integer string. */
+export function formatGas(gas?: bigint | string): string {
+  if (gas === undefined) return "…";
+  return gas.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}

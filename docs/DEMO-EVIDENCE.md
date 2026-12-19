@@ -78,7 +78,16 @@ They are documented here as separate records. No single auction has both the 7.1
 
 ## 10. Primary demonstration recommendation
 
-**Flagship: v3 `0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E`** for the future 90-second judge experience: it is the only completed auction that demonstrates the full current feature set (quantity, cap, vesting, winner-blind claims) with a genuine settled lifecycle.
+**Flagship: v3 `0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E`** for the future 90-second judge experience: it is the only completed auction that demonstrates the full current feature set (quantity, cap, vesting, winner-blind claims) with a genuine settled lifecycle and documented transactions.
+
+Comparison considered:
+| Candidate | Evidence in repo record | Vesting through fullyClaimed | Documented txs | Explainability |
+|---|---|---|---|---|
+| v3 `0xeE55…` | yes | yes | bids, claims, 2 vested claims | high (latest features) |
+| E2E `0xdE2b…` | **no** (not in `deployments/97.json`) | yes | none recorded | low without a record |
+
+The E2E auction is therefore **not** used in public surfaces until its transactions are added to the deployment record from verifiable sources.
+
 **Secondary (accounting): v1 `0x9F6b…`** - the verified-source auction with the most complete public accounting reconciliation (21.30 + 19.60 = 40.90).
 **No new deployment is required** for the evidence model; existing completed auctions cover the demonstration. The only gap is v2/v3 source verification on Sourcify.
 

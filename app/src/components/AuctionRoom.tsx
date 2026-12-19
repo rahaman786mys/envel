@@ -263,7 +263,7 @@ export function AuctionRoom() {
             <span className="envel-kicker" style={{ color: "var(--gold-2)" }}>Investor cockpit · sealed-bid allocation</span>
             {category && <span className={`pchip ${CATEGORY_META[category].tone}`}>{CATEGORY_META[category].label}</span>}
           </div>
-          <div className="room2-title">ENVEL Auction</div>
+          <div className="room2-title">{known?.title ?? "ENVEL Auction"}</div>
           <div className="room2-addr">
             {auctionAddr.slice(0, 10)}…{auctionAddr.slice(-6)} · BSC testnet 97 ·{" "}
             <a href={`https://testnet.bscscan.com/address/${auctionAddr}`} target="_blank" rel="noreferrer">BscScan ↗</a>

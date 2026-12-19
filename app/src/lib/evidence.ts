@@ -2,6 +2,7 @@
 // Single source of truth: src/config/97.json (mirror of contracts/deployments/97.json).
 // Only PUBLIC, documented values belong here. Never add private investor outcomes.
 import deployment from "@/config/97.json";
+import { formatTokenAmount } from "@/lib/format";
 
 export type DemoCategory =
   | "LIVE_AUCTION"
@@ -76,14 +77,11 @@ export const txUrl = (h: string) => `${EXPLORER}/tx/${h}`;
 /** relative link understood by the static app (see AuctionRoom's ?a= handling) */
 export const auctionQuery = (a: string) => `?a=${a}`;
 
-/** Exact 6-decimal formatting with integer math only (no floating point). */
+/** Exact 6-decimal formatting with integer math only (delegates to format.ts). */
 export function formatUnits6(raw?: string, decimals = 2): string | undefined {
   if (raw === undefined || raw === "") return undefined;
   if (!/^\d+$/.test(raw)) return undefined;
-  const padded = raw.padStart(decimals + 1, "0");
-  const whole = padded.slice(0, padded.length - 6);
-  const frac = padded.slice(padded.length - 6).slice(0, decimals);
-  return `${whole}.${frac}`;
+  return formatTokenAmount(raw, 6, decimals);
 }
 
 export const CATEGORY_META: Record<DemoCategory, { label: string; description: string; tone: string }> = {
@@ -257,6 +255,17 @@ export const AUCTIONS: AuctionEvidence[] = [
 export const LIVE_AUCTION_ID = "judge-v3";
 /** Flagship completed demo for a future 90-second judge experience (see docs/DEMO-EVIDENCE.md). */
 export const FLAGSHIP_COMPLETED_AUCTION_ID = "v3-vesting-demo";
+
+/** Measured gas from public receipts (docs/GAS_MEASUREMENTS.md). HCU is NOT measurable from receipts. */
+export const GAS_MEASUREMENTS: { operation: string; contract: string; gasUsed: string; tx: `0x${string}` }[] = [
+  { operation: "sealed bid (price)", contract: "v1", gasUsed: "1581168", tx: "0xb6679644d298ae0b40390f7a28a37e669b55fa0514350dcd46dd0fbd31568b82" },
+  { operation: "sealed bid (price)", contract: "Judge v3", gasUsed: "1579166", tx: "0x11aa1d6e4a303f286176cadd863c96efb3a2f4d80201d61503bcb083abcf9413" },
+  { operation: "commit encrypted quantity", contract: "Judge v3", gasUsed: "333708", tx: "0x7cbdf3ddd6df5a8cf213baa3e6ccf676931f23c8d0c17334b344f5b15d54240b" },
+  { operation: "requestReveal", contract: "v1", gasUsed: "151907", tx: "0xa4738733e3878b037f2e5ed15964fe6f45d37c11ac1c656eff1e85825a4f33bd" },
+  { operation: "settle", contract: "v1", gasUsed: "1351456", tx: "0xa8f6a708e86b271ec58c2ac9cfb6c10160ba8774970f08b35c8233957435a81d" },
+  { operation: "claim", contract: "v3", gasUsed: "836004", tx: "0xb9b3d8a7c91a6d124e23c32e27143653372d100c5c4dbac8aec70e8b3afdb644" },
+  { operation: "claimVested", contract: "v3", gasUsed: "362329", tx: "0xc651a52d3396660e07823a349f0900b6418434ae63cb6e6532fcfe8a1eeb53fc" },
+];
 
 export const byId = (id: string): AuctionEvidence | undefined => AUCTIONS.find((a) => a.id === id);
 export const byAddress = (address?: string): AuctionEvidence | undefined =>
