@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import "@/styles/paper.css";
+import "@/styles/r5.css";
+import "@/styles/r5-vault-judge.css";
+import "@/styles/r5-product.css";
+import "@/styles/r5-proof.css";
+import "@/styles/r5-shared.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Nav } from "@/components/Nav";

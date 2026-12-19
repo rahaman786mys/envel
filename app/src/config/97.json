@@ -65,6 +65,8 @@
     },
     "EnvelAuction_v2_quantity_cap_demo": {
       "address": "0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889",
+      "reservePrice": "1000000",
+      "closeTime": "1797675770",
       "verified": false,
       "settled": true,
       "failed": false,
@@ -100,6 +102,8 @@
     },
     "EnvelAuction_v3_vesting_demo": {
       "address": "0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E",
+      "reservePrice": "1000000",
+      "closeTime": "1797684091",
       "settled": true,
       "failed": false,
       "clearingPrice": "6000000",
@@ -155,6 +159,10 @@
     },
     "EnvelAuction_JudgeAuction_v3": {
       "address": "0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f",
+      "reservePrice": "1000000",
+      "walletCap": "100",
+      "closeTime": "1800273600",
+      "settled": false,
       "note": "open Judge Auction v3: reserve 1 cUSDC, wallet cap 100, empty allowlist, closes Jan 18 2027 12:00 UTC, settles Jan 19, vesting from close for 30 days. Anyone can mint mock USDC, wrap and seal a bid. Seeded sealed test bids: w1 quantity 0x7cbdf3ddd6df5a8cf213baa3e6ccf676931f23c8d0c17334b344f5b15d54240b + bid 0x11aa1d6e4a303f286176cadd863c96efb3a2f4d80201d61503bcb083abcf9413; w3 quantity 0xe279b2290f6b29fb076cb4f73d111a1db420581f230f00bf694f794c0e167382 + bid 0x97c899fa6729df617976a3de850e5eaf4047480c8682b33aed6ae70c86d335d1.",
       "verified": "sourcify (creation + runtime match, chain 97)"
     },

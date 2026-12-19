@@ -5,9 +5,9 @@ export default function PassportPage() {
   return (
     <Section
       headingLevel={1}
-      kick="Proof Passport"
-      title="A settlement certificate you can verify."
-      lead="Public evidence only: clearing price, contract addresses and transaction references for one deployment. No investor outcome is ever included."
+      kick="Settlement passport"
+      title={<>Public evidence, <span className="italic">tied to one contract.</span></>}
+      lead="One page per documented deployment: clearing price, contract parameters and transaction references. It defaults to the completed flagship auction and never includes individual investor outcomes."
     >
       <Passport />
     </Section>

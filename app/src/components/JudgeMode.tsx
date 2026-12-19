@@ -3,45 +3,60 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { GlassVault } from "./GlassVault";
-import { StatusChip } from "./ui";
+import { AuctionComparison } from "./experience";
 import { FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, byId, formatUnits6, txUrl } from "@/lib/evidence";
+import { formatUtcDate } from "@/lib/format";
 
 const STEPS = [
-  { id: "step-1", label: "Problem" },
-  { id: "step-2", label: "Confidential computation" },
-  { id: "step-3", label: "Completed settlement" },
-  { id: "step-4", label: "Verify" },
-  { id: "step-5", label: "Readiness" },
+  { id: "step-1", label: "Problem", short: "Problem" },
+  { id: "step-2", label: "Confidential computation", short: "Compute" },
+  { id: "step-3", label: "Completed settlement", short: "Settlement" },
+  { id: "step-4", label: "Verify", short: "Verify" },
+  { id: "step-5", label: "Readiness", short: "Readiness" },
 ];
 
 export function JudgeMode() {
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const flagship = byId(FLAGSHIP_COMPLETED_AUCTION_ID)!;
-  const price = formatUnits6(flagship.settlement.clearingPriceRaw) ?? "UNKNOWN";
+  const price = formatUnits6(flagship.settlement.clearingPriceRaw) ?? "6.00";
+  const bids = flagship.transactions.filter((t) => t.label.startsWith("sealed bid")).length;
+  const close = flagship.parameters.closeTime ? formatUtcDate(flagship.parameters.closeTime) : "recorded on chain";
 
   useEffect(() => {
     const fromHash = () => {
       const h = window.location.hash.replace("#", "");
       const i = STEPS.findIndex((s) => s.id === h);
-      if (i >= 0) setStep(i);
+      if (i >= 0) {
+        setDone(false);
+        setStep(i);
+      }
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
+    window.addEventListener("popstate", fromHash);
+    return () => {
+      window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener("popstate", fromHash);
+    };
   }, []);
 
   const go = useCallback((i: number) => {
     const next = Math.max(0, Math.min(STEPS.length - 1, i));
     setStep(next);
-    history.replaceState(null, "", `#${STEPS[next].id}`);
+    try {
+      window.history.pushState(null, "", `#${STEPS[next].id}`);
+    } catch {
+      /* history may be unavailable in embedded views */
+    }
   }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      // The Glass Vault owns arrow keys while it has focus.
-      if (e.target instanceof Element && e.target.closest(".glass-vault")) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.closest("input, textarea, select"))) return;
+      // The Glass Vault owns arrow keys while focus is inside it.
+      if (t && t.closest(".glass-vault")) return;
       if (e.key === "ArrowRight") go(step + 1);
       if (e.key === "ArrowLeft") go(step - 1);
     };
@@ -49,158 +64,277 @@ export function JudgeMode() {
     return () => window.removeEventListener("keydown", onKey);
   }, [step, go]);
 
+  const selectStep = (i: number) => {
+    setDone(false);
+    go(i);
+  };
+
   return (
-    <div className="judge">
-      <div className="judge-top">
-        <div className="flex between">
-          <StatusChip kind="HISTORICAL_REPLAY">Judge mode · guided</StatusChip>
-          <span className="judge-time">about 90 seconds · no wallet required</span>
+    <div className="judge r5-judge">
+      <h1 className="sr-only">ENVEL guided demonstration — private demand, public settlement in 90 seconds</h1>
+
+      <header className="r5-jbar">
+        <div className="r5-jbrand">
+          <span className="r5-jlogo">ENVEL</span>
+          <span className="r5-jmode">Guided demonstration</span>
         </div>
-        <div className="judge-progress" aria-label="Progress">
-          <div className="judge-progress-bar" style={{ width: `${done ? 100 : ((step + 1) / STEPS.length) * 100}%` }} />
+        <div className="r5-jstep-ind" aria-live="polite">
+          Step {step + 1} of {STEPS.length} · {STEPS[step].short}
         </div>
-        <nav className="judge-tabs" aria-label="Steps">
+        <Link className="r5-jexit" href="/">
+          Exit <span aria-hidden="true">✕</span>
+        </Link>
+      </header>
+
+      <div className="r5-jprogress" aria-hidden="true">
+        <div className="r5-jprogress-bar" style={{ width: `${done ? 100 : ((step + 1) / STEPS.length) * 100}%` }} />
+      </div>
+
+      <div className="r5-jnavrow">
+        <nav className="judge-tabs r5-jtabs" aria-label="Steps">
           {STEPS.map((s, i) => (
-            <button key={s.id} className={i === step && !done ? "on" : ""} aria-current={i === step && !done ? "step" : undefined} onClick={() => { setDone(false); go(i); }}>
-              {i + 1}. {s.label}
+            <button
+              key={s.id}
+              type="button"
+              className={i === step && !done ? "on" : ""}
+              aria-current={i === step && !done ? "step" : undefined}
+              onClick={() => selectStep(i)}
+            >
+              <span>{i + 1}</span>
+              {s.label}
             </button>
           ))}
         </nav>
+        <label className="r5-jump">
+          <span>Jump to step</span>
+          <select
+            value={done ? "" : step}
+            aria-label="Jump to step"
+            onChange={(e) => {
+              if (e.target.value !== "") selectStep(Number(e.target.value));
+            }}
+          >
+            {STEPS.map((s, i) => (
+              <option key={s.id} value={i}>
+                Step {i + 1} of {STEPS.length} · {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {done ? (
-        <div className="judge-step judge-end">
+        <div className="judge-step r5-jstep r5-jend">
+          <div className="judge-k">Demonstration complete</div>
           <h2>That is ENVEL.</h2>
-          <p className="lead">Confidential capital formation: the market can verify the rules were followed without learning individual bids, allocations or vesting balances.</p>
-          <div className="judge-choices">
-            <Link className="pbtn pbtn--wax" href="/app">Submit a real testnet bid</Link>
-            <a className="pbtn pbtn--line" href="https://github.com/rahaman786mys/envel" target="_blank" rel="noreferrer">Inspect the repository</a>
-            <Link className="pbtn pbtn--line" href="/docs">Read the architecture</Link>
-            <button className="pbtn pbtn--ghost" disabled aria-disabled="true">Watch the film · coming by Jan 11</button>
-            <Link className="pbtn pbtn--ghost" href="/proof">Open the full proof page</Link>
+          <p className="lead">
+            Confidential capital formation: anyone can verify the rules were followed without learning individual
+            bids, allocations or vesting balances. The public record shows what happened; the encrypted values stay
+            private.
+          </p>
+          <div className="r5-jend-actions">
+            <Link className="pbtn pbtn--wax r5-btn" href="/app">
+              Enter the live Judge Auction
+            </Link>
+            <a className="pbtn pbtn--line r5-btn" href="https://github.com/rahaman786mys/envel" target="_blank" rel="noreferrer">
+              Inspect the repository ↗
+            </a>
+            <Link className="pbtn pbtn--line r5-btn" href="/proof">
+              Open the full proof page
+            </Link>
           </div>
-          <p className="small mt-3">Testnet prototype · mock assets · confidential, not anonymous · not audited · not an offering.</p>
+          <p className="small mt-3">
+            Testnet prototype · mock assets · confidential, not anonymous · not audited · not an offering · mainnet not
+            enabled.
+          </p>
         </div>
       ) : step === 0 ? (
-        <div className="judge-step">
-          <div className="judge-k">01 · the problem</div>
-          <h2>Token sales leak the one thing that should be private: demand.</h2>
-          <div className="judge-two">
-            <div>
-              <h3>In a public launch</h3>
-              <ul className="judge-list bad">
-                <li>Every bid and quantity is visible to everyone</li>
-                <li>Snipers read the book and outbid by a tick</li>
-                <li>Whales are watched, allocations and wallets are linked</li>
-                <li>One leaked screenshot anchors the next negotiation</li>
-                <li>Commit–reveal still exposes every bid before settlement</li>
-              </ul>
-            </div>
-            <div>
-              <h3>With ENVEL</h3>
-              <ul className="judge-list good">
-                <li>Bid price and requested quantity are encrypted inputs</li>
-                <li>FHE ranks demand and applies the wallet cap on ciphertext</li>
-                <li>Only the clearing price is made publicly decryptable</li>
-                <li>Claims are winner-blind; the contract publishes no winner list</li>
-                <li>Allocations vest privately to each bidder</li>
-              </ul>
-            </div>
-          </div>
-          <div className="judge-nav">
-            <span className="small">Use ← → or the buttons. Every step is skippable.</span>
-            <button className="pbtn pbtn--gold" onClick={() => go(1)}>Next: see the computation</button>
+        <div className="judge-step r5-jstep">
+          <div className="judge-k">01 · The problem</div>
+          <h2>A public book leaks demand. A sealed book does not.</h2>
+          <AuctionComparison headingLevel={3} compact />
+          <div className="judge-nav r5-jnav">
+            <span className="small">Use ← → or the controls. Every step is skippable. No wallet required.</span>
+            <button type="button" className="pbtn pbtn--gold r5-btn" onClick={() => go(1)}>
+              Next: watch the computation
+            </button>
           </div>
         </div>
       ) : step === 1 ? (
-        <div className="judge-step">
-          <div className="judge-k">02 · confidential computation</div>
+        <div className="judge-step r5-jstep">
+          <div className="judge-k">02 · Confidential computation</div>
           <h2>Watch an auction settle without opening a bid.</h2>
           <GlassVault compact />
-          <div className="judge-nav">
-            <button className="pbtn pbtn--ghost" onClick={() => go(0)}>Back</button>
-            <button className="pbtn pbtn--gold" onClick={() => go(2)}>Next: the settlement record</button>
+          <div className="judge-nav r5-jnav">
+            <button type="button" className="pbtn pbtn--ghost r5-btn" onClick={() => go(0)}>
+              ← Back
+            </button>
+            <button type="button" className="pbtn pbtn--gold r5-btn" onClick={() => go(2)}>
+              Next: the settlement record
+            </button>
           </div>
         </div>
       ) : step === 2 ? (
-        <div className="judge-step">
-          <div className="judge-k">03 · completed settlement</div>
+        <div className="judge-step r5-jstep">
+          <div className="judge-k">03 · Completed settlement</div>
           <h2>One deployment. Real transactions.</h2>
-          <p className="lead">
-            Flagship demonstration: <b>{flagship.title}</b> on BNB testnet 97. Clearing price <b>{price} cUSDC</b>, wallet cap {flagship.parameters.walletCap ?? "UNKNOWN"}.
-          </p>
-          <div className="judge-two">
-            <div className="receipt2">
-              <div className="rk">Completed auction · {flagship.version.toUpperCase()}</div>
-              <div className="rrow"><span>Contract</span><b>{flagship.address.slice(0, 12)}…{flagship.address.slice(-8)}</b></div>
-              <div className="rrow"><span>Clearing price</span><b>{price} cUSDC</b></div>
-              <div className="rrow"><span>Sealed bids</span><b>{flagship.transactions.filter((t) => t.label.startsWith("sealed bid")).length}</b></div>
-              <div className="rrow"><span>Winner list</span><b>not published · wallet activity is public</b></div>
-              <div className="rrow"><span>Source verification</span><b>{flagship.sourceVerification === "verified" ? "Sourcify ✓" : "not yet verified"}</b></div>
-              <div className="rrow"><span>Evidence last checked</span><b>{flagship.lastChecked}</b></div>
+          <div className="r5-js3">
+            <div className="r5-js3-main">
+              <div className="r5-js3-pricebox">
+                <div className="r5-js3-k">Public clearing price</div>
+                <div className="r5-js3-price r5-tnum">
+                  {price}
+                  <small>cUSDC</small>
+                </div>
+                <div className="r5-js3-s">The only bid-derived value made publicly decryptable.</div>
+              </div>
+              <dl className="r5-js3-facts">
+                <div><dt>Deployment</dt><dd>Flagship · {flagship.title}</dd></div>
+                <div><dt>Version</dt><dd>{flagship.version.toUpperCase()} (quantity, cap, vesting)</dd></div>
+                <div><dt>Network</dt><dd>{flagship.network} · chain {flagship.chainId}</dd></div>
+                <div><dt>Sealed bids</dt><dd>{bids} (documented public count)</dd></div>
+                <div><dt>Closing time</dt><dd>{close}</dd></div>
+                <div><dt>Source verification</dt><dd>Not yet verified on Sourcify (separate from KMS)</dd></div>
+                <div><dt>KMS settlement proof</dt><dd>Settle transaction recorded on chain</dd></div>
+              </dl>
             </div>
-            <div>
-              <h3>What this proves</h3>
-              <p className="small">{flagship.reviewNotes?.proves}</p>
-              <h3>What remains public</h3>
-              <p className="small">{flagship.reviewNotes?.remainsPublic}</p>
-              <h3>What this does not prove</h3>
-              <p className="small">{flagship.reviewNotes?.doesNotProve}</p>
+            <div className="r5-js3-side">
+              <div className="r5-js3-notes">
+                <h3>What this proves</h3>
+                <p>{flagship.reviewNotes?.proves}</p>
+                <h3>What remains public</h3>
+                <p>{flagship.reviewNotes?.remainsPublic}</p>
+                <h3>What it does not prove</h3>
+                <p>{flagship.reviewNotes?.doesNotProve}</p>
+              </div>
+              <div className="r5-js3-actions">
+                <Link className="pbtn pbtn--ink pbtn--sm r5-btn" href={`/passport/?a=${flagship.address}`}>
+                  Open Passport
+                </Link>
+                <Link className="pbtn pbtn--ghost pbtn--sm r5-btn" href={`/settlement?ref=${flagship.id}`}>
+                  View settlement
+                </Link>
+                <code className="r5-js3-addr">{flagship.address}</code>
+              </div>
             </div>
           </div>
-          <div className="judge-nav">
-            <button className="pbtn pbtn--ghost" onClick={() => go(1)}>Back</button>
-            <button className="pbtn pbtn--gold" onClick={() => go(3)}>Next: verify it yourself</button>
+          <div className="judge-nav r5-jnav">
+            <button type="button" className="pbtn pbtn--ghost r5-btn" onClick={() => go(1)}>
+              ← Back
+            </button>
+            <button type="button" className="pbtn pbtn--gold r5-btn" onClick={() => go(3)}>
+              Next: verify it yourself
+            </button>
           </div>
         </div>
       ) : step === 3 ? (
-        <div className="judge-step">
-          <div className="judge-k">04 · verify</div>
+        <div className="judge-step r5-jstep">
+          <div className="judge-k">04 · Verify</div>
           <h2>Do not trust this page. Check the chain.</h2>
-          <div className="judge-verify">
-            {flagship.settlement.requestRevealTx && <a href={txUrl(flagship.settlement.requestRevealTx)} target="_blank" rel="noreferrer">requestReveal transaction</a>}
-            {flagship.settlement.settleTx && <a href={txUrl(flagship.settlement.settleTx)} target="_blank" rel="noreferrer">settle transaction (KMS proof)</a>}
-            <a href={addressUrl(flagship.address)} target="_blank" rel="noreferrer">Auction contract on BscScan</a>
-            <a href="https://github.com/rahaman786mys/envel/blob/main/contracts/deployments/97.json" target="_blank" rel="noreferrer">Deployment record</a>
-            <a href="https://github.com/rahaman786mys/envel/tree/main/contracts/test" target="_blank" rel="noreferrer">Test suites (33 Foundry tests)</a>
-          </div>
-          <p className="small mt-2">
-            Source verification (Sourcify) is shown only where it exists (v1 and the Judge Auction). KMS proof verification is a
-            different check: it proves a decrypted value is authentic, not that the source matches the bytecode.
+          <ul className="r5-jchecklist">
+            <li>
+              <span className="r5-jc-purpose">See who asked for the reveal, and when</span>
+              {flagship.settlement.requestRevealTx && (
+                <a href={txUrl(flagship.settlement.requestRevealTx)} target="_blank" rel="noreferrer">
+                  requestReveal transaction ↗
+                </a>
+              )}
+            </li>
+            <li>
+              <span className="r5-jc-purpose">Check that settle() verified the KMS proof on chain</span>
+              {flagship.settlement.settleTx && (
+                <a href={txUrl(flagship.settlement.settleTx)} target="_blank" rel="noreferrer">
+                  settle transaction ↗
+                </a>
+              )}
+            </li>
+            <li>
+              <span className="r5-jc-purpose">Confirm the contract holds the documented parameters and events</span>
+              <a href={addressUrl(flagship.address)} target="_blank" rel="noreferrer">
+                Contract on BscScan ↗
+              </a>
+            </li>
+            <li>
+              <span className="r5-jc-purpose">Compare the address, hashes and disclosed values to the record</span>
+              <a href="https://github.com/rahaman786mys/envel/blob/main/contracts/deployments/97.json" target="_blank" rel="noreferrer">
+                Deployment record (97.json) ↗
+              </a>
+            </li>
+            <li>
+              <span className="r5-jc-purpose">Check which deployments match their published source (v1 and Judge only)</span>
+              <a href="https://sourcify.dev/#/lookup/0x9F6be7eEcB55Fe740744A72C190E3721BCF1ca39" target="_blank" rel="noreferrer">
+                Sourcify lookup for verified v1 ↗
+              </a>
+            </li>
+            <li>
+              <span className="r5-jc-purpose">Review what the test suite covers — not a substitute for an audit</span>
+              <a href="https://github.com/rahaman786mys/envel/tree/main/contracts/test" target="_blank" rel="noreferrer">
+                Foundry test suite (33 tests) ↗
+              </a>
+            </li>
+            <li>
+              <span className="r5-jc-purpose">Inspect all receipts and the privacy permissions together</span>
+              <Link href="/settlement">Settlement Room</Link>
+            </li>
+          </ul>
+          <p className="r5-jnote">
+            Source verification (Sourcify) and KMS settlement proof verification are different checks. The flagship v3
+            deployment is <b>not yet verified on Sourcify</b>; its KMS settlement proof is recorded in the settle
+            transaction above. Neither is an audit.
           </p>
-          <div className="judge-nav">
-            <button className="pbtn pbtn--ghost" onClick={() => go(2)}>Back</button>
-            <button className="pbtn pbtn--gold" onClick={() => go(4)}>Next: production readiness</button>
+          <div className="judge-nav r5-jnav">
+            <button type="button" className="pbtn pbtn--ghost r5-btn" onClick={() => go(2)}>
+              ← Back
+            </button>
+            <button type="button" className="pbtn pbtn--gold r5-btn" onClick={() => go(4)}>
+              Next: production readiness
+            </button>
           </div>
         </div>
       ) : (
-        <div className="judge-step">
-          <div className="judge-k">05 · production readiness</div>
+        <div className="judge-step r5-jstep">
+          <div className="judge-k">05 · Production readiness</div>
           <h2>What is real, and what is not.</h2>
-          <div className="judge-two">
-            <div>
-              <h3>Ready (testnet)</h3>
-              <ul className="judge-list good">
-                <li>End-to-end lifecycle on chain 97 with settlement and vesting claims</li>
-                <li>33 Foundry tests, differential fuzz, ACL denial suite</li>
-                <li>CI for contracts and app; immutable contract, no admin</li>
-                <li>Honest privacy boundaries documented</li>
+          <div className="r5-jready">
+            <div className="r5-jready-col r5-jready--ok">
+              <h3>Works today on testnet</h3>
+              <ul>
+                <li>End-to-end lifecycle on chain 97: sealed bids, reveal, settlement, claims and vesting claims</li>
+                <li>33 Foundry tests, differential fuzz and an ACL denial suite</li>
+                <li>Immutable contract: no owner, admin, pause, cancel or upgrade</li>
+                <li>Honest privacy boundaries documented alongside each proof</li>
               </ul>
             </div>
-            <div>
-              <h3>Not yet (required for mainnet)</h3>
-              <ul className="judge-list bad">
-                <li>Independent audit</li>
+            <div className="r5-jready-col r5-jready--gap">
+              <h3>Production gaps</h3>
+              <ul>
+                <li>Independent security audit — required, not yet performed</li>
                 <li>HCU measured on chain and scalability testing</li>
                 <li>ERC-7984 delivery asset; encrypted eligibility credentials</li>
-                <li>Legal/compliance wrapper; KYC/AML integration</li>
-                <li>Mainnet is not enabled</li>
+                <li>Legal and compliance wrapper; KYC/AML integration</li>
+              </ul>
+            </div>
+            <div className="r5-jready-col r5-jready--trust">
+              <h3>Trust assumptions</h3>
+              <ul>
+                <li>FHEVM coprocessor and KMS are trusted for correct computation and decryption</li>
+                <li>KMS proof binds handles and cleartexts; it does not prove the source matches bytecode</li>
+                <li>Public metadata can allow inference in small auctions; not anonymous</li>
+                <li>Testnet prototype with mock assets; mainnet is not enabled</li>
               </ul>
             </div>
           </div>
-          <div className="judge-nav">
-            <button className="pbtn pbtn--ghost" onClick={() => go(3)}>Back</button>
-            <button className="pbtn pbtn--gold" onClick={() => setDone(true)}>Finish</button>
+          <div className="r5-jflag">
+            <b>Mainnet disabled</b>
+            <span>Testnet-only prototype. Independent audit required before any real-value launch.</span>
+          </div>
+          <div className="judge-nav r5-jnav">
+            <button type="button" className="pbtn pbtn--ghost r5-btn" onClick={() => go(3)}>
+              ← Back
+            </button>
+            <button type="button" className="pbtn pbtn--gold r5-btn" onClick={() => setDone(true)}>
+              Finish demonstration
+            </button>
           </div>
         </div>
       )}

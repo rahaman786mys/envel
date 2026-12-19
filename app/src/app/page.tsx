@@ -1,149 +1,222 @@
 ﻿import Link from "next/link";
-import { Kick, Section } from "@/components/blocks";
-import { LaunchConsole, Comparison, Lifecycle, EngineFlow, ProofCards, Limitations, CtaBand } from "@/components/sections";
-import { addressUrl, formatUnits6, liveAuction } from "@/lib/evidence";
+import { Section } from "@/components/blocks";
+import { Limitations, CtaBand } from "@/components/sections";
+import {
+  AuctionComparison,
+  GlassVaultPreview,
+  PrivacyRoleExplorer,
+  SealedMarketHero,
+} from "@/components/experience";
+import {
+  FLAGSHIP_COMPLETED_AUCTION_ID,
+  addressUrl,
+  byId,
+  formatUnits6,
+  liveAuction,
+  txUrl,
+} from "@/lib/evidence";
 import { formatUtcDate } from "@/lib/format";
 
 export default function Home() {
   const live = liveAuction();
-  const reserve = formatUnits6(live.parameters.reservePriceRaw);
-  const closeDate = live.parameters.closeTime ? formatUtcDate(live.parameters.closeTime) : undefined;
+  const flagship = byId(FLAGSHIP_COMPLETED_AUCTION_ID)!;
+  const bids = flagship.transactions.filter((t) => t.label.startsWith("sealed bid")).length;
+  const price = formatUnits6(flagship.settlement.clearingPriceRaw) ?? "6.00";
+  const flagshipClose = flagship.parameters.closeTime ? formatUtcDate(flagship.parameters.closeTime) : "recorded on chain";
+  const judgeReserve = formatUnits6(live.parameters.reservePriceRaw) ?? "1.00";
+  const judgeClose = live.parameters.closeTime ? formatUtcDate(live.parameters.closeTime) : "18 Jan 2027, 12:00 UTC";
+
   return (
     <>
+      {/* 1 · Hero */}
       <div className="wrap">
-        <section className="phero">
-          <div>
-            <Kick>Confidential capital formation · BNB Chain</Kick>
-            <h1 className="h-display h-1">
-              Private capital formation
-              <br />
-              <span className="italic gold-text">for public blockchains.</span>
-            </h1>
-            <p className="lead">
-              ENVEL lets issuers discover demand, enforce allocation rules, settle transparently, and vest tokens
-              without publishing individual investor behavior.
-            </p>
-            <div className="phero-cta">
-              <Link className="pbtn pbtn--wax" href="/judge">Experience ENVEL (90 s, no wallet)</Link>
-              <Link className="pbtn pbtn--line" href="/proof">Verify a settlement</Link>
-            </div>
-            <p className="phero-meta">BNB testnet 97 · mock assets · confidential, not anonymous</p>
-          </div>
-          <div>
-            <LaunchConsole />
-          </div>
+        <section className="r5-hero-wrap" aria-label="ENVEL introduction">
+          <SealedMarketHero />
         </section>
       </div>
 
-      <Section
-        kick="The problem"
-        title={<>Public blockchains expose <span className="italic">private strategy.</span></>}
-        lead="A public bid book lets competitors copy you, whales get watched, and one leaked screenshot anchors the next negotiation. Commit–reveal only moves the leak: every bid becomes public before settlement."
-      >
-        <Comparison />
-      </Section>
-
-      <Section
-        kick="One protocol, four private surfaces"
-        title="Issuer tooling, investor tooling, settlement."
-        lead="Launch Studio, the Confidential Sale Engine, the Investor Cockpit and the Settlement Room are different views of the same encrypted auction."
-      >
-        <div className="grid-4">
-          <div className="pcard">
-            <div className="num">Surface 01</div>
-            <h3>Launch Studio</h3>
-            <p>Issuers define rules and watch the sale: status, sealed bid count, reserve, wallet cap, vesting, clearing price. Never bidder data.</p>
-            <div className="flex mt-2"><Link className="pbtn pbtn--ink pbtn--sm" href="/studio">Open studio</Link></div>
-          </div>
-          <div className="pcard">
-            <div className="num">Surface 02</div>
-            <h3>Confidential Sale Engine</h3>
-            <p>The FHE core: encrypted price and quantity, ranking, reserve filtering, wallet caps, winner-blind allocation, refunds, vesting.</p>
-            <div className="flex mt-2"><Link className="pbtn pbtn--ink pbtn--sm" href="/platform">How it computes</Link></div>
-          </div>
-          <div className="pcard">
-            <div className="num">Surface 03</div>
-            <h3>Investor Cockpit</h3>
-            <p>Connect, wrap mock funds, seal quantity and price, then decrypt only your own allocation, refund and vesting.</p>
-            <div className="flex mt-2"><Link className="pbtn pbtn--ink pbtn--sm" href="/app">Enter the cockpit</Link></div>
-          </div>
-          <div className="pcard">
-            <div className="num">Surface 04</div>
-            <h3>Settlement Room</h3>
-            <p>Every claim is a transaction: reveal, KMS proof, settlement, claims, vesting, with a full privacy table.</p>
-            <div className="flex mt-2"><Link className="pbtn pbtn--ink pbtn--sm" href="/settlement">Inspect receipts</Link></div>
-          </div>
+      {/* 2 · Interactive transparent vs confidential comparison */}
+      <section className="sec r5-sec" id="comparison">
+        <div className="wrap">
+          <AuctionComparison />
         </div>
-      </Section>
+      </section>
 
-      <Section kick="Lifecycle" title="From launch rules to a settlement receipt." lead="Seven steps, one sealed book.">
-        <Lifecycle />
-      </Section>
+      {/* 3 · Glass Vault preview */}
+      <section className="sec r5-sec r5-sec--dark" id="glass-vault">
+        <div className="wrap">
+          <GlassVaultPreview />
+        </div>
+      </section>
 
+      {/* 4 · Completed evidence + current auction */}
       <Section
-        kick="Live Judge Launch"
-        title="LUMEN GENESIS"
-        lead="The real Judge Auction v3 on BNB testnet 97. Read the live status in the room; the address is the source of truth."
+        id="evidence"
+        kick="Evidence"
+        title={<>A completed settlement. <span className="italic">An open auction.</span></>}
+        lead="Two different records from the same protocol. The flagship settlement below is historical; the Judge Auction is live on BSC testnet 97 and closes after the hackathon deadline."
       >
-        <div className="pcard dark">
-          <div className="flex between">
-            <div>
-              <div className="envel-kicker" style={{ color: "var(--gold-2)" }}>Confidential token launch · Judge Auction v3</div>
-              <h3 style={{ fontSize: 32, marginTop: 8 }}>LUMEN GENESIS</h3>
-              <div className="mono-sm" style={{ color: "var(--char-muted)", overflowWrap: "anywhere" }}>{live.address}</div>
+        <div className="r5-evidence-grid">
+          <article className="r5-ev-card r5-ev-card--flagship">
+            <div className="r5-ev-top">
+              <span className="r5-eyebrow">Completed · flagship record</span>
+              <span className="r5-pill r5-pill--settled">Settled</span>
             </div>
-            <div className="flex">
-              <span className="pchip pchip--gold">BNB testnet 97</span>
-              <span className="pchip pchip--green">{closeDate ? `Open until ${closeDate.split(",")[0]}` : "Open"}</span>
+            <h3 className="r5-ev-title">{flagship.title}</h3>
+            <p className="r5-ev-desc">{flagship.description}</p>
+            <div className="r5-ev-figures">
+              <div>
+                <span>Clearing price</span>
+                <b className="r5-tnum">{price} <small>cUSDC</small></b>
+              </div>
+              <div>
+                <span>Sealed bids</span>
+                <b className="r5-tnum">{bids}</b>
+              </div>
+              <div>
+                <span>Closing time</span>
+                <b className="r5-tnum r5-ev-date">{flagshipClose}</b>
+              </div>
             </div>
-          </div>
-          <div className="grid-4 mt-3">
-            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>RESERVE</div><div className="big-num" style={{ color: "var(--gold-2)" }}>{reserve ?? "…"}</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>cUSDC</div></div>
-            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>WALLET CAP</div><div className="big-num" style={{ color: "var(--gold-2)" }}>{live.parameters.walletCap ?? "…"}</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>tokens</div></div>
-            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>VESTING</div><div className="big-num" style={{ color: "var(--gold-2)" }}>{live.parameters.vesting?.duration ?? "…"}</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>from close</div></div>
-            <div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>WINNER LIST</div><div className="big-num" style={{ color: "var(--gold-2)" }}>Not published</div><div className="mono-sm" style={{ color: "var(--char-muted)" }}>wallet activity is public</div></div>
-          </div>
-          <div className="flex mt-3">
-            <Link className="pbtn pbtn--gold" href="/app">Enter live launch</Link>
-            <a className="pbtn pbtn--line" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href={addressUrl(live.address)} target="_blank" rel="noreferrer">View contract</a>
-            <Link className="pbtn pbtn--line" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href="/proof">View proof</Link>
-            <Link className="pbtn pbtn--line" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }} href="/docs">Read demo guide</Link>
-          </div>
+            <div className="r5-ev-meta">
+              <span>Version {flagship.version.toUpperCase()}</span>
+              <span>BNB Smart Chain Testnet · chain {flagship.chainId}</span>
+              <span>Source verification: not yet verified on Sourcify</span>
+              <span>KMS settle proof: transaction recorded</span>
+            </div>
+            <div className="r5-ev-actions">
+              <Link className="pbtn pbtn--ink r5-btn" href="/settlement">
+                Open settlement record
+              </Link>
+              <Link className="pbtn pbtn--ghost r5-btn" href={`/passport/?a=${flagship.address}`}>
+                View Passport
+              </Link>
+              {flagship.settlement.settleTx && (
+                <a className="r5-textlink" href={txUrl(flagship.settlement.settleTx)} target="_blank" rel="noreferrer">
+                  Settle tx ↗
+                </a>
+              )}
+            </div>
+            <p className="r5-ev-note">
+              Public evidence only: contract, timing, bid count and the clearing price. Bid values, quantities,
+              allocations, refunds and vesting balances stay encrypted. No winner list is published.
+            </p>
+          </article>
+
+          <article className="r5-ev-card r5-ev-card--live">
+            <div className="r5-ev-top">
+              <span className="r5-eyebrow">Current auction · live</span>
+              <span className="r5-pill r5-pill--live">Open</span>
+            </div>
+            <h3 className="r5-ev-title">Judge Auction · LUMEN GENESIS</h3>
+            <p className="r5-ev-desc">{live.description}</p>
+            <div className="r5-ev-figures">
+              <div>
+                <span>Reserve / wallet cap</span>
+                <b className="r5-tnum">{judgeReserve} <small>cUSDC</small> / {live.parameters.walletCap ?? "100"} <small>tokens</small></b>
+              </div>
+              <div>
+                <span>Vesting</span>
+                <b className="r5-tnum">{live.parameters.vesting?.duration ?? "30 days"}</b>
+              </div>
+              <div>
+                <span>Closing time</span>
+                <b className="r5-tnum r5-ev-date">{judgeClose}</b>
+              </div>
+            </div>
+            <div className="r5-ev-meta">
+              <span>Version {live.version.toUpperCase()}</span>
+              <span>BNB Smart Chain Testnet · chain {live.chainId}</span>
+              <span>Source verification: Sourcify ✓ (creation + runtime)</span>
+              <span>Settlement: not yet — settles after close</span>
+            </div>
+            <div className="r5-ev-contract">
+              <span>Contract</span>
+              <code>{live.address}</code>
+            </div>
+            <div className="r5-ev-actions">
+              <Link className="pbtn pbtn--wax r5-btn" href={`/app/?a=${live.address}`}>
+                Enter Investor Cockpit
+              </Link>
+              <a className="r5-textlink" href={addressUrl(live.address)} target="_blank" rel="noreferrer">
+                View contract ↗
+              </a>
+            </div>
+            <p className="r5-ev-note">
+              Confidential, not anonymous: this auction is open to the public and after settlement its clearing price
+              becomes publicly decryptable. It is not a completed event at the time of writing.
+            </p>
+          </article>
         </div>
       </Section>
 
-      <Section kick="FHE privacy engine" title="Encrypted inputs in. One verified number out." lead="FHE computes on ciphertext: the ranking, the cap, the allocation, the refund and the vesting never require decrypting a bidder.">
-        <EngineFlow />
+      {/* 5 · Confidentiality role explorer */}
+      <Section
+        id="roles"
+        kick="Who sees what"
+        title={<>One encrypted book. <span className="italic">Four points of view.</span></>}
+        lead="The same on-chain permissions shown from each role's side. Only access the contract ACL actually implements is listed; optional auditor access is not enabled by default."
+      >
+        <PrivacyRoleExplorer />
       </Section>
 
-      <Section kick="Proof progression" title="v1 price discovery. v2 caps. v3 vesting." lead="Each version is deployed on BSC testnet and backed by transactions. The repo deployment file is the source of truth.">
-        <ProofCards />
-      </Section>
-
-      <Section kick="For issuers" title="Discover demand without publishing it." lead="Define the rules once, then watch only what is legitimately public.">
-        <div className="grid-3">
-          <div className="pcard"><div className="num">Rule</div><h3>Reserve and cap</h3><p>A public reserve and wallet cap are enforced on encrypted values. You never see an individual bid to enforce them.</p></div>
-          <div className="pcard"><div className="num">Settlement</div><h3>One number, verified</h3><p>Only b3 becomes public; the KMS proof is checked on-chain and proceeds are paid automatically.</p></div>
-          <div className="pcard"><div className="num">Delivery</div><h3>Allocation-only access</h3><p>You privately decrypt winning allocations for delivery. Bid amounts and vesting balances stay closed to you.</p></div>
+      {/* 6 · Product suite */}
+      <Section
+        id="products"
+        kick="Product suite"
+        title="Five surfaces, one encrypted auction."
+        lead="Every surface reads the same deployment record. Prototype interfaces are labeled as such; none of them custody funds or create a contract on their own."
+      >
+        <div className="r5-products">
+          <Link className="r5-prod" href="/studio">
+            <span className="r5-prod-n">01</span>
+            <b>Launch Studio</b>
+            <em>Issuer dashboard, lifecycle, configuration preview</em>
+            <p>Issuers review status and public aggregates. The deployment form is a labeled prototype, not connected.</p>
+            <span className="r5-prod-go">Open Launch Studio →</span>
+          </Link>
+          <Link className="r5-prod" href="/platform">
+            <span className="r5-prod-n">02</span>
+            <b>Confidential Sale Engine</b>
+            <em>Encrypted inputs · FHE ranking · selective reveal</em>
+            <p>Encrypted price and quantity, reserve filtering, wallet cap, winner-blind allocation, refunds and vesting.</p>
+            <span className="r5-prod-go">How it computes →</span>
+          </Link>
+          <Link className="r5-prod" href="/app">
+            <span className="r5-prod-n">03</span>
+            <b>Investor Cockpit</b>
+            <em>Seal a bid · decrypt only your own outcome</em>
+            <p>Connect a testnet wallet, wrap mock cUSDC and seal quantity and price. Works in read-only mode without a wallet.</p>
+            <span className="r5-prod-go">Open Investor Cockpit →</span>
+          </Link>
+          <Link className="r5-prod" href="/settlement">
+            <span className="r5-prod-n">04</span>
+            <b>Settlement Room</b>
+            <em>Reveal · KMS proof · claims · vesting</em>
+            <p>Selected-auction summary, public timeline, privacy table and receipts tied to transaction hashes.</p>
+            <span className="r5-prod-go">Inspect Settlement Room →</span>
+          </Link>
+          <Link className="r5-prod" href="/passport">
+            <span className="r5-prod-n">05</span>
+            <b>Proof Passport</b>
+            <em>One-page public evidence · PNG and print</em>
+            <p>A settlement passport for any documented record, defaulting to the flagship completed auction.</p>
+            <span className="r5-prod-go">Open a Passport →</span>
+          </Link>
         </div>
-        <div className="flex mt-3"><Link className="pbtn pbtn--wax" href="/issuers">Issuer overview</Link><Link className="pbtn pbtn--line" href="/studio">Launch Studio</Link></div>
       </Section>
 
-      <Section kick="For investors" title="Your strategy stays yours." lead="Seal once, then learn only your own outcome.">
-        <div className="grid-3">
-          <div className="pcard"><div className="num">Before</div><h3>Seal quantity, then price</h3><p>Two encrypted inputs, two confirmations, because each proof is bound to the contract that verifies it.</p></div>
-          <div className="pcard"><div className="num">After</div><h3>Claim blind</h3><p>The same call and events for everyone. Only your wallet decrypts whether you won.</p></div>
-          <div className="pcard"><div className="num">Later</div><h3>Vest privately</h3><p>Claimable amounts are computed and stored encrypted. No public schedule of your balance.</p></div>
-        </div>
-        <div className="flex mt-3"><Link className="pbtn pbtn--wax" href="/investors">Investor overview</Link><Link className="pbtn pbtn--line" href="/app">Open cockpit</Link></div>
-      </Section>
-
-      <Section kick="Honesty" title="What ENVEL does not hide.">
+      {/* 7 · Honest limits + final CTA */}
+      <Section
+        id="limits"
+        kick="Honest limits"
+        title={<>What ENVEL <span className="italic">does not hide.</span></>}
+        lead="Confidentiality here has a precise meaning and clear boundaries. Read them before trusting any number on this site."
+      >
         <Limitations />
-      </Section>
-
-      <Section>
-        <CtaBand />
+        <div className="mt-4">
+          <CtaBand />
+        </div>
       </Section>
     </>
   );

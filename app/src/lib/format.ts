@@ -62,6 +62,19 @@ export function formatUtcDate(unixSeconds?: number | bigint): string {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${hh}:${mm} UTC`;
 }
 
+/** "600s" / "30 days" / "2 min" -> seconds, or undefined when unparseable. */
+export function parseDurationSeconds(text?: string): number | undefined {
+  if (!text) return undefined;
+  const m = /^(\d+)\s*(s|sec|secs|seconds?|m|min|mins|minutes?|h|hour|hours?|d|day|days?)?$/i.exec(text.trim());
+  if (!m) return undefined;
+  const n = Number(m[1]);
+  const unit = (m[2] || "s").toLowerCase();
+  if (unit.startsWith("d")) return n * 86400;
+  if (unit.startsWith("h")) return n * 3600;
+  if (unit.startsWith("m")) return n * 60;
+  return n;
+}
+
 /** 2592000 -> "30 days". */
 export function formatDuration(seconds?: number | bigint): string {
   if (seconds === undefined) return "UNKNOWN";

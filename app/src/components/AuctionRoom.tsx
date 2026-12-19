@@ -15,11 +15,28 @@ import {
   usdcMockAbi,
 } from "@/lib/config";
 import { getZamaSdk } from "@/lib/zama";
-import { CATEGORY_META, byAddress } from "@/lib/evidence";
-import { validateBid, validateQuantity } from "@/lib/format";
+import {
+  AUCTION_STATE_META,
+  CATEGORY_META,
+  addressUrl,
+  auctionState,
+  byAddress,
+  formatUnits6,
+  txUrl,
+} from "@/lib/evidence";
+import {
+  formatDuration,
+  formatUtcDate,
+  parseDurationSeconds,
+  shortAddress,
+  validateBid,
+  validateQuantity,
+} from "@/lib/format";
+import { capsFor } from "@/lib/versions";
 
 const PHASES = ["Open", "Closed", "Revealed", "Settled", "Failed", "Cancelled"] as const;
 const fmt = (v?: bigint) => (v === undefined ? "…" : formatUnits(v, 6));
+const fmt6 = (v?: bigint) => (v === undefined ? undefined : formatUnits6(v.toString()));
 
 function humanError(e: any): string {
   const m = String(e?.shortMessage || e?.message || e || "");
@@ -115,6 +132,7 @@ export function AuctionRoom() {
   const phaseNum = phase !== undefined ? Number(phase) : undefined;
   const phaseName = phaseNum !== undefined ? PHASES[phaseNum] ?? "?" : "…";
   const known = byAddress(auctionAddr);
+  const caps = capsFor(known?.version);
   const category = known?.category ?? (phaseNum !== undefined ? (phaseNum >= 3 ? "COMPLETED_AUCTION" : "LIVE_AUCTION") : undefined);
   const loading = phaseNum === undefined && !phaseError;
   const unavailable = phaseError;
@@ -258,160 +276,518 @@ export function AuctionRoom() {
   const step3 = !!qtyCommitted;
   const step4 = !!hasBid;
 
+  /* ---------- derived presentation (source of truth: evidence + on-chain reads) ---------- */
+  const completed = known?.category === "COMPLETED_AUCTION" || (phaseNum !== undefined && phaseNum >= 3);
+  const knownBidCount = known ? known.transactions.filter((t) => t.label.startsWith("sealed bid")).length : undefined;
+  const reserveDisplay =
+    reservePrice !== undefined
+      ? fmt6(reservePrice)
+      : known?.parameters.reservePriceRaw
+        ? formatUnits6(known.parameters.reservePriceRaw)
+        : undefined;
+  const clearingResolved = known ? known.settlement.settled || (phaseNum !== undefined && phaseNum >= 3 && !failed) : phaseNum !== undefined && phaseNum >= 3 && !failed;
+  const clearingDisplay = failed
+    ? "No sale"
+    : clearingResolved
+      ? clearingPrice !== undefined
+        ? fmt6(clearingPrice)
+        : formatUnits6(known?.settlement.clearingPriceRaw)
+      : undefined;
+
+  const stateKey = known ? auctionState(known) : undefined;
+  const statusLabel = failed
+    ? "Failed — refunds"
+    : known && completed
+      ? AUCTION_STATE_META[auctionState(known)].label
+      : loading
+        ? "Loading…"
+        : unavailable
+          ? "Status unavailable"
+          : phaseName;
+
+  const kicker = completed ? "Investor cockpit · Completed auction" : known ? "Investor cockpit · Live auction" : "Investor cockpit";
+  const heading = completed ? "Inspect your completed auction." : known ? "Seal a bid in the Judge Auction." : "Auction cockpit.";
+  const lead = completed && known
+    ? `${known.title} — settlement evidence is on chain. Nothing is for sale here: review what is public, or connect a testnet wallet to decrypt only your own result.`
+    : known
+      ? "Mock assets on BNB testnet 97. Two encrypted inputs, one sealed bid, then only your own outcome is decryptable."
+      : "This address is not a documented auction in the deployment record. Read-only on-chain status is shown where the RPC answers; nothing is substituted for it.";
+
+  const closeLabel =
+    closeTime !== undefined
+      ? formatUtcDate(Number(closeTime))
+      : known?.parameters.closeTime
+        ? formatUtcDate(known.parameters.closeTime)
+        : "Not recorded";
+
+  const cliffS = cliffDuration !== undefined ? Number(cliffDuration) : parseDurationSeconds(known?.parameters.vesting?.cliff);
+  const durS = vestingDuration !== undefined ? Number(vestingDuration) : parseDurationSeconds(known?.parameters.vesting?.duration);
+  const vestStartS = vestingStart !== undefined ? Number(vestingStart) : known?.parameters.closeTime;
+
+  const walletCapSupported = caps ? caps.walletCap : true;
+  const capValue = walletCapSupported
+    ? walletCap !== undefined
+      ? walletCap.toString()
+      : known?.parameters.walletCap ?? "…"
+    : "None";
+
+  const sealedCountDisplay = bidCount?.toString() ?? knownBidCount?.toString() ?? (loading ? "…" : unavailable ? "unavailable" : "0");
+  const disconnectNote = !address;
+
+  const capMeta = category ? CATEGORY_META[category] : undefined;
+
   return (
-    <div className="room2">
-      <div className="room2-head">
+    <div className="r5-cockpit">
+      <header className="r5-cockpit-head">
         <div>
-          <div className="flex">
-            <span className="envel-kicker" style={{ color: "var(--gold-2)" }}>Investor cockpit · sealed-bid allocation</span>
-            {category && <span className={`pchip ${CATEGORY_META[category].tone}`}>{CATEGORY_META[category].label}</span>}
-          </div>
-          <div className="room2-title">{known?.title ?? "ENVEL Auction"}</div>
-          <div className="room2-addr">
-            {auctionAddr.slice(0, 10)}…{auctionAddr.slice(-6)} · BSC testnet 97 ·{" "}
-            <a href={`https://testnet.bscscan.com/address/${auctionAddr}`} target="_blank" rel="noreferrer">BscScan ↗</a>
-          </div>
+          <div className="r5-eyebrow">{kicker}</div>
+          <h1 className="h-display r5-cockpit-h1">{heading}</h1>
+          <p className="r5-cockpit-lead">{lead}</p>
         </div>
-        <div className="room2-phase">
-          <span className={`phase2 ${phaseNum === 0 ? "open" : ""}`}><span className="dot" />{loading ? "Loading auction status…" : unavailable ? "Current status unavailable" : phaseName}</span>
-          <span className="room2-count">{phaseNum === 0 ? `closes in ${countdown}` : phaseNum !== undefined ? "closed" : ""}</span>
-        </div>
-      </div>
-
-      <div className="stat2-grid">
-        <div className="stat2"><div className="stat2-k">Sealed bids</div><div className="stat2-v">{bidCount?.toString() ?? "…"}</div><div className="stat2-s">one bid per wallet</div></div>
-        <div className="stat2"><div className="stat2-k">Reserve</div><div className="stat2-v">{fmt(reservePrice)}<small>cUSDC</small></div><div className="stat2-s">minimum valid bid</div></div>
-        <div className="stat2"><div className="stat2-k">Clearing price (b3)</div><div className="stat2-v gold">{phaseNum !== undefined && phaseNum >= 3 && !failed ? fmt(clearingPrice) : "🔒 sealed"}<small>cUSDC</small></div><div className="stat2-s">the only revealed number</div></div>
-        <div className="stat2"><div className="stat2-k">Winners</div><div className="stat2-v teal">never named</div><div className="stat2-s">claim is winner-blind</div></div>
-      </div>
-
-      <div className="seg2">
-        <button className={tab === "public" ? "on" : ""} onClick={() => setTab("public")}>Public view</button>
-        <button className={tab === "mine" ? "on teal" : ""} onClick={() => setTab("mine")}>My view</button>
-      </div>
-
-      {tab === "public" ? (
-        <div className="panel2">
-          <div className="obs2"><span>Every bid amount</span><span className="enc2">encrypted handle</span></div>
-          <div className="obs2"><span>Requested quantities</span><span className="enc2">encrypted handle</span></div>
-          <div className="obs2"><span>Running top-3 + leader indices</span><span className="enc2">encrypted handle</span></div>
-          <div className="obs2"><span>Winner identities</span><b style={{ color: "#7fd6dd" }}>never named</b></div>
-          <div className="obs2"><span>Clearing price b3</span><b style={{ color: "var(--gold-2)" }}>{phaseNum !== undefined && phaseNum >= 2 ? "publicly decryptable (KMS)" : "sealed until close"}</b></div>
-          <div className="obs2"><span>Bidder addresses / count / timing</span><b>public</b></div>
-          <div className="obs2"><span>Vesting schedule (start / cliff / duration)</span><b>{vestingStart ? new Date(Number(vestingStart) * 1000).toLocaleDateString() : "…"} / {cliffDuration?.toString() ?? "…"}s / {vestingDuration?.toString() ?? "…"}s</b></div>
-          <div className="obs2"><span>Vested / claimed / claimable</span><span className="enc2">encrypted per bidder</span></div>
-        </div>
-      ) : (
-        <div className="panel2">
-          {!address ? (
+        <div className="r5-cockpit-actions">
+          {known?.category === "COMPLETED_AUCTION" && (
             <>
-              <div className="connect2">
-                {connectors.map((c) => (
-                  <button key={c.uid} className="pbtn pbtn--gold" onClick={() => connect({ connector: c })}>Connect {c.name}</button>
-                ))}
-              </div>
-              <div className="hint2">Use a throwaway testnet wallet with a little tBNB. Never a wallet holding real funds. <Link href="/docs" style={{ color: "var(--gold-2)" }}>Setup guide</Link></div>
+              <Link className="pbtn pbtn--wax r5-btn" href={`/settlement/?a=${known.address}`}>
+                View settlement
+              </Link>
+              <Link className="pbtn pbtn--ink r5-btn" href={`/passport/?a=${known.address}`}>
+                Open Passport
+              </Link>
             </>
-          ) : (
+          )}
+          {known?.category === "LIVE_AUCTION" && (
             <>
-              {!onChain && (
-                <button className="pbtn pbtn--ghost" onClick={() => switchChain({ chainId: BSC_TESTNET.id })}>Switch to BSC testnet (97)</button>
-              )}
+              <Link className="pbtn pbtn--ghost r5-btn" href={`/passport/?a=${known.address}`}>
+                Open Passport
+              </Link>
+              <Link className="pbtn pbtn--ghost r5-btn" href={`/settlement/?a=${known.address}`}>
+                Settlement Room
+              </Link>
+            </>
+          )}
+          {!known && (
+            <Link className="pbtn pbtn--ghost r5-btn" href={`/app/?a=${AUCTION_ADDRESS}`}>
+              Open the Judge Auction
+            </Link>
+          )}
+        </div>
+      </header>
 
-              <div className="steps2">
-                <div className={`step2 ${step1 ? "done" : ""}`}>
-                  <div className="sn">Step 1 {step1 ? "✓" : ""}</div>
-                  <div className="st">Prepare funds</div>
-                  <button className="pbtn pbtn--ghost pbtn--sm" disabled={busy} onClick={mintMock}>
-                    {usdcBalance !== undefined ? `Mint (${formatUnits(usdcBalance, 6)} USDC)` : "Mint mock USDC"}
-                  </button>
+      <section className={`r5-context ${known ? "" : "r5-context--unknown"}`} aria-label="Selected auction context">
+        <div className="r5-context-cell r5-context-name">
+          <span>Name</span>
+          <b>{known?.title ?? "Undocumented address"}</b>
+        </div>
+        <div className="r5-context-cell">
+          <span>Status</span>
+          <b>
+            <i className={`r5-dot ${stateKey === "OPEN" || phaseNum === 0 ? "is-open" : stateKey === "SETTLED" ? "is-done" : "is-idle"}`} aria-hidden="true" />
+            {statusLabel}
+          </b>
+        </div>
+        <div className="r5-context-cell">
+          <span>Version</span>
+          <b>{known ? known.version.toUpperCase() : "Not recorded"}</b>
+        </div>
+        <div className="r5-context-cell">
+          <span>Closing</span>
+          <b>{closeLabel}</b>
+        </div>
+        <div className="r5-context-cell r5-context-contract">
+          <span>Contract</span>
+          <b className="mono">
+            {shortAddress(auctionAddr, 10, 6)}{" "}
+            <a href={addressUrl(auctionAddr)} target="_blank" rel="noreferrer">
+              BscScan ↗
+            </a>
+          </b>
+        </div>
+      </section>
+
+      <div className="r5-stats">
+        <div className="r5-stat">
+          <div className="r5-stat-k">Sealed bids</div>
+          <div className="r5-stat-v r5-tnum">{sealedCountDisplay}</div>
+          <div className="r5-stat-s">one bid per wallet</div>
+        </div>
+        <div className="r5-stat">
+          <div className="r5-stat-k">Reserve</div>
+          <div className="r5-stat-v r5-tnum">
+            {reserveDisplay ?? "…"}
+            {reserveDisplay && <small>cUSDC</small>}
+          </div>
+          <div className="r5-stat-s">minimum valid bid</div>
+        </div>
+        <div className="r5-stat">
+          <div className="r5-stat-k">Wallet cap</div>
+          <div className="r5-stat-v r5-tnum">
+            {capValue}
+            {walletCapSupported && <small>tokens</small>}
+          </div>
+          <div className="r5-stat-s">{caps && !caps.walletCap ? `${caps.label} has no wallet cap` : "enforced inside FHE at claim"}</div>
+        </div>
+        <div className="r5-stat">
+          <div className="r5-stat-k">Clearing price</div>
+          <div className="r5-stat-v r5-tnum r5-stat-gold">
+            {clearingDisplay ?? "Pending"}
+            {clearingDisplay && clearingDisplay !== "No sale" && <small>cUSDC</small>}
+          </div>
+          <div className="r5-stat-s">{clearingDisplay ? "the only revealed number" : "no price is public before settlement"}</div>
+        </div>
+      </div>
+
+      <div className="r5-cockpit-cols">
+        <div className="r5-cockpit-main">
+          <div className="r5-tabsbar">
+            <div className="seg2 r5-seg" role="tablist" aria-label="Cockpit view">
+              <button type="button" role="tab" aria-selected={tab === "public"} className={tab === "public" ? "on" : ""} onClick={() => setTab("public")}>
+                Public view
+              </button>
+              <button type="button" role="tab" aria-selected={tab === "mine"} className={tab === "mine" ? "on" : ""} onClick={() => setTab("mine")}>
+                My view
+              </button>
+            </div>
+            {caps && <span className="r5-capnote">{caps.summary}</span>}
+          </div>
+
+          {tab === "public" ? (
+            <div className="r5-panel" role="tabpanel" aria-label="Public view">
+              <div className="r5-panel-title">What the public can see</div>
+              <div className="r5-rows">
+                <div className="r5-row"><span>Every bid price</span><span className="r5-enc">encrypted handle</span></div>
+                {caps?.quantity !== false && (
+                  <div className="r5-row"><span>Requested quantity</span><span className="r5-enc">encrypted handle</span></div>
+                )}
+                <div className="r5-row"><span>Running top-3 + leader indices</span><span className="r5-enc">encrypted handle</span></div>
+                <div className="r5-row"><span>Winner list</span><span className="r5-visible">Not published · wallet activity remains public</span></div>
+                <div className="r5-row">
+                  <span>Clearing price (b3)</span>
+                  <b className="r5-gold">
+                    {clearingResolved && !failed ? "publicly decryptable · KMS proof verified" : "sealed until settlement"}
+                  </b>
                 </div>
-                <div className={`step2 ${step2 ? "done" : ""}`}>
-                  <div className="sn">Step 2 {step2 ? "✓" : ""}</div>
-                  <div className="st">Wrap to cUSDC</div>
-                  <button className="pbtn pbtn--ghost pbtn--sm" disabled={busy || !step1} onClick={wrapMock}>
-                    {step2 ? "Wrapped ✓" : "Wrap 25"}
-                  </button>
-                </div>
-                <div className={`step2 ${step3 ? "done" : ""}`}>
-                  <div className="sn">Step 3 {step3 ? "✓" : ""}</div>
-                  <div className="st">Seal quantity</div>
-                  <button className="pbtn pbtn--ghost pbtn--sm" disabled={busy || phaseNum !== 0 || step3 || step4} onClick={commitQty}>
-                    {step3 ? "Sealed ✓" : "Encrypt + commit"}
-                  </button>
-                </div>
-                <div className={`step2 ${step4 ? "done" : ""}`}>
-                  <div className="sn">Step 4 {step4 ? "✓" : ""}</div>
-                  <div className="st">Seal price</div>
-                  <button className="pbtn pbtn--gold pbtn--sm" disabled={busy || phaseNum !== 0 || !step3 || step4} onClick={sealBid}>
-                    {step4 ? "Sealed" : "Encrypt + bid"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="bid2">
-                <input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="numeric" placeholder="Requested quantity (tokens)" aria-label="Requested quantity in tokens" aria-invalid={!qtyValidation.ok} />
-                <button className="pbtn pbtn--ghost" disabled={busy || phaseNum !== 0 || step3 || !qtyValidation.ok} onClick={commitQty}>Seal quantity</button>
-              </div>
-              {!qtyValidation.ok && <div className="field-error" role="alert">{qtyValidation.error}</div>}
-
-              <div className="bid2">
-                <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="Bid price in cUSDC" aria-label="Bid price in cUSDC" aria-invalid={!bidValidation.ok} />
-                <button className="pbtn pbtn--gold" disabled={busy || phaseNum !== 0 || !step3 || step4 || !bidValidation.ok} onClick={sealBid}>
-                  {step4 ? "Already sealed" : `Seal ${amount || "0"} cUSDC`}
-                </button>
-              </div>
-              {!bidValidation.ok && <div className="field-error" role="alert">{bidValidation.error}</div>}
-
-              <div className="hint2">
-                Price and quantity are sealed separately because each encrypted input must be verified against the
-                receiving contract. Wallet cap: {walletCap?.toString() ?? "…"} tokens per wallet, applied inside FHE at claim.
-                Public sees: that you bid; wrap amounts if you wrap right before bidding.
-                A successful sale needs at least <b>three qualifying bids at or above the reserve</b>; otherwise it settles as failed and every bidder is fully refunded.
-              </div>
-
-              <div className="actions2">
-                {step4 && <button className="pbtn pbtn--ghost pbtn--sm" disabled={busy} onClick={() => decryptOwn([myBidHandle as `0x${string}`], ["bid"])}>Decrypt my bid</button>}
-                {phaseNum === 1 && <button className="pbtn pbtn--gold pbtn--sm" disabled={busy} onClick={requestRevealNow}>Request reveal (1 handle)</button>}
-                {phaseNum === 2 && <button className="pbtn pbtn--gold pbtn--sm" disabled={busy} onClick={settleNow}>Fetch KMS proof and settle</button>}
-                {phaseNum !== undefined && phaseNum >= 3 && (
+                <div className="r5-row"><span>Bidder addresses · count · timing · wrap activity</span><b>Public</b></div>
+                {caps?.walletCap !== false && known?.parameters.walletCap && (
+                  <div className="r5-row"><span>Wallet cap</span><b>{known.parameters.walletCap} tokens · public rule</b></div>
+                )}
+                {caps?.vesting && (
                   <>
-                    {hasBid && !claimed && <button className="pbtn pbtn--gold pbtn--sm" disabled={busy} onClick={claimNow}>Claim my result</button>}
-                    {claimed && (
-                      <>
-                        <button className="pbtn pbtn--ghost pbtn--sm" disabled={busy || !myAllocHandle} onClick={() => decryptOwn([myAllocHandle as `0x${string}`], ["alloc"])}>Decrypt my allocation</button>
-                        <button className="pbtn pbtn--ghost pbtn--sm" disabled={busy || !myRefundHandle} onClick={() => decryptOwn([myRefundHandle as `0x${string}`], ["refund"])}>Decrypt my refund</button>
-                        <button className="pbtn pbtn--ghost pbtn--sm" disabled={busy || !myClaimableHandle} onClick={() => decryptOwn([myClaimableHandle as `0x${string}`], ["claimable"])}>Decrypt claimable amount</button>
-                        <button className="pbtn pbtn--gold pbtn--sm" disabled={busy || !!fullyClaimed} onClick={claimVestedNow}>{fullyClaimed ? "Fully claimed" : "Claim vested amount"}</button>
-                      </>
-                    )}
+                    <div className="r5-row">
+                      <span>Vesting schedule</span>
+                      <b>
+                        {vestStartS ? formatUtcDate(vestStartS) : "at close"} · cliff {cliffS !== undefined ? formatDuration(cliffS) : "…"} · duration{" "}
+                        {durS !== undefined ? formatDuration(durS) : "…"}
+                      </b>
+                    </div>
+                    <div className="r5-row"><span>Vested · claimed · claimable</span><span className="r5-enc">encrypted per bidder</span></div>
                   </>
                 )}
               </div>
 
-              <div className="result2">
-                <div className="big" style={{ color: "var(--gold-2)" }}>YOUR PRIVATE RESULT</div>
-                <div>Sale status: <b>{phaseName}</b></div>
-                <div>Clearing price: <b>{phaseNum !== undefined && phaseNum >= 3 && !failed ? fmt(clearingPrice) + " cUSDC (public)" : "sealed"}</b></div>
-                <div>Your bid: <b>{privateVals.bid ?? "decrypt privately"}</b></div>
-                <div>Your requested quantity: <b>decrypt privately</b></div>
-                <div>Your allocation: <b>{privateVals.alloc ?? "decrypt privately"}</b></div>
-                <div>Your refund: <b>{privateVals.refund ?? "decrypt privately"}</b></div>
-                <div>Your vesting position: <b>{fullyClaimed ? "fully claimed" : "active / encrypted"}</b></div>
-                <div>Claimable now: <b>{privateVals.claimable ?? "decrypt privately"}</b></div>
-              </div>
-            </>
+              <details className="r5-tech">
+                <summary>Technical details</summary>
+                <div className="r5-rows r5-rows--tech">
+                  <div className="r5-row"><span>Allocation rule</span><b>{caps?.quantity === false ? "Winning bidders receive 1 unit (v1)" : "min(requested quantity, wallet cap) computed in FHE"}</b></div>
+                  <div className="r5-row"><span>Ranking circuit</span><b>FHE.gt comparisons · encrypted top-3 · encrypted leader indices · constant circuit</b></div>
+                  <div className="r5-row"><span>Winner selection</span><b>eq(index, l1|l2|l3) inside FHE — claim call and events identical for everyone</b></div>
+                  <div className="r5-row"><span>Reveal path</span><b>requestReveal() opens one handle (b3); settle() verifies the KMS proof on chain</b></div>
+                  {caps?.vesting && (
+                    <div className="r5-row"><span>Vesting computation</span><b>Encrypted linear schedule · cliff {cliffS !== undefined ? formatDuration(cliffS) : "…"} · duration {durS !== undefined ? formatDuration(durS) : "…"}</b></div>
+                  )}
+                  <div className="r5-row"><span>Source verification</span><b>{known ? (known.sourceVerification === "verified" ? "Sourcify ✓ (creation + runtime)" : "Not yet verified on Sourcify") : "Not recorded"}</b></div>
+                </div>
+              </details>
+            </div>
+          ) : (
+            <div className="r5-panel" role="tabpanel" aria-label="My view">
+              {!address ? (
+                <>
+                  <div className="r5-panel-title">Connect a wallet to see your own outcome</div>
+                  <p className="r5-panel-note">
+                    Without a wallet this cockpit stays read-only: <b>Public view</b> shows everything above. A throwaway
+                    testnet wallet with a little tBNB is all that is needed. Never use a wallet holding real funds.
+                  </p>
+                  <div className="r5-connect">
+                    {connectors.map((c) => (
+                      <button key={c.uid} type="button" className="pbtn pbtn--gold r5-btn" onClick={() => connect({ connector: c })}>
+                        Connect {c.name}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="r5-hint">
+                    Setup guide and faucet notes: <Link href="/docs">open the docs</Link>. Connecting never sends a
+                    transaction and never reveals a bid.
+                  </div>
+                </>
+              ) : (
+                <>
+                  {!onChain && (
+                    <button type="button" className="pbtn pbtn--ghost r5-btn" onClick={() => switchChain({ chainId: BSC_TESTNET.id })}>
+                      Switch to BNB Smart Chain Testnet (97)
+                    </button>
+                  )}
+
+                  {completed ? (
+                    <div className="r5-doneview">
+                      <div className="r5-panel-title">Your position in this completed auction</div>
+                      <p className="r5-panel-note">
+                        {hasBid === undefined
+                          ? "Checking this wallet's participation on chain…"
+                          : hasBid
+                            ? "This wallet sealed a bid. Claim and decrypt only what belongs to it — nothing becomes public."
+                            : "No sealed bid from this wallet was found in this auction."}
+                      </p>
+                      <div className="r5-actions">
+                        {hasBid && (
+                          <button type="button" className="pbtn pbtn--ghost r5-btn" disabled={busy} onClick={() => decryptOwn([myBidHandle as `0x${string}`], ["bid"])}>
+                            Decrypt my bid
+                          </button>
+                        )}
+                        {hasBid && !claimed && (
+                          <button type="button" className="pbtn pbtn--gold r5-btn" disabled={busy} onClick={claimNow}>
+                            Claim my result
+                          </button>
+                        )}
+                        {claimed && (
+                          <>
+                            <button type="button" className="pbtn pbtn--ghost r5-btn" disabled={busy || !myAllocHandle} onClick={() => decryptOwn([myAllocHandle as `0x${string}`], ["alloc"])}>
+                              Decrypt my allocation
+                            </button>
+                            <button type="button" className="pbtn pbtn--ghost r5-btn" disabled={busy || !myRefundHandle} onClick={() => decryptOwn([myRefundHandle as `0x${string}`], ["refund"])}>
+                              Decrypt my refund
+                            </button>
+                            {caps?.vesting && (
+                              <>
+                                <button type="button" className="pbtn pbtn--ghost r5-btn" disabled={busy || !myClaimableHandle} onClick={() => decryptOwn([myClaimableHandle as `0x${string}`], ["claimable"])}>
+                                  Decrypt claimable amount
+                                </button>
+                                <button type="button" className="pbtn pbtn--gold r5-btn" disabled={busy || !!fullyClaimed} onClick={claimVestedNow}>
+                                  {fullyClaimed ? "Fully claimed" : "Claim vested amount"}
+                                </button>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="steps2 r5-steps">
+                        <div className={`step2 ${step1 ? "done" : ""}`}>
+                          <div className="sn">Step 1 {step1 ? "✓" : ""}</div>
+                          <div className="st">Prepare funds</div>
+                          <button type="button" className="pbtn pbtn--ghost pbtn--sm" disabled={busy} onClick={mintMock}>
+                            {usdcBalance !== undefined ? `Mint (${formatUnits(usdcBalance, 6)} USDC)` : "Mint mock USDC"}
+                          </button>
+                        </div>
+                        <div className={`step2 ${step2 ? "done" : ""}`}>
+                          <div className="sn">Step 2 {step2 ? "✓" : ""}</div>
+                          <div className="st">Wrap to cUSDC</div>
+                          <button type="button" className="pbtn pbtn--ghost pbtn--sm" disabled={busy || !step1} onClick={wrapMock}>
+                            {step2 ? "Wrapped ✓" : "Wrap 25"}
+                          </button>
+                        </div>
+                        <div className={`step2 ${step3 ? "done" : ""}`}>
+                          <div className="sn">Step 3 {step3 ? "✓" : ""}</div>
+                          <div className="st">Seal quantity</div>
+                          <button type="button" className="pbtn pbtn--ghost pbtn--sm" disabled={busy || phaseNum !== 0 || step3 || step4} onClick={commitQty}>
+                            {step3 ? "Sealed ✓" : "Encrypt + commit"}
+                          </button>
+                        </div>
+                        <div className={`step2 ${step4 ? "done" : ""}`}>
+                          <div className="sn">Step 4 {step4 ? "✓" : ""}</div>
+                          <div className="st">Seal price</div>
+                          <button type="button" className="pbtn pbtn--gold pbtn--sm" disabled={busy || phaseNum !== 0 || !step3 || step4} onClick={sealBid}>
+                            {step4 ? "Sealed" : "Encrypt + bid"}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="bid2 r5-bid">
+                        <input
+                          value={qty}
+                          onChange={(e) => setQty(e.target.value)}
+                          inputMode="numeric"
+                          placeholder="Requested quantity (tokens)"
+                          aria-label="Requested quantity in tokens"
+                          aria-invalid={!qtyValidation.ok}
+                        />
+                        <button type="button" className="pbtn pbtn--ghost" disabled={busy || phaseNum !== 0 || step3 || !qtyValidation.ok} onClick={commitQty}>
+                          Seal quantity
+                        </button>
+                      </div>
+                      {!qtyValidation.ok && <div className="field-error" role="alert">{qtyValidation.error}</div>}
+
+                      <div className="bid2 r5-bid">
+                        <input
+                          value={amount}
+                          onChange={(e) => setAmount(e.target.value)}
+                          inputMode="decimal"
+                          placeholder="Bid price in cUSDC"
+                          aria-label="Bid price in cUSDC"
+                          aria-invalid={!bidValidation.ok}
+                        />
+                        <button type="button" className="pbtn pbtn--gold" disabled={busy || phaseNum !== 0 || !step3 || step4 || !bidValidation.ok} onClick={sealBid}>
+                          {step4 ? "Already sealed" : `Seal ${amount || "0"} cUSDC`}
+                        </button>
+                      </div>
+                      {!bidValidation.ok && <div className="field-error" role="alert">{bidValidation.error}</div>}
+
+                      <div className="r5-hint">
+                        Price and quantity are sealed separately because each encrypted input is verified against the
+                        receiving contract. Wallet cap: {capValue} tokens per wallet, applied inside FHE at claim.
+                        Public sees that you bid, plus wrap amounts if you wrap right before bidding. A successful sale
+                        needs at least <b>three qualifying bids at or above the reserve</b>; otherwise it settles as
+                        failed and every bidder is fully refunded.
+                      </div>
+
+                      <div className="r5-actions">
+                        {step4 && (
+                          <button type="button" className="pbtn pbtn--ghost r5-btn" disabled={busy} onClick={() => decryptOwn([myBidHandle as `0x${string}`], ["bid"])}>
+                            Decrypt my bid
+                          </button>
+                        )}
+                        {phaseNum === 1 && (
+                          <button type="button" className="pbtn pbtn--gold r5-btn" disabled={busy} onClick={requestRevealNow}>
+                            Request reveal (1 handle)
+                          </button>
+                        )}
+                        {phaseNum === 2 && (
+                          <button type="button" className="pbtn pbtn--gold r5-btn" disabled={busy} onClick={settleNow}>
+                            Fetch KMS proof and settle
+                          </button>
+                        )}
+                        {phaseNum !== undefined && phaseNum >= 3 && (
+                          <>
+                            {hasBid && !claimed && (
+                              <button type="button" className="pbtn pbtn--gold r5-btn" disabled={busy} onClick={claimNow}>
+                                Claim my result
+                              </button>
+                            )}
+                            {claimed && (
+                              <>
+                                <button type="button" className="pbtn pbtn--ghost r5-btn" disabled={busy || !myAllocHandle} onClick={() => decryptOwn([myAllocHandle as `0x${string}`], ["alloc"])}>
+                                  Decrypt my allocation
+                                </button>
+                                <button type="button" className="pbtn pbtn--ghost r5-btn" disabled={busy || !myRefundHandle} onClick={() => decryptOwn([myRefundHandle as `0x${string}`], ["refund"])}>
+                                  Decrypt my refund
+                                </button>
+                                <button type="button" className="pbtn pbtn--ghost r5-btn" disabled={busy || !myClaimableHandle} onClick={() => decryptOwn([myClaimableHandle as `0x${string}`], ["claimable"])}>
+                                  Decrypt claimable amount
+                                </button>
+                                <button type="button" className="pbtn pbtn--gold pbtn--sm" disabled={busy || !!fullyClaimed} onClick={claimVestedNow}>
+                                  {fullyClaimed ? "Fully claimed" : "Claim vested amount"}
+                                </button>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  <div className="r5-result">
+                    <div className="r5-result-k">Your private result · decrypted only by your wallet</div>
+                    <div className="r5-result-grid">
+                      <div><span>Sale status</span><b>{statusLabel}</b></div>
+                      <div><span>Clearing price</span><b>{clearingDisplay && clearingDisplay !== "No sale" ? `${clearingDisplay} cUSDC (public)` : failed ? "No sale" : "Pending settlement"}</b></div>
+                      <div><span>Your bid</span><b>{privateVals.bid ?? "not decrypted"}</b></div>
+                      <div><span>Your requested quantity</span><b>{caps?.quantity === false ? "not part of this version" : "not decrypted"}</b></div>
+                      <div><span>Your allocation</span><b>{privateVals.alloc ?? "not decrypted"}</b></div>
+                      <div><span>Your refund</span><b>{privateVals.refund ?? "not decrypted"}</b></div>
+                      <div><span>Vesting position</span><b>{caps?.vesting ? (fullyClaimed ? "fully claimed" : "active / encrypted") : "not part of this version"}</b></div>
+                      <div><span>Claimable now</span><b>{caps?.vesting ? privateVals.claimable ?? "not decrypted" : "not part of this version"}</b></div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {status && (
+            <div className="r5-status" role="status">
+              {status}
+            </div>
           )}
         </div>
-      )}
 
-      {status && <div className="status2">{status}</div>}
+        <aside className="r5-cockpit-side" aria-label="Your activity and privacy boundaries">
+          <section className="r5-sidecard">
+            <div className="r5-sidecard-k">Your activity</div>
+            {disconnectNote ? (
+              <>
+                <p className="r5-side-p">No wallet connected. This page is read-only until you open <b>My view</b>.</p>
+                <button type="button" className="r5-sidebtn" onClick={() => setTab("mine")}>
+                  Open My view to connect →
+                </button>
+              </>
+            ) : (
+              <dl className="r5-sidefacts">
+                <div><dt>Wallet</dt><dd className="mono">{shortAddress(address, 8, 6)}</dd></div>
+                <div><dt>Sealed bid</dt><dd>{hasBid === undefined ? "checking…" : hasBid ? "Yes — sealed" : "No bid from this wallet"}</dd></div>
+                <div><dt>Result claimed</dt><dd>{claimed === undefined ? "checking…" : claimed ? "Yes" : "Not yet"}</dd></div>
+                {caps?.vesting && <div><dt>Vesting</dt><dd>{fullyClaimed === undefined ? "checking…" : fullyClaimed ? "Fully claimed" : "Active / encrypted"}</dd></div>}
+                <div><dt>Private balances</dt><dd>Decrypt in My view — never shown publicly</dd></div>
+              </dl>
+            )}
+          </section>
 
-      <div className="room2-links">
-        <a href={`?a=${DEMO_SETTLED_AUCTION}`}>View settled 5-bid demo</a>
-        <a href={`?a=${AUCTION_ADDRESS}`}>Judge Auction v3</a>
-        <Link href="/proof">Proof page</Link>
+          <section className="r5-sidecard">
+            <div className="r5-sidecard-k">Privacy boundaries</div>
+            <div className="r5-bound r5-bound--public">
+              <b>Public</b>
+              <p>Wallet addresses, timing, bid count, wrap activity, contract rules and the clearing price after settlement.</p>
+            </div>
+            <div className="r5-bound r5-bound--private">
+              <b>Confidential</b>
+              <p>Bid prices, requested quantities, allocations, refunds and vesting balances — decryptable only by the bidder.</p>
+            </div>
+            <p className="r5-side-note">
+              Winner list: the contract does not publish one. Wallet activity remains public, and small auctions may
+              allow observers to infer outcomes. Confidential, not anonymous.
+            </p>
+          </section>
+
+          <section className="r5-sidecard">
+            <div className="r5-sidecard-k">Public transaction references</div>
+            {known?.settlement.requestRevealTx && (
+              <a className="r5-txref" href={txUrl(known.settlement.requestRevealTx)} target="_blank" rel="noreferrer">
+                <span>requestReveal</span>
+                <code>{shortAddress(known.settlement.requestRevealTx, 10, 6)} ↗</code>
+              </a>
+            )}
+            {known?.settlement.settleTx && (
+              <a className="r5-txref" href={txUrl(known.settlement.settleTx)} target="_blank" rel="noreferrer">
+                <span>settle · KMS proof</span>
+                <code>{shortAddress(known.settlement.settleTx, 10, 6)} ↗</code>
+              </a>
+            )}
+            <a className="r5-txref" href={addressUrl(auctionAddr)} target="_blank" rel="noreferrer">
+              <span>Auction contract</span>
+              <code>{shortAddress(auctionAddr, 8, 6)} ↗</code>
+            </a>
+            {!known?.settlement.settleTx && (
+              <p className="r5-side-note">
+                {known?.category === "LIVE_AUCTION"
+                  ? "No settlement transaction exists yet — this auction is still open. After close, requestReveal and settle are recorded here."
+                  : "No settlement transaction is recorded for this address."}
+              </p>
+            )}
+            {known && (
+              <Link className="r5-sidebtn" href={`/passport/?a=${known.address}`}>
+                Open the public Passport →
+              </Link>
+            )}
+          </section>
+        </aside>
+      </div>
+
+      <div className="r5-cockpit-links">
+        <span>Switch record:</span>
+        <a href={`?a=${DEMO_SETTLED_AUCTION}`}>v1 completed record · 7.10 cUSDC</a>
+        <a href={`?a=${AUCTION_ADDRESS}`}>Judge Auction · open</a>
         <Link href="/settlement">Settlement Room</Link>
+        <Link href="/proof">Proof page</Link>
       </div>
     </div>
   );

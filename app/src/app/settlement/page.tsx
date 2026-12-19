@@ -6,8 +6,8 @@ export default function SettlementPage() {
     <Section
       headingLevel={1}
       kick="Settlement Room"
-      title="Every claim has a transaction."
-      lead="Live Judge Launch status, the privacy table, and settlement receipts for the deployed ENVEL versions on BSC testnet 97."
+      title={<>From sealed demand <span className="italic">to public settlement.</span></>}
+      lead="Pick any documented deployment to inspect its status, capabilities, lifecycle, receipts and public transaction references. The completed auctions are historical evidence; the Judge Auction is still open."
     >
       <SettlementRoom />
     </Section>

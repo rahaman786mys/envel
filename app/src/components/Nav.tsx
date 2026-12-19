@@ -83,7 +83,7 @@ export function Nav() {
           </div>
         </div>
         <div className="testnet-bar">
-          <span><i className="t-dot" />TESTNET · MOCK ASSETS · BNB SMART CHAIN 97</span>
+          <span><i className="t-dot" />BSC TESTNET 97 · MOCK ASSETS</span>
           <span className="t-right">prototype · not an offering</span>
         </div>
       </header>

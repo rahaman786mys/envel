@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, Kick } from "./blocks";
+import { Card } from "./blocks";
 import { AUCTIONS, CATEGORY_META, FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, auctionQuery, byId, completedAuctions, formatUnits6, liveAuction } from "@/lib/evidence";
 
 /* ---------------- launch console (flagship completed auction) ---------------- */
@@ -24,7 +24,7 @@ export function LaunchConsole() {
       </div>
       <div className="console-rows">
         <div className="console-row"><span>Sale status</span><b className="gold">SETTLED</b></div>
-        <div className="console-row"><span>Sealed bids</span><b className="teal">{bids}</b></div>
+        <div className="console-row"><span>Sealed bids</span><b className="gold">{bids}</b></div>
         <div className="console-row"><span>Clearing price</span><b className="gold">{price} cUSDC</b></div>
         <div className="console-row"><span>Winner list</span><b>not published</b></div>
         <div className="console-row"><span>Wallet cap</span><b>{a.parameters.walletCap ?? "n/a"} tokens</b></div>
@@ -32,7 +32,7 @@ export function LaunchConsole() {
         <div className="console-row"><span>Source verification</span><b>{a.sourceVerification === "verified" ? "Sourcify ✓" : "not yet verified"}</b></div>
       </div>
       <div className="console-foot">
-        <span>values from evidence.ts · last checked {a.lastChecked}</span>
+        <span>Historical on-chain record · last checked {a.lastChecked}</span>
         <span>seal 001</span>
       </div>
     </div>
@@ -221,7 +221,6 @@ export function PrivacyTable() {
 export function Limitations() {
   return (
     <div className="limits">
-      <Kick>Honest limitations</Kick>
       <ul>
         <li>Confidential, not anonymous. The contract does not publish a winner list, but wallet activity remains public: addresses, timing, bid count, wrap activity, claims and the clearing price after settlement can be seen and correlated.</li>
         <li>The public wallet cap is a rule, not a secret; the allocation it produces is encrypted.</li>
@@ -238,14 +237,14 @@ export function Limitations() {
 /* ---------------- CTA band ---------------- */
 export function CtaBand() {
   return (
-    <div className="cta-band">
+    <div className="cta-band r5-cta">
       <div>
         <h2>Private demand. Public fairness.</h2>
-        <p>Seal a bid in the open Judge Auction, or inspect the settled proof first.</p>
+        <p>Walk the 90-second demonstration, or inspect the settled proof first. No wallet required.</p>
       </div>
-      <div className="flex">
-        <Link className="pbtn pbtn--gold" href="/app">Enter the live launch</Link>
-        <Link className="pbtn pbtn--line" href="/proof" style={{ color: "var(--char-text)", borderColor: "var(--char-rule)" }}>Read the proof</Link>
+      <div className="flex r5-cta-actions">
+        <Link className="pbtn pbtn--gold r5-btn" href="/judge">Experience ENVEL →</Link>
+        <Link className="pbtn r5-btn r5-btn--onDark" href="/proof">Read the proof</Link>
       </div>
     </div>
   );

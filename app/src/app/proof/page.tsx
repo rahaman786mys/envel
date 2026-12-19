@@ -1,29 +1,112 @@
 import Link from "next/link";
 import { Section } from "@/components/blocks";
+import { SealedEnvelope } from "@/components/SealedEnvelope";
 import { ProofCards, PrivacyTable, Limitations, DemoPaths } from "@/components/sections";
 import { AUCTION_ADDRESS } from "@/lib/config";
-import { addressUrl, completedAuctions, formatUnits6 } from "@/lib/evidence";
+import {
+  FLAGSHIP_COMPLETED_AUCTION_ID,
+  addressUrl,
+  byId,
+  completedAuctions,
+  formatUnits6,
+  txUrl,
+} from "@/lib/evidence";
+import { formatDuration, formatUtcDate, parseDurationSeconds } from "@/lib/format";
 
 export default function ProofPage() {
   const completed = completedAuctions();
   const v1 = completed.find((a) => a.version === "v1")!;
+  const flagship = byId(FLAGSHIP_COMPLETED_AUCTION_ID)!;
+  const flagPrice = formatUnits6(flagship.settlement.clearingPriceRaw) ?? "Not recorded";
+  const flagBids = flagship.transactions.filter((t) => t.label.startsWith("sealed bid")).length;
+  const flagClose = flagship.parameters.closeTime ? formatUtcDate(flagship.parameters.closeTime) : "Not recorded";
   const verified = completed.filter((a) => a.sourceVerification === "verified");
   const unverified = completed.filter((a) => a.sourceVerification !== "verified");
+  const vesting = flagship.parameters.vesting;
 
   return (
     <>
       <Section
         headingLevel={1}
         kick="Proof"
-        title={<>Every claim has a <span className="italic">transaction.</span></>}
-        lead={
-          <>
-            Each proof below belongs to exactly one deployment on BSC testnet 97. The deployment record is the source of
-            truth. Live Judge Auction: <span className="mono">{AUCTION_ADDRESS}</span>
-          </>
-        }
+        title={<>Verify the outcome. <span className="italic">Not the bids.</span></>}
+        lead="Each record below belongs to exactly one deployment on BNB Smart Chain testnet 97. The deployment record is the source of truth: addresses, parameters, transaction hashes and public outcomes."
       >
-        <ProofCards />
+        <article className="r5-proof-feature" aria-label="Flagship completed settlement">
+          <div className="r5-proof-feature-copy">
+            <div className="r5-proof-flag">
+              <span className="pchip pchip--gold">Completed flagship · {flagship.version.toUpperCase()}</span>
+              <span className="pchip pchip--green">Settled · KMS proof verified</span>
+            </div>
+            <div className="r5-eyebrow">The headline settlement</div>
+            <h2 className="r5-proof-title">{flagship.title}</h2>
+            <p className="r5-proof-desc">{flagship.description}</p>
+            <dl className="r5-proof-facts">
+              <div><dt>Version</dt><dd>{flagship.version.toUpperCase()}</dd></div>
+              <div><dt>Public bid count</dt><dd className="r5-tnum">{flagBids} sealed bids</dd></div>
+              <div><dt>Network</dt><dd>{flagship.network} · chain {flagship.chainId}</dd></div>
+              <div><dt>Settlement status</dt><dd>Settled — settle() verified the KMS proof on chain</dd></div>
+              <div><dt>Closing time</dt><dd>{flagClose}</dd></div>
+              <div><dt>Source verification</dt><dd>Not yet verified on Sourcify — separate from the KMS proof</dd></div>
+            </dl>
+            <div className="r5-proof-actions">
+              <Link className="pbtn pbtn--ink r5-btn" href={`/passport/?a=${flagship.address}`}>
+                Open Passport
+              </Link>
+              <Link className="pbtn pbtn--line r5-btn" href={`/settlement/?a=${flagship.address}`}>
+                Verify settlement
+              </Link>
+              {flagship.settlement.settleTx && (
+                <a className="r5-textlink" href={txUrl(flagship.settlement.settleTx)} target="_blank" rel="noreferrer">
+                  settle tx ↗
+                </a>
+              )}
+            </div>
+          </div>
+          <div className="r5-proof-feature-side">
+            <div className="r5-proof-pricebox">
+              <div className="r5-proof-price-k">Public clearing price · the only bid-derived value revealed</div>
+              <div className="r5-proof-price r5-tnum">
+                {flagPrice}
+                <small>cUSDC</small>
+              </div>
+              <div className="r5-proof-sub">
+                {flagship.address.slice(0, 10)}…{flagship.address.slice(-6)} ·{" "}
+                <a href={addressUrl(flagship.address)} target="_blank" rel="noreferrer">BscScan ↗</a>
+              </div>
+            </div>
+            <div className="r5-proof-env" aria-hidden="true">
+              <SealedEnvelope tone="charcoal" size={176} />
+            </div>
+            {vesting && (
+              <div className="r5-proof-vest">
+                <span>Vesting schedule</span>
+                <b>
+                  {vesting.start} · cliff {formatDuration(parseDurationSeconds(vesting.cliff))} ·{" "}
+                  {formatDuration(parseDurationSeconds(vesting.duration))}
+                </b>
+              </div>
+            )}
+            <p className="r5-proof-caveat">
+              Public evidence only. Individual bid prices, quantities, allocations, refunds and vesting balances stay
+              encrypted; no winner list is published, while wallet activity remains public.
+            </p>
+          </div>
+        </article>
+
+        <div className="r5-proof-evolve">
+          <div className="sec-head r5-proof-evolve-head">
+            <div className="r5-eyebrow">Version evolution</div>
+            <h2 className="h-display h-3">Three deployments, three capability sets.</h2>
+            <p>
+              Each completed auction is a separate contract with its own address and evidence. v1 proves sealed price
+              discovery; v2 adds encrypted quantity and the wallet cap; v3 adds confidential vesting. They are never merged
+              into one record.
+            </p>
+          </div>
+          <ProofCards />
+        </div>
+
         <div className="mt-4">
           <DemoPaths />
         </div>
@@ -42,10 +125,10 @@ export default function ProofPage() {
                     <b className="mono">{d.version}</b>
                     <div className="mono-sm" style={{ color: "var(--ink-3)", marginTop: 4 }}>{d.address.slice(0, 10)}…{d.address.slice(-6)}</div>
                   </td>
-                  <td>{d.reviewNotes?.proves ?? "UNKNOWN"}</td>
-                  <td>{d.reviewNotes?.remainsPublic ?? "UNKNOWN"}</td>
-                  <td>{d.reviewNotes?.remainsEncrypted ?? "UNKNOWN"}</td>
-                  <td>{d.reviewNotes?.doesNotProve ?? "UNKNOWN"}</td>
+                  <td>{d.reviewNotes?.proves ?? "Not recorded"}</td>
+                  <td>{d.reviewNotes?.remainsPublic ?? "Not recorded"}</td>
+                  <td>{d.reviewNotes?.remainsEncrypted ?? "Not recorded"}</td>
+                  <td>{d.reviewNotes?.doesNotProve ?? "Not recorded"}</td>
                 </tr>
               ))}
             </tbody>
