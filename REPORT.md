@@ -31,13 +31,18 @@
 
 ## What ENVEL is
 
-A seller offers **3 allocation blocks** to a small set of bidders. Each bidder seals **one encrypted bid**. On-chain FHE keeps the top three values and the encrypted indices of their owners. At close **only one handle is ever publicly decryptable: `b3`, the third-highest bid (the uniform clearing price)**. Winners are never named: at claim, FHE checks `eq(myIndex, l1|l2|l3)` and pays out inside the ciphertext.
+A seller offers **3 allocation blocks** to a small set of bidders. Each bidder seals **one encrypted bid** plus an **encrypted requested quantity**. On-chain FHE keeps the top three values and the encrypted indices of their owners, and at claim computes **allocation = winner ? min(quantity, walletCap) : 0** without decrypting anything. At close **only one handle is ever publicly decryptable: `b3`, the third-highest bid (the uniform clearing price)**. Winners are never named: at claim, FHE checks `eq(myIndex, l1|l2|l3)` and pays out inside the ciphertext. Allowlist tiers (public in this prototype) can gate participation; encrypted eligibility credentials are roadmap.
 
 **Why it breaks if public:** public bid books leak demand; snipers read bids; a leaked screenshot anchors every strategic round. Commit-reveal still reveals every bid before settlement.
 
 ---
 
 ## What was built
+
+### Product layers (v1 → v3)
+- **v1:** sealed-bid 3-block auction, encrypted top-3, encrypted leader indices, one-handle `b3` reveal, KMS-proof settlement, winner-blind claims, seller allocation-only ACL, optional auditor, emergency refund.
+- **v2:** encrypted requested quantity per bidder, public wallet cap enforced **inside FHE** at claim (`allocation = won ? min(quantity, cap) : 0`), public allowlist tiers.
+- **v3:** **confidential vesting** — the encrypted allocation becomes a private vesting position (`vested = allocation × elapsed / duration` in FHE after a cliff, `claimable = max(vested − claimed, 0)`, repeatable claims, `fullyClaimed` guard). The seller never sees the vesting balance.
 
 ### Smart contract (`contracts/src/EnvelAuction.sol`)
 - Immutable auction, **no owner/admin/pause/proxy/cancel/withdraw**.
