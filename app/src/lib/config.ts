@@ -28,6 +28,13 @@ export const auctionAbi = [
   { type: "function", name: "clearingPrice", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
   { type: "function", name: "reservePrice", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
   { type: "function", name: "walletCap", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
+  { type: "function", name: "vestingStart", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
+  { type: "function", name: "cliffDuration", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
+  { type: "function", name: "vestingDuration", inputs: [], outputs: [{ type: "uint64" }], stateMutability: "view" },
+  { type: "function", name: "fullyClaimed", inputs: [{ type: "address" }], outputs: [{ type: "bool" }], stateMutability: "view" },
+  { type: "function", name: "claimableOf", inputs: [{ type: "address" }], outputs: [{ type: "bytes32" }], stateMutability: "view" },
+  { type: "function", name: "claimedOf", inputs: [{ type: "address" }], outputs: [{ type: "bytes32" }], stateMutability: "view" },
+  { type: "function", name: "claimVested", inputs: [], outputs: [{ type: "bytes32" }], stateMutability: "nonpayable" },
   { type: "function", name: "quantityCommitted", inputs: [{ type: "address" }], outputs: [{ type: "bool" }], stateMutability: "view" },
   {
     type: "function",

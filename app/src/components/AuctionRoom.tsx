@@ -80,6 +80,21 @@ export function AuctionRoom() {
     args: address ? [address] : undefined,
     query: { enabled: !!address },
   });
+  const { data: vestingStart } = useReadContract({ ...auction, functionName: "vestingStart" });
+  const { data: cliffDuration } = useReadContract({ ...auction, functionName: "cliffDuration" });
+  const { data: vestingDuration } = useReadContract({ ...auction, functionName: "vestingDuration" });
+  const { data: fullyClaimed, refetch: refetchFullyClaimed } = useReadContract({
+    ...auction,
+    functionName: "fullyClaimed",
+    args: address ? [address] : undefined,
+    query: { enabled: !!address },
+  });
+  const { data: claimableHandle, refetch: refetchClaimable } = useReadContract({
+    ...auction,
+    functionName: "claimableOf",
+    args: address ? [address] : undefined,
+    query: { enabled: !!address },
+  });
   const { data: usdcBalance, refetch: refetchUsdc } = useReadContract({
     address: USDCMOCK_ADDRESS,
     abi: usdcMockAbi,
@@ -111,6 +126,7 @@ export function AuctionRoom() {
   const [wrapped, setWrapped] = useState(false);
   const [myBidClear, setMyBidClear] = useState<string>("");
   const [myOutcome, setMyOutcome] = useState<{ refund?: bigint; alloc?: bigint }>({});
+  const [vestedClear, setVestedClear] = useState<string>("");
   const [publicClear, setPublicClear] = useState<string>("");
 
   const phaseNum = phase !== undefined ? Number(phase) : undefined;
@@ -286,6 +302,45 @@ export function AuctionRoom() {
     }
   }
 
+  async function claimVestedNow() {
+    if (!address || !connector) return;
+    setBusy(true);
+    try {
+      await ensureChain();
+      const h = await writeContractAsync({ ...auction, functionName: "claimVested" });
+      await publicClient?.waitForTransactionReceipt({ hash: h });
+      await refetchClaimable();
+      await refetchFullyClaimed();
+      // private decrypt of the freshly stored claimable amount
+      const sdk = await getZamaSdk({ account: address, ethereum: ethereum() });
+      const handle = await publicClient?.readContract({ ...auction, functionName: "claimableOf", args: [address] });
+      if (handle) {
+        const vals = await sdk.decryptOwn([handle as `0x${string}`]);
+        setVestedClear(formatUnits(vals[handle as string] ?? 0n, 0));
+      }
+      setStatus("Vested claim done. Only you can decrypt the amount.");
+    } catch (e: any) {
+      setStatus(e.shortMessage || e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function decryptClaimable() {
+    if (!address || !connector || !claimableHandle) return;
+    setBusy(true);
+    try {
+      const sdk = await getZamaSdk({ account: address, ethereum: ethereum() });
+      const vals = await sdk.decryptOwn([claimableHandle as `0x${string}`]);
+      setVestedClear(formatUnits(vals[claimableHandle as string] ?? 0n, 0));
+      setStatus("Decrypted privately (no transaction).");
+    } catch (e: any) {
+      setStatus(e.shortMessage || e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const [tab, setTab] = useState<"public" | "mine">("public");
   const step1Done = minted || (usdcBalance !== undefined && usdcBalance > 0n);
   const step2Done = wrapped;
@@ -427,13 +482,38 @@ export function AuctionRoom() {
                 </div>
               )}
               {(myOutcome.refund !== undefined || myOutcome.alloc !== undefined) && (
-                <div className={`result-card ${myOutcome.alloc === 1n ? "win" : "lose"}`}>
-                  <div className="big" style={{ color: myOutcome.alloc === 1n ? "var(--envel-green)" : "var(--envel-amber)" }}>
-                    {myOutcome.alloc === 1n ? "You won 1 allocation block" : "Not selected"}
+                <div className={`result-card ${myOutcome.alloc !== undefined && myOutcome.alloc > 0n ? "win" : "lose"}`}>
+                  <div className="big" style={{ color: myOutcome.alloc !== undefined && myOutcome.alloc > 0n ? "var(--envel-green)" : "var(--envel-amber)" }}>
+                    {myOutcome.alloc !== undefined && myOutcome.alloc > 0n
+                      ? `You won ${myOutcome.alloc.toString()} allocation tokens`
+                      : "Not selected"}
                   </div>
                   Refund: {myOutcome.refund !== undefined ? formatUnits(myOutcome.refund, 6) : "…"} cUSDC
                   <div style={{ color: "var(--envel-dim)", marginTop: 4 }}>
                     Same claim call and events as everyone else; only your wallet decrypts this.
+                  </div>
+                </div>
+              )}
+
+              {claimed && (
+                <div className="result-card">
+                  <div className="big" style={{ color: "var(--envel-amber-light)" }}>Confidential vesting</div>
+                  <div style={{ color: "var(--envel-muted)" }}>
+                    Schedule is public: starts {vestingStart !== undefined ? new Date(Number(vestingStart) * 1000).toLocaleString() : "…"} ·
+                    cliff {cliffDuration !== undefined ? Number(cliffDuration) : "…"}s · duration {vestingDuration !== undefined ? Number(vestingDuration) : "…"}s
+                  </div>
+                  <div style={{ marginTop: 6 }}>
+                    Your allocation, claimed amount and claimable amount are encrypted.{" "}
+                    <b style={{ color: "var(--envel-amber)" }}>{vestedClear ? `${vestedClear} claimable (decrypted by you)` : "Decrypt to view privately."}</b>
+                  </div>
+                  <div className="actions">
+                    <button className="envel-btn envel-btn--ghost" disabled={busy || !claimableHandle} onClick={decryptClaimable}>Decrypt my claimable</button>
+                    <button className="envel-btn envel-btn--primary" disabled={busy || fullyClaimed} onClick={claimVestedNow}>
+                      {fullyClaimed ? "Fully claimed" : "Claim vested"}
+                    </button>
+                  </div>
+                  <div style={{ color: "var(--envel-dim)", marginTop: 6 }}>
+                    The seller never sees your vesting balance; only you can decrypt it.
                   </div>
                 </div>
               )}
