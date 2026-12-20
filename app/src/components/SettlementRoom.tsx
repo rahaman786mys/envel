@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useReadContract } from "wagmi";
-import { formatUnits } from "viem";
 import { SealedEnvelope } from "./SealedEnvelope";
 import { auctionAbi } from "@/lib/config";
 import {
@@ -127,10 +126,11 @@ export function SettlementRoom() {
     }
     if (liveFailed) return "No sale";
     if (liveSettled) {
-      if (clearing !== undefined) return `${formatUnits(clearing, 6)} cUSDC`;
+      if (clearing !== undefined) return `${fmt6(clearing.toString())} cUSDC`;
       return record?.settlement.clearingPriceRaw ? `${fmt6(record.settlement.clearingPriceRaw)} cUSDC` : "Settled";
     }
-    return "Sealed until settlement";
+    if (phaseNum === 2) return "Reveal requested · awaiting settlement";
+    return "Sealed until reveal";
   })();
 
   const vesting = record?.parameters.vesting;
@@ -392,7 +392,7 @@ export function SettlementRoom() {
         <div className="r5-stat">
           <div className="r5-stat-k">Clearing price</div>
           <div className={`r5-stat-v r5-tnum r5-stat-v--word ${isCompleted || liveSettled ? "r5-stat-gold" : ""}`}>{clearingDisplay}</div>
-          <div className="r5-stat-s">{isCompleted ? "the only bid-derived value published" : liveSettled ? "public after settlement" : "no price is public before settlement"}</div>
+          <div className="r5-stat-s">{isCompleted ? "the only bid-derived value made public" : liveSettled ? "public once settled" : phaseNum === 2 ? "publicly decryptable after reveal · settlement pending" : "no price is recorded before settlement"}</div>
         </div>
         <div className="r5-stat">
           <div className="r5-stat-k">Closing time</div>

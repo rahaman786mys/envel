@@ -143,8 +143,8 @@ export default function Home() {
               </a>
             </div>
             <p className="r5-ev-note">
-              Confidential, not anonymous: this auction is open to the public and after settlement its clearing price
-              becomes publicly decryptable. It is not a completed event at the time of writing.
+              Confidential, not anonymous: this auction is open to the public; its clearing price becomes publicly
+              decryptable at reveal and is finalized at settlement. It is not a completed event at the time of writing.
             </p>
           </article>
         </div>

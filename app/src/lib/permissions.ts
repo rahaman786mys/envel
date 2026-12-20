@@ -34,8 +34,8 @@ export interface PermissionRow {
 export const PERMISSION_ROWS: readonly PermissionRow[] = [
   { id: "params", row: "Contract rules, reserve, cap, vesting schedule", public: "public", investor: "public", issuer: "public", auditor: "public" },
   { id: "wallet", row: "Wallet addresses, timing, bid count, wrap activity", public: "public", investor: "public", issuer: "public", auditor: "public" },
-  { id: "price", row: "Clearing price (after settlement)", public: "public", investor: "public", issuer: "public", auditor: "public" },
-  { id: "ranking", row: "Encrypted ranking state (top-3, leader indices)", public: "none", investor: "none", issuer: "none", auditor: "none", note: "Computed inside FHE and never published; only the clearing price becomes public after settlement." },
+  { id: "price", row: "Clearing price (once settled)", public: "public", investor: "public", issuer: "public", auditor: "public" },
+  { id: "ranking", row: "Encrypted ranking state (top-3, leader indices)", public: "none", investor: "none", issuer: "none", auditor: "none", note: "Computed inside FHE and never published; only the clearing price is intentionally made publicly decryptable." },
   { id: "bid", row: "Bid price", public: "none", investor: "own", issuer: "none", auditor: "optional", ownLabel: "Own bid" },
   { id: "qty", row: "Requested quantity", public: "none", investor: "own", issuer: "none", auditor: "optional", ownLabel: "Own quantity", requires: "quantity" },
   { id: "alloc", row: "Allocation", public: "none", investor: "own", issuer: "delivery", auditor: "optional", ownLabel: "Own allocation" },

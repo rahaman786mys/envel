@@ -332,7 +332,7 @@ const ROLES: RoleMeta[] = [
     name: "Public observer",
     tagline: "Sees the market, not the bids",
     summary:
-      "Contract rules, addresses, timing, bid count, wrap activity and the clearing price after settlement are public. Individual bid values, quantities, allocations and vesting balances are not.",
+      "Contract rules, addresses, timing, bid count, wrap activity and the clearing price once settlement is recorded are public. Individual bid values, quantities, allocations and vesting balances are not.",
   },
   {
     id: "investor",

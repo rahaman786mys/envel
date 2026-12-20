@@ -26,7 +26,7 @@ const STEPS = [
 
 const RESULTS: [string, string, boolean][] = [
   ["Sale status", "public", true],
-  ["Clearing price", "public after settlement", true],
+  ["Clearing price", "public after reveal", true],
   ["Your bid", "decrypt with your wallet", false],
   ["Your quantity", "decrypt with your wallet", false],
   ["Your allocation", "decrypt with your wallet", false],
@@ -125,7 +125,7 @@ export default function InvestorsPage() {
               <li>Wallet addresses and transaction timing</li>
               <li>The sealed bid count</li>
               <li>Wrap activity into the confidential token</li>
-              <li>The clearing price after settlement</li>
+              <li>The clearing price once revealed</li>
             </ul>
           </Card>
           <Card num="Private" title="Only you can decrypt">

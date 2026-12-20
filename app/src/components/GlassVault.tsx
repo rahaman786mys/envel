@@ -101,7 +101,7 @@ export function GlassVault({ compact = false }: { compact?: boolean }) {
               <ul>
                 <li>Compare every sealed bid</li>
                 <li>Keep an encrypted top three</li>
-                <li>Apply the wallet cap to quantity</li>
+                <li>At claim: apply wallet cap</li>
               </ul>
             </div>
             <div className="r5-gv-paths r5-gv-paths--arrow" aria-hidden="true">

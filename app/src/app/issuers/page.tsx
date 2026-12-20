@@ -43,8 +43,8 @@ const DASHBOARD: [string, string][] = [
   ["Reserve", "public floor"],
   ["Wallet cap", "public limit"],
   ["Vesting settings", "start · cliff · duration"],
-  ["Clearing price", "after settlement"],
-  ["Aggregate proceeds", "after settlement"],
+  ["Clearing price", "after reveal"],
+  ["Aggregate proceeds", "at settlement"],
   ["Claim count", "claims made"],
   ["Settlement Room", "each step is a transaction"],
 ];
@@ -98,7 +98,7 @@ export default function IssuersPage() {
           </div>
           <div className="flex mt-3">
             <Link className="pbtn pbtn--gold pbtn--sm" href="/settlement">Open Settlement Room</Link>
-            <StatusPill tone="pchip--gold">clearing price only after settlement</StatusPill>
+            <StatusPill tone="pchip--gold">clearing price after reveal</StatusPill>
           </div>
         </Card>
       </Section>
@@ -120,7 +120,7 @@ export default function IssuersPage() {
             <ul className="small" style={{ margin: "10px 0 0", paddingLeft: 18, lineHeight: 1.9 }}>
               <li>Sale parameters: reserve, wallet cap, timing, vesting</li>
               <li>Sealed bid count and wrap activity</li>
-              <li>The clearing price after settlement</li>
+              <li>The clearing price once revealed and settled</li>
               <li>Claim transactions and aggregate proceeds</li>
             </ul>
             <div className="flex mt-2">

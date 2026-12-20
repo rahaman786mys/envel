@@ -273,10 +273,10 @@ export function Passport() {
             </div>
             <div className="passport-price-s">
               {awaiting
-                ? "No clearing price is public before settlement. Nothing is predicted or fabricated."
+                ? "No clearing price is recorded yet. Nothing is predicted or fabricated."
                 : record.settlement.failed
-                  ? "Fewer than three valid bids: no sale, every bidder refunded in full."
-                  : "The only bid-derived value the contract makes publicly decryptable after settlement."}
+                  ? "Fewer than three valid bids: no sale; bidders are entitled to a full refund."
+                  : "The only bid-derived value intentionally made publicly decryptable."}
             </div>
           </div>
 

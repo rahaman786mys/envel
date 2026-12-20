@@ -432,7 +432,7 @@ export function AuctionRoom() {
             {clearingDisplay ?? "Pending"}
             {clearingDisplay && clearingDisplay !== "No sale" && <small>cUSDC</small>}
           </div>
-          <div className="r5-stat-s">{clearingDisplay ? "the only bid-derived value made public" : "no price is public before settlement"}</div>
+          <div className="r5-stat-s">{clearingDisplay ? "the only bid-derived value made public" : "no price is recorded before settlement"}</div>
         </div>
       </div>
 
@@ -735,7 +735,7 @@ export function AuctionRoom() {
             <div className="r5-sidecard-k">Privacy boundaries</div>
             <div className="r5-bound r5-bound--public">
               <b>Public</b>
-              <p>Wallet addresses, timing, bid count, wrap activity, contract rules and the clearing price after settlement.</p>
+              <p>Wallet addresses, timing, bid count, wrap activity, contract rules and the clearing price once settled.</p>
             </div>
             <div className="r5-bound r5-bound--private">
               <b>Confidential</b>

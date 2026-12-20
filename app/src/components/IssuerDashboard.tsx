@@ -51,7 +51,15 @@ export function IssuerDashboard() {
   const cliffLabel = formatCliff(cliffS);
   const durLabel = durS !== undefined ? formatDurationWords(durS) : "Not available";
   const vestStartLabel = vestStart !== undefined && Number(vestStart) > 0 ? formatUtcDate(Number(vestStart)) : live.parameters.vesting?.start ?? "at close";
-  const priceLabel = settled && !failed && clearing !== undefined ? `${fmt(clearing)} cUSDC` : "Sealed until settlement";
+  const priceLabel = settled && !failed && clearing !== undefined
+    ? `${fmt(clearing)} cUSDC`
+    : failed
+      ? "No sale"
+      : phaseNum === 2
+        ? "Reveal requested · awaiting settlement"
+        : phaseNum === undefined || phaseNum <= 1
+          ? "Sealed until reveal"
+          : "Status unavailable";
   const proceeds = settled && !failed && clearing !== undefined ? `${formatTokenAmount(clearing * 3n, 6, 2)} cUSDC` : "—";
   const revealCount = phaseNum !== undefined && phaseNum >= 2 ? "1" : "0";
 
@@ -175,7 +183,7 @@ export function IssuerDashboard() {
             <div className="r5-stat">
               <div className="r5-stat-k">Clearing price</div>
               <div className="r5-stat-v r5-stat-gold r5-tnum r5-stat-v--word">{priceLabel}</div>
-              <div className="r5-stat-s">{settled && !failed ? "KMS proof verified on chain" : "public only after settlement"}</div>
+              <div className="r5-stat-s">{settled && !failed ? "KMS proof verified on chain" : phaseNum === 2 ? "clearing price publicly decryptable · settlement pending" : "Sealed until reveal · finalized at settlement"}</div>
             </div>
           </div>
 
@@ -197,7 +205,7 @@ export function IssuerDashboard() {
             <section className="r5-dash-card" aria-label="What the issuer can and cannot see">
               <h3>What the issuer sees</h3>
               <ul className="r5-dash-list">
-                <li><b>Public:</b> rules, addresses, timing, bid count, wrap activity, and the clearing price after settlement.</li>
+                <li><b>Public:</b> rules, addresses, timing, bid count, wrap activity, and the clearing price once settlement is recorded.</li>
                 <li><b>Encrypted:</b> individual bid prices, requested quantities, refunds, allocations and vesting balances. The issuer dashboard never decrypts bidder data.</li>
                 <li><b>Delivery:</b> the seller ACL grants access to winning allocations only where the contract implements it; there is no path to losing bids or bidder balances.</li>
               </ul>
