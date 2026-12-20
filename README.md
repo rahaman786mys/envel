@@ -28,19 +28,14 @@ Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finan
 | Contracts | Immutable `EnvelAuction` + allocation token · no owner, pause or upgrade |
 | App | Next.js static export served from GitHub Pages under `/envel` |
 
-**Visual identity:** cream financial paper, charcoal vault, antique gold, wax red, editorial serif (Fraunces) with Space Grotesk and JetBrains Mono, and original sealed-envelope artwork. Scoped styles live in `app/src/styles/r5*.css`; interactive surfaces in `app/src/components`.
-
-## Status (2026-12-20)
+## Status
 
 | Area | Status |
 |---|---|
 | Testnet lifecycle | ✅ v1, v2 and flagship v3 auctions settled on chain 97; Judge Auction v3 open |
 | Contract tests | ✅ 33 Foundry tests passing (1 fork-only test skipped) |
-| App tests | ✅ 49 Vitest tests · 168-check browser interaction regression · 108/108 responsive combinations |
-| App release candidate | ✅ built and verified under the `/envel/` base path (branch `feat/envel-release-candidate`) |
+| App tests | ✅ 49 Vitest tests passing |
 | Source verification | 🟡 v1 and Judge v3 verified on Sourcify; v2 and flagship v3 not yet verified |
-| Product film + X thread | ⬜ owner action |
-| HackQuest submission | ⬜ owner action (draft in `docs/HACKQUEST-SUBMISSION.md`) |
 
 ### Deployment-specific evidence
 
@@ -53,7 +48,7 @@ Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finan
 
 Source verification is per deployment address and is separate from the KMS settlement proof. Every transaction hash is in `contracts/deployments/97.json`.
 
-## How it works (design)
+## How it works
 
 1. **Deploy** an immutable `EnvelAuction`: 3 blocks, reserve `R ≥ 1`, `closeTime`, fixed allowlist (empty = open demo), optional independent `auditor` (not seller, not a bidder), configurable `emergencyDelay`. No owner, admin, pause, proxy, withdraw or cancel.
 2. **Bid** with cUSDC (ERC-7984 mock): bidder wraps mock USDC → cUSDC and calls `confidentialTransferAndCall` — one transaction. The auction receives the **actually transferred encrypted handle** in `onConfidentialTransferReceived` and inserts it into the encrypted top-3 via `FHE.gt` + `FHE.select` (3 comparisons, 10 selects; encrypted leader **indices**, not addresses). Bids below `R` never beat the initialized slots; strict `>` means earliest bid keeps ties.
@@ -87,9 +82,9 @@ envel/
 │   ├── script/         Deploy.s.sol
 │   └── deployments/    97.json (BSC testnet addresses + tx hashes)
 ├── app/                Next.js 15 + Zama SDK + wagmi/viem (12 routes, static export)
-├── docs/               Architecture, confidentiality, mechanism, evidence, submission
+├── docs/               Architecture, mechanism, confidentiality, testing, evidence
 ├── .github/workflows/  ci.yml, pages.yml
-├── brand/              theme.css, theme.json
+├── brand/              theme.css, theme.json, social-preview.png
 └── README.md
 ```
 
@@ -117,7 +112,7 @@ Open `/judge/` for the five-step demonstration: the transparent-vs-sealed compar
 
 ## Screenshots
 
-Actual captures of this release candidate (more in `docs/screenshots/`):
+Captures of the running app (more in `docs/screenshots/`):
 
 ![Corrected illustrative comparison and flagship settlement](docs/screenshots/01-correctness.jpg)
 
@@ -130,8 +125,8 @@ Actual captures of this release candidate (more in `docs/screenshots/`):
 | Document | What it covers |
 |---|---|
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Components, data flow, deployment shape |
-| [CONFIDENTIALITY](docs/CONFIDENTIALITY.md) | What is public, encrypted and inferable; threat model |
 | [MECHANISM](docs/MECHANISM.md) | Sealed-bid ranking, settlement and failure rules |
+| [CONFIDENTIALITY](docs/CONFIDENTIALITY.md) | What is public, encrypted and inferable; threat model |
 | [CONTRACT-BEHAVIOR](docs/CONTRACT-BEHAVIOR.md) | Reserve, cap, claim and emergency semantics |
 | [TRUST-ASSUMPTIONS](docs/TRUST-ASSUMPTIONS.md) | FHEVM, KMS and off-chain trust |
 | [DEMO-EVIDENCE](docs/DEMO-EVIDENCE.md) | Canonical per-deployment evidence and corrections |
@@ -139,27 +134,18 @@ Actual captures of this release candidate (more in `docs/screenshots/`):
 | [GAS-MEASUREMENTS](docs/GAS-MEASUREMENTS.md) | Receipt-based gas; HCU distinguished |
 | [TESTING](docs/TESTING.md) | Test strategy and coverage |
 | [DEMO-RUNBOOK](docs/DEMO-RUNBOOK.md) | How to run the demonstration |
-| [VIDEO-SCRIPT](docs/VIDEO-SCRIPT.md) | 2:55–3:00 owner-recordable film script |
-| [JUDGE-QA](docs/JUDGE-QA.md) | Concise answers to likely judge questions |
-| [HACKQUEST-SUBMISSION](docs/HACKQUEST-SUBMISSION.md) | Paste-ready submission draft |
-| [SUBMISSION-CHECKLIST](docs/SUBMISSION-CHECKLIST.md) | Dated release and submission gates |
-| [TESTER-KIT](docs/TESTER-KIT.md) | No-wallet and owner-supervised tester paths |
-| [X-THREAD](docs/X-THREAD.md) · [X-POSTS](docs/X-POSTS.md) | Launch thread and posts (drafts, not published) |
-| [SHORT-WINDOW-AUCTION-PLAN](docs/SHORT-WINDOW-AUCTION-PLAN.md) | Optional future deployment plan (not executed) |
 
 ## Links
 
-- X: [@envel_xyz](https://x.com/envel_xyz)
 - Live app (GitHub Pages): https://rahaman786mys.github.io/envel/
-- Judge Auction v3 (open until Jan 18 2027 12:00 UTC): [`0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f`](https://testnet.bscscan.com/address/0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f) · view at `?a=0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f`
+- X: [@envel_xyz](https://x.com/envel_xyz)
+- Judge Auction v3 (open until Jan 18 2027 12:00 UTC): [`0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f`](https://testnet.bscscan.com/address/0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f)
 - Flagship settled v3 auction: [`0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E`](https://testnet.bscscan.com/address/0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E)
-- Settled v1 demo auction: [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39) · view at `?a=0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`
-- 2:55 pitch film: owner action (script in `docs/VIDEO-SCRIPT.md`)
+- Settled v1 demo auction: [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://testnet.bscscan.com/address/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39)
 
 ## Disclosures
 
 - **Solo development with AI assistance:** the project is developed by its owner with AI coding assistance (OpenCode agents); every published claim, test result and transaction reference was verified by the owner before publication.
-- **Pre-work:** a 68-second concept animation (Dec 2026, labeled CONCEPT DEMO) predated the build and guided the narrative; all contracts, tests, frontend, on-chain activity, and the final video are produced Dec 18, 2026 – Jan 14, 2027. The concept animation is **not** used as product proof and contradicts the final design on several claims (old reveal set, BNB/cUSDC mix, HCU estimate).
 - **Mechanism honesty:** `b3` is a **stop-out uniform price** (all winners pay the lowest winning bid), *not* Vickrey. Unit-demand bidders can shade toward the expected cutoff; we do not claim truth-telling is dominant. Ties are FIFO. Fixed 3 blocks. Allowlist is per-address, not personhood. Vickrey `b4`, N-lot and pro-rata are roadmap only.
 - **Testnet only:** no real tokens, funds, or value; mock cUSDC; not an offering; not audited; not legal- or mainnet-ready. Production deployment would require token classification, VASP/CASP/FIU-IND registration, KYC/AML/sanctions, Travel Rule, independent audit.
 
