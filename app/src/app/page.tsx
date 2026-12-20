@@ -4,6 +4,7 @@ import { Limitations, CtaBand } from "@/components/sections";
 import {
   AuctionComparison,
   GlassVaultPreview,
+  LiveAuctionTrial,
   PrivacyRoleExplorer,
   SealedMarketHero,
 } from "@/components/experience";
@@ -25,6 +26,8 @@ export default function Home() {
   const flagshipClose = flagship.parameters.closeTime ? formatUtcDate(flagship.parameters.closeTime) : "recorded on chain";
   const judgeReserve = formatUnits6(live.parameters.reservePriceRaw) ?? "1.00";
   const judgeClose = live.parameters.closeTime ? formatUtcDate(live.parameters.closeTime) : "18 Jan 2027, 12:00 UTC";
+  const flagshipVerified = flagship.sourceVerification === "verified";
+  const liveVerified = live.sourceVerification === "verified";
 
   return (
     <>
@@ -81,7 +84,7 @@ export default function Home() {
             <div className="r5-ev-meta">
               <span>Version {flagship.version.toUpperCase()}</span>
               <span>BNB Smart Chain Testnet · chain {flagship.chainId}</span>
-              <span>Source verification: not yet verified on Sourcify</span>
+              <span>Source verification: {flagshipVerified ? "Sourcify ✓ (creation + runtime)" : "not yet verified on Sourcify"}</span>
               <span>KMS settle proof: transaction recorded</span>
             </div>
             <div className="r5-ev-actions">
@@ -127,7 +130,7 @@ export default function Home() {
             <div className="r5-ev-meta">
               <span>Version {live.version.toUpperCase()}</span>
               <span>BNB Smart Chain Testnet · chain {live.chainId}</span>
-              <span>Source verification: Sourcify ✓ (creation + runtime)</span>
+              <span>Source verification: {liveVerified ? "Sourcify ✓ (creation + runtime)" : "not yet verified on Sourcify"}</span>
               <span>Settlement: not yet — settles after close</span>
             </div>
             <div className="r5-ev-contract">
@@ -148,6 +151,7 @@ export default function Home() {
             </p>
           </article>
         </div>
+        <LiveAuctionTrial />
       </Section>
 
       {/* 5 · Confidentiality role explorer */}

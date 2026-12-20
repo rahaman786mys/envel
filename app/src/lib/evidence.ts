@@ -226,11 +226,10 @@ export const AUCTIONS: AuctionEvidence[] = [
       ...Object.values(v2.claims).map((cl: any) => ({ label: "claim (winner-blind)", hash: cl.claimTx as `0x${string}` })),
     ],
     fixture: Object.entries(v2.claims).map(([k, cl]: [string, any]) => ({ wallet: k, bid: cl.bid, refund: cl.refund, allocation: String(cl.allocation) })),
-    sourceVerification: "not_verified",
+    sourceVerification: "verified",
     provenance: PROVENANCE,
     lastChecked: LAST_CHECKED,
-    completeness: "partial",
-    missing: ["Sourcify source verification for this deployment"],
+    completeness: "complete",
     reviewNotes: {
       proves: "Allocation = min(quantity, cap) computed in FHE: a 50-token request received 25, while 20 and 10 requests received 20 and 10.",
       remainsPublic: "Same public fields as v1 plus the public wallet cap.",
@@ -263,11 +262,10 @@ export const AUCTIONS: AuctionEvidence[] = [
       ...Object.values(v3.bids).map((b: any) => ({ label: "claim (winner-blind)", hash: b.claimTx as `0x${string}` })),
     ],
     fixture: Object.entries(v3.bids).map(([k, b]: [string, any]) => ({ wallet: k, bid: b.bid, refund: b.refund, allocation: String(b.allocation) })),
-    sourceVerification: "not_verified",
+    sourceVerification: "verified",
     provenance: PROVENANCE,
     lastChecked: LAST_CHECKED,
-    completeness: "partial",
-    missing: ["Sourcify source verification for this deployment"],
+    completeness: "complete",
     reviewNotes: {
       proves: "Vested and claimable amounts were computed in FHE over the encrypted allocation; repeated private claims stopped at fullyClaimed; the seller never saw vesting balances.",
       remainsPublic: "Vesting schedule (start, cliff, duration), clearing price (6.00 cUSDC).",
@@ -296,7 +294,7 @@ export const AUCTIONS: AuctionEvidence[] = [
 ];
 
 export const LIVE_AUCTION_ID = "judge-v3";
-/** Flagship completed demo for a future 90-second judge experience (see docs/DEMO-EVIDENCE.md). */
+/** Flagship completed demo used across the proof, passport, settlement and replay surfaces. */
 export const FLAGSHIP_COMPLETED_AUCTION_ID = "v3-vesting-demo";
 
 /** Measured gas from public receipts (docs/GAS_MEASUREMENTS.md). HCU is NOT measurable from receipts. */

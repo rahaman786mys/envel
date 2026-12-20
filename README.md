@@ -1,5 +1,6 @@
 # ENVEL — confidential capital formation on BNB Chain
 
+[![CI](https://github.com/rahaman786mys/envel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rahaman786mys/envel/actions/workflows/ci.yml)
 ![Network](https://img.shields.io/badge/network-BSC%20Testnet%2097-c9a227?style=flat-square)
 ![FHE](https://img.shields.io/badge/FHE-Zama%20FHEVM-7a5e0d?style=flat-square)
 ![Contracts](https://img.shields.io/badge/contracts-Foundry%2033%20tests-2f6f4f?style=flat-square)
@@ -35,16 +36,16 @@ Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finan
 | Testnet lifecycle | ✅ v1, v2 and flagship v3 auctions settled on chain 97; Judge Auction v3 open |
 | Contract tests | ✅ 33 Foundry tests passing (1 fork-only test skipped) |
 | App tests | ✅ 49 Vitest tests passing |
-| Source verification | 🟡 v1 and Judge v3 verified on Sourcify; v2 and flagship v3 not yet verified |
+| Source verification | ✅ All four documented deployments verified on Sourcify (creation + runtime match, chain 97) |
 
 ### Deployment-specific evidence
 
 | Version | Address | Source verification | Settlement |
 |---|---|---|---|
-| v1 | `0x9F6be7eEcB55Fe740744A72C190E3721BCF1ca39` | Sourcify ✓ | Settled, 7.10 cUSDC (5 bids) |
-| v2 | `0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889` | Not verified | Settled, 6.00 cUSDC (3 bids) |
-| flagship v3 | `0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E` | Not verified | Settled, 6.00 cUSDC (3 bids) |
-| Judge v3 | `0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f` | Sourcify ✓ | Open until 18 Jan 2027 12:00 UTC |
+| v1 | [`0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39`](https://sourcify.dev/#/lookup/0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39) | Sourcify ✓ | Settled, 7.10 cUSDC (5 bids) |
+| v2 | [`0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889`](https://sourcify.dev/#/lookup/0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889) | Sourcify ✓ | Settled, 6.00 cUSDC (3 bids) |
+| flagship v3 | [`0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E`](https://sourcify.dev/#/lookup/0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E) | Sourcify ✓ | Settled, 6.00 cUSDC (3 bids) |
+| Judge v3 | [`0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f`](https://sourcify.dev/#/lookup/0xB9B116e13C44383cd5b05caD7Be52e1EBE4E7f3f) | Sourcify ✓ | Open until 18 Jan 2027 12:00 UTC |
 
 Source verification is per deployment address and is separate from the KMS settlement proof. Every transaction hash is in `contracts/deployments/97.json`.
 
@@ -54,7 +55,7 @@ Source verification is per deployment address and is separate from the KMS settl
 2. **Bid** with cUSDC (ERC-7984 mock): bidder wraps mock USDC → cUSDC and calls `confidentialTransferAndCall` — one transaction. The auction receives the **actually transferred encrypted handle** in `onConfidentialTransferReceived` and inserts it into the encrypted top-3 via `FHE.gt` + `FHE.select` (3 comparisons, 10 selects; encrypted leader **indices**, not addresses). Bids below `R` never beat the initialized slots; strict `>` means earliest bid keeps ties.
 3. **Close:** permissionless `requestReveal()` calls `FHE.makePubliclyDecryptable(b3)` on **one handle only** and stores its `bytes32` handle.
 4. **Settle:** anyone submits the raw SDK `abiEncodedClearValues` + KMS proof to `settle(bytes clearValues, bytes proof)`. `FHE.checkSignatures` verifies against the **stored** handle (never caller-supplied handles); `p = b3`; if `p < R` the auction fails; else seller is paid `3 × p` in cUSDC and `clearingPrice = p`.
-5. **Claim (winner-blind):** bidder calls `claim()`. FHE computes `won = eq(myIndex,l1) | eq(myIndex,l2) | eq(myIndex,l3)`, `pay = select(won,p,0)`, `refund = bid - pay`, `alloc = select(won,1,0)`. The same call and events apply to every claimer; `refundOf` + `allocationOf` (and the encrypted allocation token amount 1/0) are readable only by the bidder. Losing bids stay sealed forever.
+5. **Claim (winner-blind):** bidder calls `claim()`. FHE computes `won = eq(myIndex,l1) | eq(myIndex,l2) | eq(myIndex,l3)`, `pay = select(won,p,0)`, `refund = bid - pay`, `alloc = select(won, min(quantity, walletCap), 0)`. The same call and events apply to every claimer; `refundOf` + `allocationOf` (and the encrypted allocation token amount) are readable only by the bidder. Losing bids stay sealed forever.
 6. **Seller fulfillment:** `claim()` grants `FHE.allow(allocation, seller)` so the seller privately decrypts only the winning allocations for delivery — never bid amounts. Optional independent auditor sees bids/refunds/allocations for reconciliation.
 7. **Confidential vesting:** after the auction claim, each winner's encrypted allocation becomes a private vesting position. `claimVested()` computes `vested = allocation × elapsed / duration` inside FHE after a cliff, and `claimable = max(vested − claimed, 0)`; the bidder can claim repeatedly and decrypt only their own claimable amount. The seller never sees the vesting balance.
 8. **Emergency:** after `closeTime + emergencyDelay` with `!settled`, `emergencyRefund()` cancels settlement and lets each bidder pull their full bid without KMS.
@@ -106,9 +107,35 @@ NEXT_PUBLIC_BASE_PATH=/envel pnpm build   # static export in app/out
 
 Contracts live on **BSC testnet (chain ID 97)**. cUSDCMock: `0xbD875FBC6048461f703691793049Da082CeF9e78` · USDCMock: `0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc` · FHEVM stack addresses via `ZamaMultiChainConfig` (`@fhevm/solidity/config/ZamaConfig.sol`). All deployment addresses are recorded in `contracts/deployments/97.json`.
 
+## Try the live Judge Auction (BSC testnet 97)
+
+The [live app](https://rahaman786mys.github.io/envel/) opens the Judge Auction during the hackathon judging period. Use a throwaway wallet with a little testnet gas — never a wallet holding real funds.
+
+1. **Switch to BNB Smart Chain Testnet (chain ID 97)** and get tBNB from a testnet faucet (the BNB Chain Support Telegram bot dispenses a small daily amount).
+2. **Mint and wrap mock USDC** in the Investor Cockpit: mint 25 mock USDC, then wrap it into 25 cUSDC (the ERC-7984 mock). These assets have no real value.
+3. **Seal quantity and price.** Both inputs are encrypted in the browser; the contract receives ciphertext handles only. Your wallet address, timing and wrap amount are public; your bid and quantity are not.
+
+The Judge Auction closes **18 Jan 2027 12:00 UTC**. Anyone can call `requestReveal()` after close and submit the KMS proof to `settle()`; `claim()` then lets each bidder decrypt only their own outcome. Full walkthrough: [docs quickstart](https://rahaman786mys.github.io/envel/docs/#quickstart).
+
+## Why FHE instead of commit–reveal
+
+Commit–reveal asks each bidder to publish a hash first and the raw bid later. That exposes two problems ENVEL is designed to avoid: the reveal phase depends on every bidder cooperating (a non-revealer can stall or grief the auction), and every revealed bid — including losing bids — becomes public. With Zama FHEVM the contract compares encrypted bids in place, ranks an encrypted top three, and makes exactly one bid-derived value publicly decryptable at close: the clearing price `b3`. Losing bids never need to be revealed.
+
 ## Guided demonstration (no wallet)
 
 Open `/judge/` for the five-step demonstration: the transparent-vs-sealed comparison, the Glass Vault historical replay, the completed settlement summary, an evidence checklist and a readiness page. The Glass Vault replay is an explanatory animation of the completed flagship auction, **not a live transaction**. The homepage and `/proof` are readable without a wallet. To take part on testnet, use `/app/` with an injected wallet on chain 97 (mock assets only).
+
+## Path to mainnet
+
+The protocol is functional on testnet, but it is **not mainnet-ready**. Testnet evidence is complete for the hackathon scope: immutable contracts, four Sourcify-verified deployments, 33 Foundry tests, and a static-export app. Before any real-funds deployment:
+
+- independent smart-contract audit and resolution of findings;
+- on-chain HCU measurement, load testing and keeper/multi-RPC hardening;
+- ERC-7984 delivery-asset settlement (current vesting is an internal encrypted ledger);
+- compliance, legal entity and token-classification review;
+- monitored mainnet deployment with a published incident/runbook process.
+
+The full status table is in [PRODUCTION-READINESS](docs/PRODUCTION-READINESS.md).
 
 ## Screenshots
 
@@ -134,6 +161,8 @@ Captures of the running app (more in `docs/screenshots/`):
 | [GAS-MEASUREMENTS](docs/GAS-MEASUREMENTS.md) | Receipt-based gas; HCU distinguished |
 | [TESTING](docs/TESTING.md) | Test strategy and coverage |
 | [DEMO-RUNBOOK](docs/DEMO-RUNBOOK.md) | How to run the demonstration |
+| [DESIGN](docs/DESIGN.md) | Visual system and layout principles |
+| [JUDGE-QA](docs/JUDGE-QA.md) | Short answers to likely judge questions |
 
 ## Links
 

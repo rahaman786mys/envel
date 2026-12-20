@@ -119,6 +119,11 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   margin-top: 20px; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--r5-ink-3);
 }
 .r5-hero-support > span:first-child { color: var(--r5-ink-2); font-weight: 600; }
+.r5-hero-live {
+  color: var(--r5-wax); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-thickness: 1px; display: inline-flex; align-items: center; min-height: 32px;
+}
+.r5-hero-live:hover { color: var(--r5-wax-deep); text-decoration-thickness: 2px; }
 .r5-hero-honesty { color: var(--r5-wax); }
 
 /* charcoal vault card */
@@ -460,6 +465,60 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 .r5-ev-card--flagship .pbtn--ink { background: linear-gradient(180deg, #e6c35e, #c9a227); color: #241c05; }
 
 /* ============================================================
+   HOMEPAGE · live trial strip (open Judge Auction)
+   ============================================================ */
+.r5-trial {
+  position: relative; margin-top: 22px; padding: 28px 28px 24px; border-radius: 8px;
+  color: var(--r5-ivory); border: 1px solid #35332a;
+  background:
+    radial-gradient(560px 300px at 92% 0%, rgba(201, 162, 39, .18), transparent 64%),
+    radial-gradient(440px 260px at 2% 100%, rgba(157, 48, 40, .2), transparent 66%),
+    linear-gradient(180deg, #1c1d18, #121310);
+  box-shadow: 0 20px 46px rgba(22, 18, 10, .24);
+}
+.r5-trial::before {
+  content: ""; position: absolute; left: 28px; right: 28px; top: 0; height: 2px;
+  background: linear-gradient(90deg, var(--r5-wax), var(--r5-gold) 55%, transparent);
+}
+.r5-trial-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px 24px; }
+.r5-trial .r5-eyebrow { color: var(--r5-gold-2); }
+.r5-trial-title {
+  font-family: var(--serif); font-weight: 520; font-size: clamp(27px, 3.2vw, 40px); line-height: 1.05;
+  letter-spacing: -.018em; margin: 10px 0 0; color: var(--r5-ivory);
+}
+.r5-trial-title .italic { color: var(--r5-gold-2); font-weight: 400; }
+.r5-trial-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 4px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--r5-vault-muted);
+}
+.r5-trial .r5-pill--live { color: #a9e5c0; border-color: rgba(107, 196, 141, .55); background: rgba(47, 111, 79, .28); }
+.r5-trial-steps {
+  list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(230, 195, 94, .18); border-bottom: 1px solid rgba(230, 195, 94, .18);
+}
+.r5-trial-steps li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin: 0; padding: 19px 24px 19px 0; min-width: 0;
+}
+.r5-trial-steps li + li { border-left: 1px solid rgba(230, 195, 94, .16); padding-left: 24px; }
+.r5-trial-n {
+  font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .08em;
+  color: var(--r5-gold-2); padding-top: 3px;
+}
+.r5-trial-steps b {
+  display: block; font-family: var(--serif); font-weight: 540; font-size: 21px; line-height: 1.15;
+  color: var(--r5-ivory); margin-bottom: 6px;
+}
+.r5-trial-steps p { margin: 0; font-size: 14px; line-height: 1.62; color: var(--r5-ivory-muted); }
+.r5-trial-foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 26px; margin-top: 20px;
+}
+.r5-trial-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.r5-trial-actions .pbtn--ghost { color: var(--r5-ivory); border-color: #4a4636; background: rgba(255, 255, 255, .05); }
+.r5-trial-actions .pbtn--ghost:hover { background: rgba(230, 195, 94, .12); border-color: rgba(230, 195, 94, .5); }
+.r5-trial-note { margin: 0; max-width: 660px; font-size: 12.5px; line-height: 1.62; color: var(--r5-vault-muted); }
+.r5-trial-note code { font-family: var(--mono); font-size: 12px; color: var(--r5-gold-2); }
+
+/* ============================================================
    HOMEPAGE · product suite + CTA
    ============================================================ */
 .r5-products { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
@@ -526,6 +585,9 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   .r5-vault-preview { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .r5-vp-lead { max-width: 620px; }
   .r5-evidence-grid { grid-template-columns: minmax(0, 1fr); }
+  .r5-trial-steps { grid-template-columns: minmax(0, 1fr); }
+  .r5-trial-steps li { padding: 16px 0; }
+  .r5-trial-steps li + li { border-left: 0; border-top: 1px solid rgba(230, 195, 94, .16); padding-left: 0; }
   .r5-roles-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .r5-products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .r5-prod:nth-child(-n+2), .r5-prod:nth-child(n+3) { grid-column: span 1; }
@@ -592,6 +654,11 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   .r5-ev-figures { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .r5-ev-figures > div:last-child { grid-column: 1 / -1; }
   .r5-ev-actions .pbtn { flex: 1 1 auto; }
+  .r5-trial { padding: 22px 16px 20px; }
+  .r5-trial::before { left: 16px; right: 16px; }
+  .r5-trial-steps b { font-size: 20px; }
+  .r5-trial-actions { width: 100%; }
+  .r5-trial-actions .pbtn { flex: 1 1 auto; }
   .r5-products { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .r5-prod:nth-child(-n+2), .r5-prod:nth-child(n+3), .r5-prod:nth-child(5) { grid-column: auto; }
   .cta-band.r5-cta { grid-template-columns: minmax(0, 1fr); padding: 24px 18px; }

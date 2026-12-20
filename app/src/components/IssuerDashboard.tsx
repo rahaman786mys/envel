@@ -21,6 +21,7 @@ const fmt = (v?: bigint) => (v === undefined ? "…" : formatTokenAmount(v, 6, 2
 export function IssuerDashboard() {
   const { address } = useAccount();
   const live = liveAuction();
+  const liveVerified = live.sourceVerification === "verified";
   const caps = capsFor(live.version);
   const reserveDoc = formatUnits6(live.parameters.reservePriceRaw);
   const closeDoc = live.parameters.closeTime ? formatUtcDate(live.parameters.closeTime) : "Not recorded";
@@ -198,7 +199,7 @@ export function IssuerDashboard() {
                 <div><dt>Vesting start</dt><dd>{vestStartLabel}</dd></div>
                 <div><dt>Cliff / duration</dt><dd>{formatSchedule(cliffS, durS)}</dd></div>
                 <div><dt>Seller proceeds (3 × clearing)</dt><dd className="r5-tnum">{proceeds}</dd></div>
-                <div><dt>Source verification</dt><dd>Sourcify ✓ (creation + runtime) — separate from KMS proof</dd></div>
+                <div><dt>Source verification</dt><dd>{liveVerified ? "Sourcify ✓ (creation + runtime)" : "Not yet verified on Sourcify"} — separate from KMS proof</dd></div>
               </dl>
             </section>
 

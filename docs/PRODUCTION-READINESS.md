@@ -7,9 +7,9 @@ This is an honest engineering view, not an audit.
 |---|---|---|
 | Testnet end-to-end lifecycle | **COMPLETE** | v1/v2/v3 auctions settled on chain 97; claims and vesting claims recorded in `contracts/deployments/97.json` |
 | Contract test suite | **COMPLETE** | 33 Foundry tests (`forge test --no-match-contract ForkDebug`), incl. differential fuzz and ACL denial |
-| Frontend data tests | **PARTIAL** | 49 Vitest tests for formatting, input validation, evidence integrity, illustrative auction math, permissions and lifecycle wording; no browser/UI E2E in CI (a 141-check Playwright interaction regression was run manually during the final review) |
+| Frontend data tests | **PARTIAL** | 49 Vitest tests for formatting, input validation, evidence integrity, illustrative auction math, permissions and lifecycle wording; no browser/UI E2E in CI (a 168-check Playwright interaction regression, 108 responsive checks and 48 contrast checks were run manually during the final review) |
 | CI | **COMPLETE** | `.github/workflows/ci.yml` (contracts + app), Pages deploy workflow |
-| Source verification (Sourcify) | **PARTIAL** | v1 `0x9F6b…` and Judge `0xB9B1…` match; v2/v3/E2E return 404 (not verified) |
+| Source verification (Sourcify) | **COMPLETE** | All four documented deployments match (creation + runtime, chain 97): v1, v2, flagship v3, Judge v3 |
 | Measured gas | **COMPLETE** | `docs/GAS-MEASUREMENTS.md` from public receipts |
 | HCU measured on chain | **PLANNED** | Only the FHEVM emulator snapshot exists (bid ~1.5M, claim ~1.2M); no on-chain HCU figure is published |
 | RPC resilience | **PARTIAL** | One public RPC by default; the app surfaces unavailable state but has no multi-RPC failover yet |
@@ -34,5 +34,5 @@ The protocol works on testnet, but it is not production-ready. Before mainnet: a
 - **FHE infrastructure is trusted.** The FHEVM coprocessor is trusted for computation correctness.
 - **The KMS is trusted.** Threshold decryption and proof issuance rely on it; the on-chain proof binds handles and cleartexts.
 - **Public metadata allows inference.** Addresses, timing, bid count, wrap activity and the clearing price are public; small auctions (the flagship has 3 bids) carry meaningful inference risk.
-- **The issuer deployment interface is a prototype.** Launch Studio is read-only in this release candidate.
+- **The issuer deployment interface is a prototype.** Launch Studio is read-only in this public beta.
 - **Internal vesting is not token delivery.** The encrypted vesting ledger is not an ERC-7984 delivery asset.

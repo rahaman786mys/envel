@@ -22,6 +22,7 @@ export default function ProofPage() {
   const flagClose = flagship.parameters.closeTime ? formatUtcDate(flagship.parameters.closeTime) : "Not recorded";
   const verified = completed.filter((a) => a.sourceVerification === "verified");
   const unverified = completed.filter((a) => a.sourceVerification !== "verified");
+  const flagshipVerified = flagship.sourceVerification === "verified";
   const vesting = flagship.parameters.vesting;
 
   return (
@@ -47,7 +48,7 @@ export default function ProofPage() {
               <div><dt>Network</dt><dd>{flagship.network} · chain {flagship.chainId}</dd></div>
               <div><dt>Settlement status</dt><dd>Settled — settle() verified the KMS proof on chain</dd></div>
               <div><dt>Closing time</dt><dd>{flagClose}</dd></div>
-              <div><dt>Source verification</dt><dd>Not yet verified on Sourcify — separate from the KMS proof</dd></div>
+              <div><dt>Source verification</dt><dd>{flagshipVerified ? "Sourcify verified (creation + runtime match, chain 97)" : "Not yet verified on Sourcify"} — separate from the KMS proof</dd></div>
             </dl>
             <div className="r5-proof-actions">
               <Link className="pbtn pbtn--ink r5-btn" href={`/passport/?a=${flagship.address}`}>
@@ -158,9 +159,28 @@ export default function ProofPage() {
           <div className="pcard">
             <h3>Source verification</h3>
             <p>
-              Verified on Sourcify (creation and runtime match, chain 97):{" "}
-              {verified.map((v) => v.version).join(", ")}. Not yet verified: {unverified.map((u) => u.version).join(", ")}.
+              {verified.length > 0 && (
+                <>
+                  Verified on Sourcify (creation and runtime match, chain 97):{" "}
+                  {verified.map((v) => v.version).join(", ")}.
+                </>
+              )}
+              {unverified.length > 0 && (
+                <>
+                  {" "}Not yet verified: {unverified.map((u) => u.version).join(", ")}.
+                </>
+              )}
             </p>
+            {flagshipVerified && (
+              <a
+                className="pbtn pbtn--ghost pbtn--sm mt-2"
+                href={`https://sourcify.dev/#/lookup/${flagship.address}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Flagship Sourcify match ↗
+              </a>
+            )}
             <a className="pbtn pbtn--ghost pbtn--sm mt-2" href="https://github.com/rahaman786mys/envel/tree/main/contracts/src" target="_blank" rel="noreferrer">View source</a>
           </div>
           <div className="pcard">

@@ -4,10 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { GlassVault } from "./GlassVault";
 import { AuctionComparison } from "./experience";
-import { FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, byId, formatUnits6, liveAuction, txUrl } from "@/lib/evidence";
+import { FLAGSHIP_COMPLETED_AUCTION_ID, addressUrl, byId, completedAuctions, formatUnits6, liveAuction, txUrl } from "@/lib/evidence";
 import { formatUtcDate } from "@/lib/format";
 
 const JUDGE_ADDRESS = liveAuction().address;
+const V1_ADDRESS = "0x9F6be7eEcB55Fe740744A72c190E3721BCF1ca39";
+const V2_ADDRESS = "0x987C2c4F70593ce0EDF4226Ac4Ef45b52b41f889";
+const FLAGSHIP_SOURCIFY = "https://sourcify.dev/#/lookup/0xeE557Ac5eBb60D4e7c26097d202776D7080FB89E";
+const sourcifyLookup = (address: string) => `https://sourcify.dev/#/lookup/${address}`;
 
 const STEPS = [
   { id: "step-1", label: "Problem", short: "Problem" },
@@ -24,6 +28,12 @@ export function JudgeMode() {
   const price = formatUnits6(flagship.settlement.clearingPriceRaw) ?? "6.00";
   const bids = flagship.transactions.filter((t) => t.label.startsWith("sealed bid")).length;
   const close = flagship.parameters.closeTime ? formatUtcDate(flagship.parameters.closeTime) : "recorded on chain";
+  const flagshipVerified = flagship.sourceVerification === "verified";
+  const documentedDeployments = [...completedAuctions(), liveAuction()];
+  const verifiedCount = documentedDeployments.filter((a) => a.sourceVerification === "verified").length;
+  const sourceSummary = verifiedCount === documentedDeployments.length
+    ? `All ${verifiedCount} documented deployments verified on Sourcify (source matches bytecode)`
+    : `${verifiedCount} of ${documentedDeployments.length} documented deployments verified on Sourcify`;
 
   useEffect(() => {
     const fromHash = () => {
@@ -196,7 +206,7 @@ export function JudgeMode() {
                 <div><dt>Network</dt><dd>{flagship.network} · chain {flagship.chainId}</dd></div>
                 <div><dt>Sealed bids</dt><dd>{bids} (documented public count)</dd></div>
                 <div><dt>Closing time</dt><dd>{close}</dd></div>
-                <div><dt>Source verification</dt><dd>Not yet verified on Sourcify (separate from KMS)</dd></div>
+                <div><dt>Source verification</dt><dd>{flagshipVerified ? "Sourcify verified (creation + runtime match, chain 97)" : "Not yet verified on Sourcify"} — separate from KMS proof</dd></div>
                 <div><dt>KMS settlement proof</dt><dd>Settle transaction recorded on chain</dd></div>
               </dl>
             </div>
@@ -216,6 +226,11 @@ export function JudgeMode() {
                 <Link className="pbtn pbtn--ghost pbtn--sm r5-btn" href={`/settlement?ref=${flagship.id}`}>
                   View settlement
                 </Link>
+                {flagshipVerified && (
+                  <a className="r5-textlink" href={FLAGSHIP_SOURCIFY} target="_blank" rel="noreferrer">
+                    Sourcify match ↗
+                  </a>
+                )}
                 <code className="r5-js3-addr">{flagship.address}</code>
               </div>
             </div>
@@ -263,12 +278,18 @@ export function JudgeMode() {
               </a>
             </li>
             <li>
-              <span className="r5-jc-purpose">Check which deployments match their published source (v1 and Judge only)</span>
-              <a href="https://sourcify.dev/#/lookup/0x9F6be7eEcB55Fe740744A72C190E3721BCF1ca39" target="_blank" rel="noreferrer">
+              <span className="r5-jc-purpose">Check that every documented deployment matches its published source</span>
+              <a href={sourcifyLookup(V1_ADDRESS)} target="_blank" rel="noreferrer">
                 Sourcify · v1 ↗
               </a>{" "}
-              <a href={`https://sourcify.dev/#/lookup/${JUDGE_ADDRESS}`} target="_blank" rel="noreferrer">
-                Sourcify · Judge ↗
+              <a href={sourcifyLookup(V2_ADDRESS)} target="_blank" rel="noreferrer">
+                v2 ↗
+              </a>{" "}
+              <a href={sourcifyLookup(flagship.address)} target="_blank" rel="noreferrer">
+                flagship v3 ↗
+              </a>{" "}
+              <a href={sourcifyLookup(JUDGE_ADDRESS)} target="_blank" rel="noreferrer">
+                Judge v3 ↗
               </a>
             </li>
             <li>
@@ -284,8 +305,13 @@ export function JudgeMode() {
           </ul>
           <p className="r5-jnote">
             Source verification (Sourcify) and KMS settlement proof verification are different checks. The flagship v3
-            deployment is <b>not yet verified on Sourcify</b>; its KMS settlement proof is recorded in the settle
-            transaction above. Neither is an audit.
+            deployment is {flagshipVerified ? (
+              <>
+                <b>verified on Sourcify</b> (creation + runtime match, chain 97)
+              </>
+            ) : (
+              <b>not yet verified on Sourcify</b>
+            )}; its KMS settlement proof is recorded in the settle transaction above. Neither is an audit.
           </p>
           <div className="judge-nav r5-jnav">
             <button type="button" className="pbtn pbtn--ghost r5-btn" onClick={() => go(2)}>
@@ -306,6 +332,7 @@ export function JudgeMode() {
               <ul>
                 <li>End-to-end lifecycle on chain 97: sealed bids, reveal, settlement, claims and vesting claims</li>
                 <li>33 Foundry tests, differential fuzz and an ACL denial suite</li>
+                <li>{sourceSummary}</li>
                 <li>Immutable contract: no owner, admin, pause, cancel or upgrade</li>
                 <li>Honest privacy boundaries documented alongside each proof</li>
               </ul>

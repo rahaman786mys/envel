@@ -8,12 +8,14 @@ import {
   FLAGSHIP_COMPLETED_AUCTION_ID,
   byId,
   formatUnits6,
+  liveAuction,
 } from "@/lib/evidence";
-import { formatTokenAmount } from "@/lib/format";
+import { formatTokenAmount, formatUtcDate } from "@/lib/format";
 import { ILLUSTRATIVE_ASSUMPTIONS, ILLUSTRATIVE_BIDS, illustrativeResult } from "@/lib/illustrative";
 import { PERMISSION_ROWS, accessLabel, type RoleId } from "@/lib/permissions";
 
 const FLAGSHIP = byId(FLAGSHIP_COMPLETED_AUCTION_ID)!;
+const FLAGSHIP_VERIFIED = FLAGSHIP.sourceVerification === "verified";
 const SEALED_BIDS = FLAGSHIP.transactions.filter((t) => t.label.startsWith("sealed bid")).length;
 const CLEARING = formatUnits6(FLAGSHIP.settlement.clearingPriceRaw) ?? "6.00";
 
@@ -22,6 +24,7 @@ const CLEARING = formatUnits6(FLAGSHIP.settlement.clearingPriceRaw) ?? "6.00";
 /* ------------------------------------------------------------------ */
 
 export function SealedMarketHero() {
+  const live = liveAuction();
   return (
     <div className="r5-hero">
       <div className="r5-hero-copy">
@@ -46,6 +49,9 @@ export function SealedMarketHero() {
         </div>
         <div className="r5-hero-support">
           <span>90 seconds · No wallet required</span>
+          <Link className="r5-hero-live" href={`/app/?a=${live.address}`}>
+            Live Judge Auction — seal a bid →
+          </Link>
           <span className="r5-hero-honesty">Testnet · Mock assets · Confidential, not anonymous</span>
         </div>
       </div>
@@ -53,7 +59,7 @@ export function SealedMarketHero() {
       <div className="r5-vault-card" aria-label="Completed auction summary">
         <div className="r5-vault-card-top">
           <span className="r5-vault-tag">Completed auction · BSC Testnet</span>
-          <span className="r5-vault-live">Historical record</span>
+          <span className="r5-vault-live">{FLAGSHIP_VERIFIED ? "Settled · Sourcify verified" : "Settled · source not verified"}</span>
         </div>
 
         <div className="r5-vault-art">
@@ -108,6 +114,74 @@ export function SealedMarketHero() {
         </details>
       </div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Live trial: three steps into the open Judge Auction                 */
+/* ------------------------------------------------------------------ */
+
+export function LiveAuctionTrial() {
+  const live = liveAuction();
+  const close = live.parameters.closeTime ? formatUtcDate(live.parameters.closeTime) : "18 Jan 2027, 12:00 UTC";
+  const reserve = formatUnits6(live.parameters.reservePriceRaw) ?? "1.00";
+  return (
+    <aside className="r5-trial" aria-label="Try the live Judge Auction on BSC testnet">
+      <div className="r5-trial-head">
+        <div>
+          <div className="r5-eyebrow">Try it live · BSC testnet 97</div>
+          <h2 className="r5-trial-title">
+            Seal a bid on the <span className="italic">open auction.</span>
+          </h2>
+        </div>
+        <div className="r5-trial-meta">
+          <span className="r5-pill r5-pill--live">Open</span>
+          <span>Closes {close}</span>
+        </div>
+      </div>
+
+      <ol className="r5-trial-steps">
+        <li>
+          <span className="r5-trial-n">01</span>
+          <div>
+            <b>Get testnet tBNB</b>
+            <p>Switch to BNB Smart Chain Testnet (chain 97). The BNB Chain Support Telegram bot gives 0.1 tBNB a day.</p>
+          </div>
+        </li>
+        <li>
+          <span className="r5-trial-n">02</span>
+          <div>
+            <b>Mint and wrap mock USDC</b>
+            <p>Mint mock USDC in the cockpit, then wrap 25 into cUSDC — the ERC-7984 confidential token. Mock assets only.</p>
+          </div>
+        </li>
+        <li>
+          <span className="r5-trial-n">03</span>
+          <div>
+            <b>Seal quantity and price</b>
+            <p>Two encrypted inputs, one sealed bid. Only a ciphertext handle appears on chain; your outcome stays private.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div className="r5-trial-foot">
+        <div className="r5-trial-actions">
+          <Link className="pbtn pbtn--wax r5-btn" href={`/app/?a=${live.address}`}>
+            Seal a bid on the Judge Auction →
+          </Link>
+          <Link className="pbtn pbtn--ghost r5-btn" href="/docs#quickstart">
+            Read the quickstart
+          </Link>
+        </div>
+        <p className="r5-trial-note">
+          Reserve {reserve} cUSDC · wallet cap {live.parameters.walletCap ?? "100"} tokens · contract{" "}
+          <code>
+            {live.address.slice(0, 6)}…{live.address.slice(-4)}
+          </code>{" "}
+          · Public: your address, timing and wrap amount. Confidential, not anonymous.
+        </p>
+      </div>
+    </aside>
   );
 }
 
