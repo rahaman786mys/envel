@@ -140,17 +140,9 @@ The full status table is in [PRODUCTION-READINESS](docs/PRODUCTION-READINESS.md)
 
 ## Screenshots
 
-Live app captures (BSC testnet 97, mock assets):
+[![ENVEL app screenshots — home, transparent vs confidential, Settlement Passport, proof page and mobile](docs/screenshots/banner.jpg)](docs/screenshots/)
 
-![Home — private capital formation for public blockchains](docs/screenshots/home.jpg)
-
-![Transparent vs confidential — the same four fictional participants, before and after sealing](docs/screenshots/compare.jpg)
-
-![Settlement Passport — 6.00 cUSDC clearing price, record, and the two separate verification checks](docs/screenshots/passport.jpg)
-
-![Proof page — flagship settlement: Sourcify verified, KMS proof recorded on chain; v1, v2, v3 capability sets](docs/screenshots/proof.jpg)
-
-<img src="docs/screenshots/mobile.jpg" alt="Mobile — home, guided demonstration, cockpit, Studio, Passport and menu" width="300">
+**Click the banner to view all five screenshots** (home, compare, Settlement Passport, proof page, mobile).
 
 ## Docs
 
