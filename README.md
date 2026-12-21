@@ -157,11 +157,12 @@ The full status table is in [PRODUCTION-READINESS](docs/PRODUCTION-READINESS.md)
 | [TRUST-ASSUMPTIONS](docs/TRUST-ASSUMPTIONS.md) | FHEVM, KMS and off-chain trust |
 | [DEMO-EVIDENCE](docs/DEMO-EVIDENCE.md) | Canonical per-deployment evidence and corrections |
 | [PRODUCTION-READINESS](docs/PRODUCTION-READINESS.md) | What is complete, partial, required or disabled |
-| [GAS-MEASUREMENTS](docs/GAS-MEASUREMENTS.md) | Receipt-based gas; HCU distinguished |
+| [GAS-MEASUREMENTS](docs/GAS-MEASUREMENTS.md) | Receipt-based gas and on-chain HCU measurement |
 | [TESTING](docs/TESTING.md) | Test strategy and coverage |
 | [DEMO-RUNBOOK](docs/DEMO-RUNBOOK.md) | How to run the demonstration |
 | [DESIGN](docs/DESIGN.md) | Visual system and layout principles |
 | [JUDGE-QA](docs/JUDGE-QA.md) | Short answers to likely judge questions |
+| [EVIDENCE-SHEET (PDF)](docs/ENVEL-EVIDENCE.pdf) | Printable 4-page evidence sheet: deployments, Sourcify, gas + on-chain HCU, 12-bidder load test, RPC resilience, honest limits |
 
 ## Links
 
