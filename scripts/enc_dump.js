@@ -14,7 +14,9 @@ const CHAIN = {
   rpcUrls: { default: { http: [RPC] } }, testnet: true,
 };
 const publicClient = createPublicClient({ chain: CHAIN, transport: http(RPC) });
-const pk = fs.readFileSync("C:/Users/rhmna/envel/.secrets/burner-test.key", "utf8").trim();
+const keyFile = process.env.ENVEL_KEY_FILE || process.env.KEY_FILE;
+if (!keyFile) throw new Error("set ENVEL_KEY_FILE to a local key file path (never commit it)");
+const pk = fs.readFileSync(keyFile, "utf8").trim();
 const account = privateKeyToAccount(pk.startsWith("0x") ? pk : "0x" + pk);
 const walletClient = createWalletClient({ chain: CHAIN, transport: http(RPC), account });
 const chain = { ...bscTestnet, network: RPC };
@@ -29,6 +31,6 @@ const enc = await sdk.encrypt({
   contractAddress: CUSDC,
   userAddress: user,
 });
-fs.writeFileSync("C:/Users/rhmna/envel/enc-input.json", JSON.stringify({ user, amount: amount.toString(), handle: enc.encryptedValues[0], proof: enc.inputProof }, null, 2));
+fs.writeFileSync(process.env.ENC_INPUT_OUT || "enc-input.json", JSON.stringify({ user, amount: amount.toString(), handle: enc.encryptedValues[0], proof: enc.inputProof }, null, 2));
 console.log("saved enc-input.json", enc.encryptedValues[0], "proofLen", enc.inputProof.length);
 process.exit(0);

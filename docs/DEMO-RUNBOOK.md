@@ -39,7 +39,7 @@ node settle.js
 ## Claim (each bidder)
 
 ```powershell
-$env:AUCTION='0x...'; $env:KEY_FILE='C:\Users\rhmna\envel\.secrets\w1.key'
+$env:AUCTION='0x...'; $env:KEY_FILE='.secrets/w1.key'  # local, git-ignored key file
 node claim.js
 ```
 

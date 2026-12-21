@@ -8,7 +8,9 @@ import { createConfig } from "@zama-fhe/sdk/viem";
 import { bscTestnet } from "@zama-fhe/sdk/chains";
 import fs from "node:fs";
 
-const pk = fs.readFileSync(process.env.ENVEL_KEY_FILE || "C:/Users/rhmna/envel/.secrets/burner-deployer.key", "utf8").trim();
+const keyFile = process.env.ENVEL_KEY_FILE;
+if (!keyFile) throw new Error("set ENVEL_KEY_FILE to a local key file path (never commit it)");
+const pk = fs.readFileSync(keyFile, "utf8").trim();
 const account = privateKeyToAccount(pk.startsWith("0x") ? pk : "0x" + pk);
 console.log("account", account.address);
 

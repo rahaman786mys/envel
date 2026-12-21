@@ -19,9 +19,9 @@ const CHAIN = {
 };
 const AUCTION = process.env.AUCTION;
 if (!AUCTION) throw new Error("set AUCTION");
-const pk = fs
-  .readFileSync(process.env.KEEPER_KEY_FILE || "C:/Users/rhmna/envel/.secrets/burner-deployer.key", "utf8")
-  .trim();
+const keyFile = process.env.KEEPER_KEY_FILE;
+if (!keyFile) throw new Error("set KEEPER_KEY_FILE to a local key file path (never commit it)");
+const pk = fs.readFileSync(keyFile, "utf8").trim();
 const account = privateKeyToAccount(pk.startsWith("0x") ? pk : "0x" + pk);
 
 const publicClient = createPublicClient({ chain: CHAIN, transport: http(RPC) });
