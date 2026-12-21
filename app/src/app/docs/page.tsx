@@ -140,7 +140,7 @@ export default function DocsPage() {
               <li><b>Auction contract</b> — Solidity 0.8.27 on FHEVM v0.14.9, immutable parameters, no admin surface. <code>contracts/src/EnvelAuction.sol</code>.</li>
               <li><b>Settlement currency</b> — cUSDCMock, an ERC-7984 wrapper of USDCMock on BSC testnet.</li>
               <li><b>App</b> — Next.js 15 + wagmi/viem + core <code>@zama-fhe/sdk</code> v3, static export to GitHub Pages. Public view and My view.</li>
-              <li><b>Keeper scripts</b> — <code>scripts/settle.js</code> (requestReveal → public decrypt b3 → settle), <code>scripts/claim.js</code>, <code>scripts/spike.js</code> (encrypt + bid) and <code>scripts/enc_dump.js</code>.</li>
+              <li><b>Keeper scripts</b> — <code>scripts/settle.js</code> (requestReveal → public decrypt b3 → settle), <code>scripts/claim.js</code>, <code>scripts/seal.js</code> (sealed bid) and <code>scripts/enc_dump.js</code>.</li>
             </ul>
             <h3>BSC testnet (chain 97)</h3>
             <table>

@@ -26,7 +26,7 @@ This proved the real receiver callback contract: the token calls `onConfidential
 ## Live on BSC testnet 97
 
 - Deploy: `contracts/script/Deploy.s.sol` with env params; addresses in `contracts/deployments/97.json`.
-- SDK scripts: `scripts/spike.js` (encrypt + bid), `scripts/settle.js` (requestReveal → public decrypt b3 → settle), `scripts/claim.js` (claim + user-decrypt own refund/allocation), `scripts/enc_dump.js` (input fixture).
+- Node helpers: `scripts/seal.js` (sealed bid), `scripts/settle.js` (requestReveal → public decrypt b3 → settle), `scripts/claim.js` (claim + user-decrypt own refund/allocation), `scripts/vest.js` (vesting claim), `scripts/enc_dump.js` (encrypted input fixture).
 
 ## Invariants asserted
 

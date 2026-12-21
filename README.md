@@ -84,6 +84,7 @@ envel/
 │   └── deployments/    97.json (BSC testnet addresses + tx hashes)
 ├── app/                Next.js 15 + Zama SDK + wagmi/viem (12 routes, static export)
 ├── docs/               Architecture, mechanism, confidentiality, testing, evidence
+├── scripts/            Node helpers: seal, keeper settle, claim, vest, input fixture
 ├── .github/workflows/  ci.yml, pages.yml
 ├── brand/              theme.css, theme.json, social-preview.png
 └── README.md
@@ -139,13 +140,17 @@ The full status table is in [PRODUCTION-READINESS](docs/PRODUCTION-READINESS.md)
 
 ## Screenshots
 
-Captures of the running app (more in `docs/screenshots/`):
+Live app captures (BSC testnet 97, mock assets):
 
-![Corrected illustrative comparison and flagship settlement](docs/screenshots/01-correctness.jpg)
+![Home — private capital formation for public blockchains](docs/screenshots/home.jpg)
 
-![Financial accuracy: cockpit, Studio, permissions, Passport](docs/screenshots/03-financial-accuracy.jpg)
+![Transparent vs confidential — the same four fictional participants, before and after sealing](docs/screenshots/compare.jpg)
 
-![Mobile final](docs/screenshots/04-mobile-final.jpg)
+![Settlement Passport — 6.00 cUSDC clearing price, record, and the two separate verification checks](docs/screenshots/passport.jpg)
+
+![Proof page — flagship settlement: Sourcify verified, KMS proof recorded on chain; v1, v2, v3 capability sets](docs/screenshots/proof.jpg)
+
+<img src="docs/screenshots/mobile.jpg" alt="Mobile — home, guided demonstration, cockpit, Studio, Passport and menu" width="300">
 
 ## Docs
 
