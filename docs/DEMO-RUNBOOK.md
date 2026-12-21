@@ -4,7 +4,7 @@
 
 | Item | Value |
 |---|---|
-| Chain | BNB Smart Chain Testnet (97) · RPC `https://bsc-testnet-rpc.publicnode.com` |
+| Chain | BNB Smart Chain Testnet (97) · RPC `https://bsc-testnet-rpc.publicnode.com` (scripts accept `RPC` as a comma-separated list; default includes BNB Chain data-seed + drpc fallbacks) |
 | cUSDCMock (ERC-7984) | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
 | USDCMock (ERC-20) | `0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc` |
 | App | `app/` — Next.js static export, served from GitHub Pages |

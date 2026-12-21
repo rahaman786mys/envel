@@ -295,7 +295,7 @@ export function JudgeMode() {
             <li>
               <span className="r5-jc-purpose">Review what the test suite covers — not a substitute for an audit</span>
               <a href="https://github.com/rahaman786mys/envel/tree/main/contracts/test" target="_blank" rel="noreferrer">
-                Foundry test suite (33 tests) ↗
+                Foundry test suite (34 tests) ↗
               </a>
             </li>
             <li>
@@ -331,7 +331,7 @@ export function JudgeMode() {
               <h3>Works today on testnet</h3>
               <ul>
                 <li>End-to-end lifecycle on chain 97: sealed bids, reveal, settlement, claims and vesting claims</li>
-                <li>33 Foundry tests, differential fuzz and an ACL denial suite</li>
+                <li>34 Foundry tests, differential fuzz, a 12-bidder load test and an ACL denial suite</li>
                 <li>{sourceSummary}</li>
                 <li>Immutable contract: no owner, admin, pause, cancel or upgrade</li>
                 <li>Honest privacy boundaries documented alongside each proof</li>

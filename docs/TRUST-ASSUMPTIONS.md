@@ -5,7 +5,7 @@ What ENVEL asks you to trust, and what it does not.
 ## Trusted components
 1. **FHEVM coprocessor (Zama).** Correctness of FHE operations (comparisons, selects, min, mul, div) is trusted. A bug there could produce a wrong ranking or allocation.
 2. **Threshold KMS (Zama).** Public decryption of `b3` assumes a threshold of KMS operators is honest. `settle()` verifies their signed proof on chain, so a wrong or tampered cleartext is rejected, but collusion to sign a false value is assumed away by the threshold assumption.
-4. **Public RPC.** The app reads chain state from a public endpoint; a malicious RPC could hide or delay data, though anyone can re-read from another node or BscScan.
+4. **Public RPC.** The app and helper scripts use a primary public RPC with fallback endpoints (viem `fallback` over four chain-97 providers); a malicious RPC could hide or delay data, though anyone can re-read from another node or BscScan.
 5. **Wallet.** The bidder's wallet and browser environment are trusted for key handling.
 6. **Mock assets.** cUSDCMock/USDCMock are testnet mocks with public mint; there is no economic value.
 

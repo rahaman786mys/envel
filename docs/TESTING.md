@@ -10,6 +10,7 @@ forge test -vv
 
 - `test/EnvelAuction.t.sol` — lifecycle, economics, ties, double bid, seller bid, unfunded bid, failed auction, emergency refund.
 - `test/EnvelAuction.adversarial.t.sol` — settle/claim guards, replay, allowlist, constructor guards, ACL boundaries (seller/auditor/bidder/outsider), "only b3 is publicly decryptable", HCU snapshot.
+- `test/EnvelAuction.load.t.sol` — 12-bidder full-lifecycle load test: 12 bids -> settle -> 12 claims -> vested claim, escrow conservation, and constant-circuit HCU checks (bid HCU identical for all 12 bidders; claim HCU identical for winners and losers). It uses `disableHCUDepthLimit()` so the emulator's single-test scaffold does not trip the depth cap; per-transaction HCU metering stays active.
 - `test/mocks/MockConfidentialToken.sol` mirrors the deployed cUSDCMock semantics observed on chain 97 (callback returns an encrypted accept flag; rejected amounts return to sender; actual received amount).
 - `test/mocks/AclProbe.sol` reads `FHE.isAllowed` / `FHE.isPubliclyDecryptable` for ACL assertions.
 
@@ -27,6 +28,7 @@ This proved the real receiver callback contract: the token calls `onConfidential
 
 - Deploy: `contracts/script/Deploy.s.sol` with env params; addresses in `contracts/deployments/97.json`.
 - Node helpers: `scripts/seal.js` (sealed bid), `scripts/settle.js` (requestReveal → public decrypt b3 → settle), `scripts/claim.js` (claim + user-decrypt own refund/allocation), `scripts/vest.js` (vesting claim), `scripts/enc_dump.js` (encrypted input fixture).
+- RPC resilience: the app and all helper scripts use a viem `fallback` transport over four chain-97 endpoints (publicnode, BNB Chain data-seed 1/2, drpc); override with `NEXT_PUBLIC_RPC_URLS` (app) or `RPC` (scripts, comma-separated). `settle.js` retries each transaction up to 3 times with backoff and rejects non-success receipts.
 
 ## Invariants asserted
 

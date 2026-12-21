@@ -3,7 +3,7 @@
 [![CI](https://github.com/rahaman786mys/envel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rahaman786mys/envel/actions/workflows/ci.yml)
 ![Network](https://img.shields.io/badge/network-BSC%20Testnet%2097-c9a227?style=flat-square)
 ![FHE](https://img.shields.io/badge/FHE-Zama%20FHEVM-7a5e0d?style=flat-square)
-![Contracts](https://img.shields.io/badge/contracts-Foundry%2033%20tests-2f6f4f?style=flat-square)
+![Contracts](https://img.shields.io/badge/contracts-Foundry%2034%20tests-2f6f4f?style=flat-square)
 ![App](https://img.shields.io/badge/app-Next.js%20%C2%B7%2049%20Vitest-383126?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-9d3028?style=flat-square)
 
@@ -34,10 +34,11 @@ Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finan
 | Area | Status |
 |---|---|
 | Testnet lifecycle | ✅ v1, v2 and flagship v3 auctions settled on chain 97; Judge Auction v3 open |
-| Contract tests | ✅ 33 Foundry tests passing (1 fork-only test skipped) |
+| Contract tests | ✅ 34 Foundry tests passing (1 fork-only test skipped, incl. 12-bidder load test) |
 | App tests | ✅ 49 Vitest tests passing |
 | Source verification | ✅ All four documented deployments verified on Sourcify (creation + runtime match, chain 97) |
 | HCU on chain | ✅ Measured on chain 97 from the HCULimit block meter: bid 2,395,192 (12.0% of the 20M per-tx cap), settle 1,758,192, claim 1,485,192, claimVested 531,128 |
+| RPC resilience | ✅ Multi-RPC fallback (4 chain-97 endpoints) in the app and helper scripts; keeper retries with backoff |
 
 ### Deployment-specific evidence
 
@@ -98,7 +99,7 @@ Requires Foundry 1.5+ (tested 1.7.1), Node 22+ and pnpm for the app.
 ```bash
 cd contracts
 forge soldeer install
-forge test -vv        # 33 passed, 1 fork-only test skipped
+forge test -vv        # 34 passed, 1 fork-only test skipped
 
 cd ../app
 pnpm install
@@ -129,7 +130,7 @@ Open `/judge/` for the five-step demonstration: the transparent-vs-sealed compar
 
 ## Path to mainnet
 
-The protocol is functional on testnet, but it is **not mainnet-ready**. Testnet evidence is complete for the hackathon scope: immutable contracts, four Sourcify-verified deployments, 33 Foundry tests, and a static-export app. Before any real-funds deployment:
+The protocol is functional on testnet, but it is **not mainnet-ready**. Testnet evidence is complete for the hackathon scope: immutable contracts, four Sourcify-verified deployments, 34 Foundry tests, and a static-export app. Before any real-funds deployment:
 
 - independent smart-contract audit and resolution of findings;
 - on-chain HCU measurement, load testing and keeper/multi-RPC hardening;

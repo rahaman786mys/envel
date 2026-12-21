@@ -2,8 +2,8 @@
 
 // Lazily creates a Zama SDK instance in the browser from the connected wagmi wallet.
 // Uses the core SDK (not React hooks) to avoid SSR/WASM issues and docs drift.
-import { createPublicClient, createWalletClient, custom, http, type Address } from "viem";
-import { BSC_TESTNET, CUSDC_ADDRESS, RPC_URL } from "./config";
+import { createPublicClient, createWalletClient, custom, fallback, http, type Address } from "viem";
+import { BSC_TESTNET, CUSDC_ADDRESS, RPC_URL, RPC_URLS } from "./config";
 
 type ZamaHandle = {
   encryptBid: (amount: bigint) => Promise<{ handle: `0x${string}`; proof: `0x${string}` }>;
@@ -30,7 +30,7 @@ export async function getZamaSdk(params: {
     import("@zama-fhe/sdk/chains"),
   ]);
 
-  const publicClient = createPublicClient({ chain: BSC_TESTNET, transport: http(RPC_URL) });
+  const publicClient = createPublicClient({ chain: BSC_TESTNET, transport: fallback(RPC_URLS.map((u) => http(u))) });
   const walletClient = createWalletClient({ chain: BSC_TESTNET, transport: custom(params.ethereum), account: params.account });
   const chain = { ...bscTestnet, network: RPC_URL };
   const config = createConfig({

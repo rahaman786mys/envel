@@ -1,6 +1,6 @@
 // ENVEL robust bidder: commit encrypted quantity, then seal encrypted bid, with receipt retries.
 // Usage: AUCTION=0x... KEY_FILE=... BID_AMOUNT=... BID_QTY=... node seal.js
-import { createPublicClient, createWalletClient, http } from "viem";
+import { createPublicClient, createWalletClient, fallback, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { ZamaSDK } from "@zama-fhe/sdk";
 import { node } from "@zama-fhe/sdk/node";
@@ -8,7 +8,9 @@ import { createConfig } from "@zama-fhe/sdk/viem";
 import { bscTestnet } from "@zama-fhe/sdk/chains";
 import fs from "node:fs";
 
-const RPC = process.env.RPC || "https://bsc-testnet-rpc.publicnode.com";
+const RPCS = (process.env.RPC || "https://bsc-testnet-rpc.publicnode.com,https://data-seed-prebsc-1-s1.bnbchain.org:8545,https://data-seed-prebsc-2-s1.bnbchain.org:8545,https://bsc-testnet.drpc.org")
+  .split(",").map((s) => s.trim()).filter(Boolean);
+const RPC = RPCS[0];
 const CHAIN = {
   id: 97,
   name: "BNB Smart Chain Testnet",
@@ -23,8 +25,8 @@ const account = privateKeyToAccount(pk.startsWith("0x") ? pk : "0x" + pk);
 const amount = BigInt(process.env.BID_AMOUNT || "6000000");
 const qty = BigInt(process.env.BID_QTY || "50");
 
-const publicClient = createPublicClient({ chain: CHAIN, transport: http(RPC, { timeout: 120_000, retryCount: 4 }) });
-const walletClient = createWalletClient({ chain: CHAIN, transport: http(RPC, { timeout: 120_000, retryCount: 4 }), account });
+const publicClient = createPublicClient({ chain: CHAIN, transport: fallback(RPCS.map((u) => http(u, { timeout: 120_000, retryCount: 4 }))) });
+const walletClient = createWalletClient({ chain: CHAIN, transport: fallback(RPCS.map((u) => http(u, { timeout: 120_000, retryCount: 4 }))), account });
 const chain = { ...bscTestnet, network: RPC };
 const config = createConfig({ chains: [chain], publicClient, walletClient, relayers: { [chain.id]: node() } });
 const sdk = new ZamaSDK(config);

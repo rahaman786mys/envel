@@ -6,12 +6,16 @@ export const asset = (p: string) => `${BASE_PATH}${p}`;
 
 // Single source of truth: src/config/97.json (mirror of contracts/deployments/97.json)
 import deployment from "@/config/97.json";
-export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://bsc-testnet-rpc.publicnode.com";
+// RPC endpoints: primary + fallbacks. Override with NEXT_PUBLIC_RPC_URLS (comma-separated) or NEXT_PUBLIC_RPC_URL.
+export const RPC_URLS = (process.env.NEXT_PUBLIC_RPC_URLS || process.env.NEXT_PUBLIC_RPC_URL ||
+  "https://bsc-testnet-rpc.publicnode.com,https://data-seed-prebsc-1-s1.bnbchain.org:8545,https://data-seed-prebsc-2-s1.bnbchain.org:8545,https://bsc-testnet.drpc.org")
+  .split(",").map((s) => s.trim()).filter(Boolean);
+export const RPC_URL = RPC_URLS[0];
 export const BSC_TESTNET = {
   id: 97,
   name: "BNB Smart Chain Testnet",
   nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
-  rpcUrls: { default: { http: [RPC_URL] } },
+  rpcUrls: { default: { http: RPC_URLS } },
   blockExplorers: { default: { name: "BscScan Testnet", url: "https://testnet.bscscan.com" } },
   testnet: true,
 } as const;
