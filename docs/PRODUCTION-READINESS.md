@@ -1,6 +1,6 @@
 # Production readiness
 
-Status as of 2026-12-20. Statuses: **COMPLETE · PARTIAL · PLANNED · REQUIRED · NOT ENABLED**.
+Status as of 2026-12-22. Statuses: **COMPLETE · PARTIAL · PLANNED · REQUIRED · NOT ENABLED**.
 This is an honest engineering view, not an audit.
 
 | Milestone | Status | Evidence |
@@ -11,7 +11,8 @@ This is an honest engineering view, not an audit.
 | CI | **COMPLETE** | `.github/workflows/ci.yml` (contracts + app), Pages deploy workflow |
 | Source verification (Sourcify) | **COMPLETE** | All four documented deployments match (creation + runtime, chain 97): v1, v2, flagship v3, Judge v3 |
 | Measured gas | **COMPLETE** | `docs/GAS-MEASUREMENTS.md` from public receipts |
-| HCU measured on chain | **PLANNED** | Only the FHEVM emulator snapshot exists (bid ~1.5M, claim ~1.2M); no on-chain HCU figure is published |
+| HCU measured on chain | **COMPLETE** | Measured 2026-12-22 via `getBlockMeter()` at each tx block (chain 97): sealed bid 2,395,192 (12.0% of the 20,000,000 per-tx cap), settle 1,758,192, claim 1,485,192 (v2/v3), claimVested 531,128. Limits: maxHCUPerTx 20M, maxHCUDepthPerTx 5M. See `docs/GAS-MEASUREMENTS.md` |
+| Load / stress testing | **PARTIAL** | 256-run differential fuzz of the top-3 circuit; no multi-bidder stress or throughput test yet |
 | RPC resilience | **PARTIAL** | One public RPC by default; the app surfaces unavailable state but has no multi-RPC failover yet |
 | Monitoring / alerting | **PLANNED** | No uptime monitor configured |
 | ERC-7984 delivery asset | **PLANNED** | Vesting is an internal encrypted ledger; no delivery token |
@@ -23,7 +24,7 @@ This is an honest engineering view, not an audit.
 
 ## What this means
 
-The protocol works on testnet, but it is not production-ready. Before mainnet: an audit, HCU measurement and load testing, RPC/keeper hardening, a delivery asset, compliance work, and legal review.
+The protocol works on testnet, but it is not production-ready. Before mainnet: an audit, multi-bidder load testing, RPC/keeper hardening, monitoring, a delivery asset, compliance work, and legal review.
 
 ## Known limitations (must be read before any production use)
 

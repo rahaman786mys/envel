@@ -101,7 +101,7 @@ Private (never in this document): individual bid amounts, quantities, allocation
 
 - The Judge Auction cannot demonstrate a full lifecycle before the hackathon deadline.
 - The contract accepts a zero requested quantity; the app rejects zero client-side only.
-- HCU is not measured on chain; only an FHEVM emulator snapshot exists.
+- HCU is measured on chain (`docs/GAS-MEASUREMENTS.md`); multi-bidder load testing and RPC/keeper hardening remain to be done.
 - Claim/vesting outcomes are documented as disclosed fixture values (from the team's own test wallets), separate from public settlement evidence.
 - No independent audit; testnet only.
 

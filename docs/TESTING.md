@@ -37,8 +37,7 @@ This proved the real receiver callback contract: the token calls `onConfidential
 5. Claim: only after settle, once, no underflow; winner `bid−p` + allocation 1; loser `bid` + 0; failed: full refund + 0.
 6. ACL: no public decrypt of `b1,b2,l1..l3` ever; only `b3` after reveal; no cross-bidder decryption.
 
-## HCU snapshot (TestFhevm emulator, not chain)
+## HCU: emulator snapshot and on-chain measurement
 
-- full bid tx (mock token transfer + top-3 insertion): ~1.54M HCU, maxHandle ~828k.
-- claim tx: ~1.2M HCU.
-- **Real values must be measured on BSC testnet** (`lastHCU()`), and the protocol limits read from `ProtocolConfig` on chain 97. No unmeasured number is published.
+- TestFhevm emulator snapshot: full bid tx ~1.54M HCU, maxHandle ~828k; claim tx ~1.2M HCU.
+- Measured on BSC testnet (chain 97, 2026-12-22) from the HCULimit `getBlockMeter()` at each transaction's block (each was the only FHEVM transaction in its block): sealed bid **2,395,192** HCU, settle **1,758,192**, claim **1,485,192** (v2/v3) / 1,266,160 (v1), claimVested **531,128**. Limits read from chain: maxHCUPerTx = 20,000,000, maxHCUDepthPerTx = 5,000,000. Full table: `docs/GAS-MEASUREMENTS.md`.

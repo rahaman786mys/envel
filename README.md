@@ -37,6 +37,7 @@ Built for the **BNB Privacy Hackathon — Zama track (Confidential Onchain Finan
 | Contract tests | ✅ 33 Foundry tests passing (1 fork-only test skipped) |
 | App tests | ✅ 49 Vitest tests passing |
 | Source verification | ✅ All four documented deployments verified on Sourcify (creation + runtime match, chain 97) |
+| HCU on chain | ✅ Measured on chain 97 from the HCULimit block meter: bid 2,395,192 (12.0% of the 20M per-tx cap), settle 1,758,192, claim 1,485,192, claimVested 531,128 |
 
 ### Deployment-specific evidence
 
